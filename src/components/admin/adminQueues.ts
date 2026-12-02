@@ -35,10 +35,29 @@ const merge = (a: QueueStat, b: QueueStat): QueueStat => ({
 /** React Query key for the shared snapshot (sidebar badges and Vandaag). */
 export const QUEUE_SNAPSHOT_KEY = ['admin-queue-snapshot'];
 
+/** React Query key prefix for the restaurant list and its filter counts. */
+export const RESTAURANTS_KEY = ['admin-restaurants'];
+
 export const OPEN_CLAIM_STATUSES = ['pending', 'email_verified', 'phone_verified'];
 
-/** Count and age of every admin queue. Feeds the sidebar badges and Vandaag. */
+// Set once the admin_queue_snapshot migration is missing, so we stop asking for it.
+let snapshotRpcMissing = false;
+
+/** Count and age of every admin queue in one request. Feeds the sidebar badges and Vandaag. */
 export async function fetchQueueSnapshot(): Promise<QueueSnapshot> {
+  if (!snapshotRpcMissing) {
+    const { data, error } = await db.rpc('admin_queue_snapshot');
+    if (!error && data) {
+      const { claimsNew, claimsLegacy, ...rest } = data as Record<string, QueueStat>;
+      return { claims: merge(claimsNew, claimsLegacy), ...rest } as QueueSnapshot;
+    }
+    snapshotRpcMissing = true;
+  }
+  return fetchQueueSnapshotSeparately();
+}
+
+/** Fallback for databases without admin_queue_snapshot: one request per queue. */
+async function fetchQueueSnapshotSeparately(): Promise<QueueSnapshot> {
   const [
     claimsNew, claimsLegacy, dishes, reviews, support, contact, edits, tagRequests,
     eventReleases, optouts, suggestions, discovery, manualReview, outreachReplies, menuService,

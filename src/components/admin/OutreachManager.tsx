@@ -47,16 +47,17 @@ export function OutreachManager() {
     setLoading(true);
     try {
       const day = new Date(); day.setUTCHours(0, 0, 0, 0);
-      const [t, s, r, c] = await Promise.all([
-        loadAllTargets(),
+      // The full target list takes seconds; show the inbox as soon as the small reads are in.
+      const targetsPromise = loadAllTargets();
+      const [s, r, c] = await Promise.all([
         db.from('outreach_settings').select('*').eq('id', true).single(),
         db.from('outreach_replies').select('*').order('received_at', { ascending: false }).limit(200),
         db.from('outreach_messages').select('id', { count: 'exact', head: true }).gte('created_at', day.toISOString()).neq('status', 'failed'),
       ]);
-      setTargets(t);
       setSettings(s.data as OutreachSettings);
       setReplies((r.data ?? []) as OutreachReply[]);
       setSentToday(c.count ?? 0);
+      setTargets(await targetsPromise);
     } catch (e) {
       toast.error(`Laden mislukt: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
