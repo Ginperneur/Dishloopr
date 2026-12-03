@@ -189,6 +189,7 @@
     "featured": "Destacado",
     "topListing": "Top Listing",
     "knownFor": "Conocido por",
+    "onTheMenu": "En la carta",
     "reviews": "reseñas",
     "openNow": "Abierto ahora",
     "closed": "Cerrado",
@@ -237,7 +238,7 @@
   },
   "trending": {
     "title": "Platos populares",
-    "subtitle": "Popular en tu ciudad",
+    "subtitle": "Lo más buscado",
     "inCity": "en {{city}}",
     "now": "Popular ahora",
     "searches": "búsquedas",
@@ -420,6 +421,7 @@
     "exploreFirst": "Explorar la plataforma primero"
   },
   "ai": {
+    "restaurantFinder": "Restaurant Finder",
     "surpriseMe": "¡Sorpréndeme!",
     "surpriseTitle": "Descubrimiento IA de platos",
     "surpriseSubtitle": "Déjate sorprender",
@@ -679,7 +681,6 @@
   "stats": {
     "restaurants": "Restaurantes",
     "reviews": "Reseñas",
-    "cities": "Ciudades",
     "dishes": "Platos",
     "aria": "Estadísticas de Dishloopr"
   },
@@ -705,10 +706,7 @@
     "openNow": "Abierto ahora"
   },
   "rating": {
-    "google": "Google",
-    "googleReviews": "{{n}} reseñas de Google",
     "onDishloopr": "en Dishloopr",
-    "onGoogle": "en Google",
     "firstReviewCta": "¿Has estado aquí? Escribe la primera reseña de Dishloopr",
     "writeReview": "Escribir una reseña"
   }

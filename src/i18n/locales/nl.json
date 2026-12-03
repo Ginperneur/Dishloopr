@@ -190,6 +190,13 @@
     "featured": "Uitgelicht",
     "topListing": "Top Listing",
     "knownFor": "Bekend om",
+    "onTheMenu": "Op de kaart",
+    "moodImage": "Sfeerbeeld",
+    "moodImageNoPhotos": "Sfeerbeeld · nog geen eigen foto's",
+    "moodImageAlt": "Sfeerbeeld, nog geen eigen foto van {{name}}",
+    "noOwnPhotosTitle": "Nog geen eigen foto's",
+    "noOwnPhotosText": "Gasten zien nu een sfeerbeeld. Ben jij de eigenaar? Claim de pagina gratis en laat zien hoe het er bij jullie echt uitziet.",
+    "addPhotosFree": "Voeg gratis foto's toe",
     "reviews": "reviews",
     "openNow": "Nu open",
     "closed": "Gesloten",
@@ -238,7 +245,7 @@
   },
   "trending": {
     "title": "Trending gerechten",
-    "subtitle": "Populair in jouw stad",
+    "subtitle": "Meest gezocht",
     "inCity": "in {{city}}",
     "now": "Trending nu",
     "searches": "zoekopdrachten",
@@ -421,6 +428,7 @@
     "exploreFirst": "Bekijk eerst het platform"
   },
   "ai": {
+    "restaurantFinder": "Restaurant Finder",
     "surpriseMe": "Verras me!",
     "surpriseTitle": "AI Dish Discovery",
     "surpriseSubtitle": "Laat je verrassen",
@@ -689,7 +697,6 @@
   "stats": {
     "restaurants": "Restaurants",
     "reviews": "Reviews",
-    "cities": "Steden",
     "dishes": "Gerechten",
     "aria": "Statistieken over Dishloopr"
   },
@@ -715,10 +722,7 @@
     "openNow": "Nu open"
   },
   "rating": {
-    "google": "Google",
-    "googleReviews": "{{n}} Google-reviews",
     "onDishloopr": "op Dishloopr",
-    "onGoogle": "op Google",
     "firstReviewCta": "Ben je hier geweest? Schrijf de eerste Dishloopr-review",
     "writeReview": "Schrijf een review"
   }

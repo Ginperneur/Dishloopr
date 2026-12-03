@@ -1,3 +1,4 @@
+import { aiChatTarget } from '../_shared/aiChat.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
 
@@ -240,22 +241,22 @@ Deno.serve(async (req) => {
     console.log(`Scraped ${markdown.length} chars from ${urlToScrape}`);
 
     // Step 3: AI extraction
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
+    const ai = aiChatTarget('google/gemini-2.5-flash');
+    if (!ai) {
       await logRun({ status: 'ai_not_configured', errorMessage: 'AI service niet geconfigureerd', scrapedUrl: urlToScrape });
       return new Response(JSON.stringify({ error: 'AI service niet geconfigureerd' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
 
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiResponse = await fetch(ai.url, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Authorization': `Bearer ${ai.key}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: ai.model,
         messages: [
           {
             role: 'system',
@@ -302,7 +303,6 @@ Regels:
       return new Response(JSON.stringify({
         success: false,
         error: `AI analyse mislukt (${aiResponse.status})`,
-        details: aiErrorText.slice(0, 300),
         scrapedUrl: urlToScrape,
       }), {
         status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -341,7 +341,7 @@ Regels:
 
         if (!existingDish) {
           const { data: byName } = await adminSupabase
-            .from('dishes').select('id, synonyms').ilike('name', formattedName).maybeSingle();
+            .from('dishes').select('id, synonyms').ilike('name', formattedName.replace(/[\\%_]/g, (c) => '\\' + c)).maybeSingle();
           existingDish = byName;
         }
 
@@ -351,15 +351,7 @@ Regels:
           dishId = existingDish.id;
           results.existing.push(formattedName);
 
-          const currentSynonyms = existingDish.synonyms || [];
-          const newSynonyms = (dish.synonyms || []).filter((s: string) =>
-            !currentSynonyms.some((cs: string) => cs.toLowerCase() === s.toLowerCase())
-          );
-          if (newSynonyms.length > 0) {
-            await adminSupabase.from('dishes').update({
-              synonyms: [...currentSynonyms, ...newSynonyms.map((s: string) => s.toLowerCase())]
-            }).eq('id', dishId);
-          }
+          // Model-supplied synonyms are NOT appended to existing shared dishes (an admin curates those).
         } else {
           const { data: newDish, error: createError } = await adminSupabase
             .from('dishes').insert({
@@ -367,6 +359,8 @@ Regels:
               name_en: dish.name_en ? formatDishName(dish.name_en) : null,
               slug,
               synonyms: (dish.synonyms || []).map((s: string) => s.toLowerCase()),
+              // Stays active: the Overture pipeline needs new dishes live to reach the 5-dish minimum.
+              // Model output can no longer rename shared dishes (no synonym merging, escaped ilike).
               is_active: true,
             }).select('id').single();
 
@@ -423,8 +417,7 @@ Regels:
       scrapedUrl: scrapedUrlForLog,
     });
     return new Response(JSON.stringify({
-      error: 'Internal server error',
-      details: error instanceof Error ? error.message : 'Unknown'
+      error: 'Er ging iets mis. Probeer het later opnieuw.'
     }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 });

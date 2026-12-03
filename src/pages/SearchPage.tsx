@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Map, LayoutGrid, Navigation, Loader2, ArrowUp, UtensilsCrossed, Bookmark, BookmarkCheck, Clock } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { SearchBar } from '@/components/search/SearchBar';
+import { PaidTracked } from '@/components/paid/PaidTracked';
 import { DatabaseRestaurantCard } from '@/components/restaurant/DatabaseRestaurantCard';
 import { sortByCoverage, groupByCoverage, coverageOf, capitalizeTerm, splitDishQuery } from '@/lib/multiDishSearch';
 import { FilterPopover } from '@/components/search/FilterPopover';
@@ -54,7 +55,7 @@ export default function SearchPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { search, results, loading, cities, dishes, detectedCity, didYouMean, isFuzzyMatch, parsedQuery } = useSearch();
+  const { search, results, loading: searchLoading, cities, dishes, detectedCity, didYouMean, isFuzzyMatch, parsedQuery } = useSearch();
   const { isSaved, toggle: toggleSavedSearch } = useSavedSearches();
   
   // Accept both `?dish=` (internal) and `?q=` (external/SEO/shared links)
@@ -76,6 +77,9 @@ export default function SearchPage() {
     );
     return match?.id || 'all';
   }, [cityParam, cities]);
+  // A city named in the URL waits for the cities list; show "searching" meanwhile instead of 0 results.
+  const waitingForCity = cityParam !== 'all' && resolvedCityId === 'all' && cities.length === 0;
+  const loading = searchLoading || waitingForCity;
 
   // City detected in the query ("pizza in rotterdam") → move it into the URL.
   useEffect(() => {
@@ -214,10 +218,12 @@ export default function SearchPage() {
   useEffect(() => {
     // Wait until the city from the URL is synced (avoids a stale nationwide run after a URL rewrite)
     if (selectedCityId !== resolvedCityId) return;
+    // A city named in the URL ("tilburg") resolves once the cities are loaded; don't search the whole country first.
+    if (waitingForCity) return;
     search(dishQuery, selectedCityId, filters, featuredOnly);
     if (restoreRef.current) return; // keep restored pagination when coming back
     setDisplayCount(12); // Reset pagination on new search
-  }, [dishQuery, selectedCityId, resolvedCityId, filters, featuredOnly]);
+  }, [dishQuery, selectedCityId, resolvedCityId, filters, featuredOnly, waitingForCity]);
 
   // Handle city change for featured page
   const handleCityChange = (newCityId: string) => {
@@ -320,8 +326,9 @@ export default function SearchPage() {
       review_count: r.review_count,
       geo_lat: r.geo_lat,
       geo_lng: r.geo_lng,
-      is_featured: r.is_featured,
-      is_top_listing: r.is_top_listing,
+      // Paid places (Topplek, Uitgelicht) get the highlighted pin.
+      is_featured: Boolean(r.paidKind),
+      is_top_listing: r.paidKind === 'topplek',
       images: r.images,
       price_level: r.price_level,
     })),
@@ -470,8 +477,8 @@ export default function SearchPage() {
           { name: pageTitle, url: 'https://dishloopr.com/search' },
         ])}
       />
-      {/* Search Header — non-sticky on mobile to free vertical space */}
-      <div className="md:sticky md:top-[4rem] z-40 bg-background border-b border-border py-3 md:py-4">
+      {/* Search Header — static: ancestor overflow-x-hidden breaks sticky and added a 64px gap */}
+      <div className="z-40 bg-background border-b border-border py-2 md:py-3">
         <div className="container px-4 md:px-6">
           <div className="flex items-center gap-3">
             <div className="flex-1">
@@ -486,7 +493,7 @@ export default function SearchPage() {
         </div>
       </div>
 
-      <div className="container px-4 md:px-6 py-4 md:py-8">
+      <div className="container px-4 md:px-6 pt-3 pb-4 md:pt-5 md:pb-8">
         {/* Breadcrumb — preserve back-context */}
         <nav aria-label={t('search.ariaCrumb', 'Kruimelpad')} className="text-xs md:text-sm text-muted-foreground mb-2">
           <ol className="flex items-center gap-1.5 flex-wrap">
@@ -835,7 +842,13 @@ export default function SearchPage() {
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: Math.min(i * 0.05, 0.3) }}
                         >
-                          <DatabaseRestaurantCard restaurant={restaurant} isSponsored={restaurant.isSponsored} priority={index === 0} />
+                          {restaurant.paidKind && restaurant.paidPage ? (
+                            <PaidTracked restaurantId={restaurant.id} pageSlug={restaurant.paidPage} surface="zoeken">
+                              <DatabaseRestaurantCard restaurant={restaurant} paidKind={restaurant.paidKind} priority={index === 0} />
+                            </PaidTracked>
+                          ) : (
+                            <DatabaseRestaurantCard restaurant={restaurant} priority={index === 0} />
+                          )}
                         </motion.div>
                       );
                     })}

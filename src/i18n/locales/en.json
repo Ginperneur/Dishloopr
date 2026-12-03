@@ -190,6 +190,13 @@
     "featured": "Featured",
     "topListing": "Top Listing",
     "knownFor": "Known for",
+    "onTheMenu": "On the menu",
+    "moodImage": "Mood image",
+    "moodImageNoPhotos": "Mood image · no own photos yet",
+    "moodImageAlt": "Mood image, no own photo of {{name}} yet",
+    "noOwnPhotosTitle": "No own photos yet",
+    "noOwnPhotosText": "Guests now see a mood image. Are you the owner? Claim the page for free and show what it really looks like.",
+    "addPhotosFree": "Add photos for free",
     "reviews": "reviews",
     "openNow": "Open now",
     "closed": "Closed",
@@ -238,7 +245,7 @@
   },
   "trending": {
     "title": "Trending dishes",
-    "subtitle": "Popular in your city",
+    "subtitle": "Most searched",
     "inCity": "in {{city}}",
     "now": "Trending now",
     "searches": "searches",
@@ -421,6 +428,7 @@
     "exploreFirst": "Explore the platform first"
   },
   "ai": {
+    "restaurantFinder": "Restaurant Finder",
     "surpriseMe": "Surprise me!",
     "surpriseTitle": "AI Dish Discovery",
     "surpriseSubtitle": "Let us surprise you",
@@ -680,7 +688,6 @@
   "stats": {
     "restaurants": "Restaurants",
     "reviews": "Reviews",
-    "cities": "Cities",
     "dishes": "Dishes",
     "aria": "Dishloopr statistics"
   },
@@ -706,10 +713,7 @@
     "openNow": "Open now"
   },
   "rating": {
-    "google": "Google",
-    "googleReviews": "{{n}} Google reviews",
     "onDishloopr": "on Dishloopr",
-    "onGoogle": "on Google",
     "firstReviewCta": "Been here? Write the first Dishloopr review",
     "writeReview": "Write a review"
   }

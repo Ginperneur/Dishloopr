@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { fetchSearchPlacements, pickSearchPlacements, type PaidKind } from '@/lib/paidPlacements';
 
 type ParsedTerm = { term: string | null; city_id: string | null; city_name: string | null };
 import { supabase } from '@/integrations/supabase/client';
@@ -8,9 +9,13 @@ import {
   sortResults,
   rebalanceSponsoredResults,
   bayesianRating,
+  enforceChainDiversity,
   type ScoringContext,
   type DishMatchInfo,
 } from '@/lib/ranking';
+import { orderForBrowse } from '@/lib/browseOrder';
+import { fetchListingSignals } from '@/lib/listingSignals';
+import { hasOpeningHoursData } from '@/lib/openingHours';
 import { calculateDistance } from '@/hooks/useGeolocation';
 import { getEmptyRestaurantIds } from '@/lib/listableRestaurants';
 import { splitDishQuery, hasDishConnector, isCompoundDishPhrase, groupByCoverage } from '@/lib/multiDishSearch';
@@ -28,7 +33,13 @@ export interface SearchResult extends Restaurant {
   matchScore: number;
   bayesianRating: number;
   isSponsored?: boolean;
+  /** Paid place (Topplek or Uitgelicht) pinned above the organic results. */
+  paidKind?: PaidKind;
+  paidFounding?: boolean;
+  paidPage?: string;
   hasDishMatch?: boolean;
+  /** The matched dish with its price from the restaurant's own menu, for the "Bekend om" line. */
+  signatureDish?: { name: string; price: number | null };
   chainName?: string;
   chainLocationsCount?: number;
 }
@@ -61,6 +72,36 @@ const SEARCH_TERM_SYNONYMS: Record<string, string[]> = {
  * Paginated fetch helper — defeats Supabase's 1000-row default cap.
  * Fetches all rows matching a query by paginating with .range().
  */
+/**
+ * Adds a menu price to the "Bekend om" line of search cards: the first matched dish that has a price
+ * on the restaurant's own menu (approved rows, above 0). search_restaurants returns names only.
+ */
+async function withMatchedDishPrices(rows: SearchResult[]): Promise<SearchResult[]> {
+  const wanted = rows.slice(0, 300).filter(r => r.matchedDishes?.length);
+  if (!wanted.length) return rows;
+  const prices = new Map<string, number>();
+  for (let i = 0; i < wanted.length; i += 100) {
+    const chunk = wanted.slice(i, i + 100);
+    const names = [...new Set(chunk.flatMap(r => r.matchedDishes!.slice(0, 5)))];
+    const { data, error } = await supabase.from('restaurant_dishes')
+      .select('restaurant_id, price, dishes:dish_id!inner(name)')
+      .in('restaurant_id', chunk.map(r => r.id))
+      .in('dishes.name', names)
+      .in('status', ['approved_by_admin', 'verified_by_owner'])
+      .gt('price', 0);
+    if (error) throw error;
+    for (const row of (data ?? []) as Array<{ restaurant_id: string; price: number | string | null; dishes: { name: string } | null }>) {
+      const price = Number(row.price);
+      const key = `${row.restaurant_id}|${row.dishes?.name}`;
+      if (Number.isFinite(price) && price > 0 && !prices.has(key)) prices.set(key, price);
+    }
+  }
+  return rows.map(r => {
+    const name = r.matchedDishes?.slice(0, 5).find(n => prices.has(`${r.id}|${n}`));
+    return name ? { ...r, signatureDish: { name, price: prices.get(`${r.id}|${name}`)! } } : r;
+  });
+}
+
 async function fetchAllRows<T>(
   buildQuery: (from: number, to: number) => any,
   pageSize = 1000
@@ -105,6 +146,8 @@ export function useSearch() {
   const parseCacheRef = useRef(new Map<string, ParsedTerm>());
   // "zoet en zuur"-achtige zoekdelen: is het hele deel zelf een gerechtnaam?
   const knownDishCacheRef = useRef(new Map<string, boolean>());
+  // Only the newest search may show its results: a slow nationwide run must not overwrite a city search started after it.
+  const latestSearchRef = useRef(0);
   const lastSearchRef = useRef<{ key: string; running: boolean; doneAt: number } | null>(null);
   // city_aliases: plaatsnamen zonder eigen stadspagina (bijv. "Nieuwegein", na
   // samenvoeging bij Utrecht) die bij een zoekopdracht toch naar hun stad
@@ -155,6 +198,7 @@ export function useSearch() {
     const rawKey = JSON.stringify([query.toLowerCase().trim(), cityIdInput || 'all', filters ?? null, !!featuredOnly]);
     const cached = searchResultCache.get(rawKey);
     if (cached && Date.now() - cached.at < SEARCH_CACHE_TTL) {
+      ++latestSearchRef.current;
       lastSnapshot = cached;
       setResultsState(cached.results);
       setDetectedCityState(cached.detectedCity);
@@ -164,6 +208,7 @@ export function useSearch() {
       setLoading(false);
       return;
     }
+    const ticket = ++latestSearchRef.current;
     const snap: Omit<SearchSnapshot, 'results' | 'at'> = { detectedCity: null, didYouMean: null, isFuzzyMatch: false, parsedQuery: '' };
     const setDetectedCity = (v: { id: string; name: string } | null) => { snap.detectedCity = v; setDetectedCityState(v); };
     const setDidYouMean = (v: string | null) => { snap.didYouMean = v; setDidYouMeanState(v); };
@@ -172,6 +217,7 @@ export function useSearch() {
     const setResults = (r: SearchResult[]) => {
       const entry = { ...snap, results: r, at: Date.now() };
       searchResultCache.set(rawKey, entry);
+      if (ticket !== latestSearchRef.current) return;
       lastSnapshot = entry;
       setResultsState(r);
     };
@@ -436,9 +482,9 @@ export function useSearch() {
     }
 
     const buildRestaurantQuery = (idChunk?: string[]) => {
+      // Restaurants without a photo are listed too (their dishes stand in for the photo);
+      // browse mode puts the ones with a photo first.
       let q = supabase.from('restaurants').select('*').eq('is_active', true);
-      // Hide restaurants without photos from public listings
-      q = q.not('images', 'is', null).not('images', 'eq', '{}');
 
       if (idChunk) {
         q = q.in('id', idChunk);
@@ -600,38 +646,31 @@ export function useSearch() {
         cityName: cityMap.get(r.city_id),
         chainName: r.chain_id ? chainNameById.get(r.chain_id) : undefined,
         chainLocationsCount: r.chain_id ? chainCountById.get(r.chain_id) : undefined,
-        matchScore: r.is_featured ? 2 : r.is_top_listing ? 1 : 0,
+        matchScore: 0,
         bayesianRating: bayesianRating(Number(r.rating), r.review_count),
       }));
       
-      const sorted = sortResults(scoredResults);
-      setResults(sorted);
+      // City browsing: city first, then nearby places; quality score within (src/lib/browseOrder.ts).
+      const signals = await fetchListingSignals(scoredResults.map(r => r.id));
+      const browseCity = cityId && cityId !== 'all' ? cityMap.get(cityId) ?? null : null;
+      const ordered = orderForBrowse(
+        scoredResults.map(r => ({ ...r, hasHours: hasOpeningHoursData(r.opening_hours) })),
+        signals,
+        { cityName: browseCity },
+      );
+      setResults(enforceChainDiversity(ordered));
       finish(); setLoading(false);
       return;
     }
 
-    // ── Step 6: Sponsored check ──
-    const sponsoredRestaurants = new Set<string>();
+    // ── Step 6: Paid places for this dish in this city (pinned above the results below) ──
+    let searchDishIds: string[] = [];
     if (hasDishMatches && cityId && cityId !== 'all') {
       const names = [...new Set([...restaurantDishMap.values()].flat().map(d => d.name))].slice(0, 300);
       const { data: dishRows } = names.length
         ? await supabase.from('dishes').select('id').in('name', names)
         : { data: [] as any[] };
-      const dishIds = (dishRows || []).map((d: any) => d.id);
-      const { data: sponsoredData } = dishIds.length ? await supabase
-        .from('sponsored_purchases_public' as any)
-        .select('restaurant_id, sponsored_products!inner(dish_id, city_id)')
-        .eq('is_active', true)
-        .gt('expires_at', now.toISOString()) : { data: null };
-
-      if (sponsoredData) {
-        (sponsoredData as any[]).forEach((sp: any) => {
-          const product = sp.sponsored_products;
-          if (dishIds.includes(product.dish_id) && product.city_id === cityId) {
-            sponsoredRestaurants.add(sp.restaurant_id);
-          }
-        });
-      }
+      searchDishIds = (dishRows || []).map((d: any) => d.id);
     }
 
     // ── Step 7: Multi-dish coverage ──
@@ -660,12 +699,13 @@ export function useSearch() {
           rating: Number(restaurant.rating),
           review_count: restaurant.review_count,
           cuisines: restaurant.cuisines,
-          is_featured: restaurant.is_featured,
-          is_top_listing: restaurant.is_top_listing,
+          // Payment never changes the organic score; paid places are pinned separately below.
+          is_featured: false,
+          is_top_listing: false,
           chain_id: restaurant.chain_id,
           created_at: restaurant.created_at,
           linkedDishes,
-          isSponsored: sponsoredRestaurants.has(restaurant.id),
+          isSponsored: false,
           queryTermsCovered: restaurantTermCoverage.get(restaurant.id) || 0,
           totalQueryTerms,
           totalDishCount: restaurantDishCount.get(restaurant.id) || 0,
@@ -686,7 +726,6 @@ export function useSearch() {
           dishTranslations,
           matchScore: scored.matchScore,
           bayesianRating: scored.bayesianRating,
-          isSponsored: scored.isSponsored,
           hasDishMatch: scored.hasDishMatch,
         });
       }
@@ -706,6 +745,24 @@ export function useSearch() {
     } else {
       rebalanced = rebalanceSponsoredResults(sorted);
     }
+
+    // At most 1 Topplek and 2 Uitgelicht on top, only restaurants that are in these results anyway.
+    if (searchDishIds.length && cityId && cityId !== 'all') {
+      try {
+        const placements = pickSearchPlacements(await fetchSearchPlacements(cityId, searchDishIds));
+        const byId = new Map(rebalanced.map(r => [r.id, r]));
+        const pinned = placements.filter(p => byId.has(p.restaurant_id)).map(p => ({
+          ...byId.get(p.restaurant_id)!, paidKind: p.kind, paidPage: p.page_slug,
+        }));
+        if (pinned.length) {
+          const pinnedIds = new Set(pinned.map(p => p.id));
+          rebalanced = [...pinned, ...rebalanced.filter(r => !pinnedIds.has(r.id))];
+        }
+      } catch { /* paid places are optional; the organic results stand on their own */ }
+    }
+
+    // Prices are optional: without them the cards still show the matched dish.
+    try { rebalanced = await withMatchedDishPrices(rebalanced); } catch { /* keep the results without prices */ }
 
     setResults(rebalanced);
     finish(); setLoading(false);

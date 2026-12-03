@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { openConfirm } from '@/components/ui/confirm-dialog';
 import { QUEUE_SNAPSHOT_KEY, ageLabel, workingDaysSince } from './adminQueues';
@@ -12,6 +13,7 @@ type Req = {
   id: string; restaurant_id: string | null; restaurant_naam: string | null; website: string | null; email: string | null;
   naam_aanvrager: string | null; soort: string | null; toelichting: string | null;
   status: string | null; admin_notitie: string | null; created_at: string; afgehandeld_op: string | null;
+  outreach_reply_id: string | null;
   restaurants: { name: string; slug: string; is_active: boolean } | null;
 };
 
@@ -19,7 +21,7 @@ type Req = {
 // restaurant from outreach_targets and admin_claim_followup, so 'geen_mail' only needs a check.
 const SOORT: Record<string, { label: string; todo: string }> = {
   geen_mail: { label: 'Geen mail meer', todo: 'Outreach-mails en herinneringen zijn al automatisch gestopt. Controleer de toelichting en sluit af.' },
-  verwijderen: { label: 'Verwijderen', todo: 'Verberg het restaurant. Het blijft verborgen, ook als er later gerechten bijkomen.' },
+  verwijderen: { label: 'Verwijderen', todo: 'Verwijder op verzoek: de pagina gaat offline en blijft offline, contactgegevens worden gewist en het restaurant wordt nooit meer gemaild. Stuur de aanvrager daarna een bevestiging.' },
   gegevens_aanpassen: { label: 'Gegevens aanpassen', todo: 'Lees de toelichting, pas de gegevens aan in het restaurant en sluit af.' },
 };
 const OPEN = (s: string | null) => !s || s === 'nieuw' || s === 'in_behandeling';
@@ -33,6 +35,7 @@ export function OptoutRequestsManager({ onOpenRestaurant }: Props) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [view, setView] = useState<'open' | 'closed'>('open');
   const [busy, setBusy] = useState<string | null>(null);
+  const [slugs, setSlugs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -59,18 +62,28 @@ export function OptoutRequestsManager({ onOpenRestaurant }: Props) {
     if (error) toast.error('Opslaan mislukt'); else done(STATUS_LABEL[status]);
   };
 
+  // One action for a removal request: hide the restaurant for good, wipe its contact details and close
+  // the request (admin_remove_restaurant_on_request). Without a linked restaurant, paste its slug or URL.
   const removeRestaurant = async (r: Req) => {
-    const name = r.restaurants?.name ?? r.restaurant_naam;
+    let restaurantId = r.restaurant_id;
+    let name = r.restaurants?.name ?? r.restaurant_naam ?? 'dit restaurant';
+    if (!restaurantId) {
+      const slug = (slugs[r.id] ?? '').trim().replace(/^.*\/restaurant\//, '').replace(/[/?#].*$/, '');
+      if (!slug) { toast.error('Plak eerst de slug of de URL van de restaurantpagina'); return; }
+      const { data } = await supabase.from('restaurants').select('id, name').eq('slug', slug).maybeSingle();
+      if (!data) { toast.error(`Geen restaurant gevonden met slug ${slug}`); return; }
+      restaurantId = data.id; name = data.name;
+    }
     const ok = await openConfirm({
-      title: `${name} verbergen?`,
-      description: 'Het restaurant verdwijnt van Dishloopr en komt niet automatisch terug. Het verzoek wordt afgehandeld.',
-      confirmLabel: 'Verbergen', destructive: true,
+      title: `${name} verwijderen op verzoek?`,
+      description: 'De pagina gaat offline en blijft offline, de contactgegevens worden gewist en dit restaurant wordt nooit meer gemaild. Het verzoek wordt afgehandeld.',
+      confirmLabel: 'Verwijderen', destructive: true,
     });
     if (!ok) return;
     setBusy(r.id);
-    const { error } = await supabase.rpc('admin_remove_restaurant_on_request' as never, { p_request_id: r.id } as never);
+    const { error } = await supabase.rpc('admin_remove_restaurant_on_request' as never, { p_request_id: r.id, p_restaurant_id: restaurantId } as never);
     setBusy(null);
-    if (error) toast.error(`Verbergen mislukt: ${error.message}`); else done(`${name} is verborgen`);
+    if (error) toast.error(`Verwijderen mislukt: ${error.message}`); else done(`${name} is verwijderd. Stuur de aanvrager nog een bevestiging.`);
   };
 
   const openRestaurant = async (id: string) => {
@@ -119,15 +132,19 @@ export function OptoutRequestsManager({ onOpenRestaurant }: Props) {
             {r.toelichting && <p className="text-sm whitespace-pre-line rounded-md bg-muted/50 p-2">{r.toelichting}</p>}
 
             {OPEN(r.status) && type && <p className="text-sm"><span className="font-medium">Wat te doen: </span>{type.todo}</p>}
+            {r.outreach_reply_id && <p className="text-xs text-muted-foreground">Binnengekomen als antwoord in Outreach; stuur daar de bevestiging.</p>}
             {OPEN(r.status) && !r.restaurant_id && (
-              <p className="text-sm text-amber-700 dark:text-amber-400">
-                Niet aan een restaurant gekoppeld (aanvrager kwam niet via een maillink). Zoek het restaurant met Cmd+K en pas het daar aan.
-              </p>
+              r.soort === 'verwijderen'
+                ? <Input className="h-9 max-w-sm" placeholder="Slug of URL van de restaurantpagina" aria-label="Slug of URL van de restaurantpagina"
+                    value={slugs[r.id] ?? ''} onChange={(e) => setSlugs({ ...slugs, [r.id]: e.target.value })} />
+                : <p className="text-sm text-amber-700 dark:text-amber-400">
+                    Niet aan een restaurant gekoppeld (aanvrager kwam niet via een maillink). Zoek het restaurant met Cmd+K en pas het daar aan.
+                  </p>
             )}
 
             <div className="flex flex-wrap gap-2">
               {OPEN(r.status) && r.soort === 'verwijderen' && (
-                <Button size="sm" variant="destructive" disabled={isBusy || !r.restaurant_id} onClick={() => removeRestaurant(r)}>Verbergen en afhandelen</Button>
+                <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => removeRestaurant(r)}>{isBusy ? 'Bezig…' : 'Verwijderen op verzoek'}</Button>
               )}
               {OPEN(r.status) && r.soort !== 'verwijderen' && (
                 <Button size="sm" disabled={isBusy} onClick={() => setStatus(r, 'afgehandeld')}>Afhandelen</Button>

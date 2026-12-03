@@ -1,4 +1,11 @@
 # Parkeerinformatie
+- [x] SEO review: metadata, knoplabels, koppen en sitemap gecorrigeerd.
+- [ ] Google indexing and traffic verification — no accessible Search Console connection; evidence unavailable.
+- [x] Reviewed current SEO foundations and live dish×city pages; supplied realistic Dutch ranking targets using Semrush evidence.
+- [x] Recommendations use current-session authentication with one refresh/retry; five regression checks passed; deployed function returned 200 with a visible recommendation; signed-out mobile check showed login recovery and zero AI requests.
+- [x] Aangeleverde national_uitgelicht-migratie exact toegepast als 0075; publieke selectie gecontroleerd (200, lege lijst); twee actieve Testkeuken-evenementen verwijderd, zonder applicatiecodewijzigingen.
+- [x] Migratie paid_visibility toegepast met ontbrekende toegangsrechten; 192 keukenkoppelingen; zes functies gedeployed; 55 controles geslaagd; bestaande gerechtpagina opent zonder fouten. Migratiegeschiedenis na gelijktijdige repositorywijziging hersteld en gecontroleerd.
+- [x] Eenmalige refresh_landing_pages afgerond: 2.260 pagina-aantallen opgeslagen; eerste poging stopte zonder resultaat, herstart met twintig minuten verwerkingstijd voltooid.
 - [x] support_chat_rls toegepast als 0051; RLS en alle gesprek-/berichtregels gecontroleerd; nieuwe databasescan zonder kritieke meldingen. Publicatie aanvragen.
 - [x] newsletter_placement_photo en restaurant_positions_all_pages toegepast als 0043/0044; foto/PDF-kolommen en functie gecontroleerd.
 - [x] Drie kritieke toegangsmeldingen aangepakt; 0046–0049 toegepast (363 kernpagina's, wekelijkse taak); vijf functies gedeployed; publicatie aangevraagd.

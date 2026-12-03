@@ -71,7 +71,7 @@ export default function AboutPage() {
               <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                 <feature.icon className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+              <h2 className="text-xl font-semibold mb-2">{feature.title}</h2>
               <p className="text-muted-foreground">{feature.description}</p>
             </motion.div>
           ))}
@@ -90,6 +90,10 @@ export default function AboutPage() {
             Simpel, snel en persoonlijk.
           </p>
         </motion.div>
+
+        <p className="mt-10 text-center text-xs text-muted-foreground max-w-2xl mx-auto">
+          {t('about.dataSources', 'Databronnen: restaurantlocaties deels uit Overture Maps Foundation (CDLA Permissive 2.0), adressen via PDOK/BAG, kaarten © OpenStreetMap-bijdragers. Menu\'s en gegevens worden aangevuld door restaurants zelf.')}
+        </p>
       </div>
     </Layout>
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CityPageChips, CitySpotlightSection, CityToppleksSection } from '@/components/paid/CityPaidSections';
 import { useSearchLogger } from '@/lib/searchLog';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,10 @@ import { SEOHead, createBreadcrumbSchema, createItemListSchema } from '@/compone
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DatabaseRestaurantCard } from '@/components/restaurant/DatabaseRestaurantCard';
+import { orderForBrowse } from '@/lib/browseOrder';
+import { fetchListingSignals } from '@/lib/listingSignals';
+import { bayesianRating } from '@/lib/ranking';
+import { hasOpeningHoursData } from '@/lib/openingHours';
 import { SkeletonCard } from '@/components/ui/skeleton-card';
 import { supabase } from '@/integrations/supabase/client';
 import { getEmptyRestaurantIds } from '@/lib/listableRestaurants';
@@ -57,22 +62,24 @@ export default function CityDetailPage() {
       // Dish-first: exclude restaurants without approved dishes.
       const emptyIds = await getEmptyRestaurantIds();
 
-      // Fetch top restaurants (over-fetch so we can drop empties client-side
-      // and still land on 6 cards).
+      // Top restaurants in the city itself, in the same order as browsing the city in search
+      // (src/lib/browseOrder.ts): photo, full menu, rating, active owner, opening hours.
       const { data: restData } = await supabase
         .from('restaurants')
         .select('*')
         .eq('city_id', cityData.id)
         .eq('is_active', true)
         .ilike('address', `%${cityData.name}%`)
-        .not('images', 'is', null)
-        .not('images', 'eq', '{}')
-        .order('is_featured', { ascending: false })
-        .order('rating', { ascending: false })
-        .limit(30);
+        .limit(1000);
 
-      const filteredRest = (restData || []).filter((r: any) => !emptyIds.has(r.id));
-      setTopRestaurants(filteredRest.slice(0, 6));
+      const listable = (restData || []).filter((r) => !emptyIds.has(r.id));
+      const signals = await fetchListingSignals(listable.map((r) => r.id));
+      const ranked = orderForBrowse(
+        listable.map((r) => ({ ...r, bayesianRating: bayesianRating(Number(r.rating), r.review_count), hasHours: hasOpeningHoursData(r.opening_hours) })),
+        signals,
+        { cityName: cityData.name },
+      );
+      setTopRestaurants(ranked.slice(0, 6));
 
       // Total listable count for this city — fetch all IDs, subtract empties.
       const { data: allIds } = await supabase
@@ -208,6 +215,12 @@ export default function CityDetailPage() {
         </motion.div>
       </section>
 
+      {/* Paid: this week's Stadsspotlight and the Toppleks of the city */}
+      <div className="container space-y-12 px-4 py-8 md:px-6">
+        <CitySpotlightSection cityId={city.id} cityName={city.name} />
+        <CityToppleksSection cityId={city.id} cityName={city.name} citySlug={city.slug} />
+      </div>
+
       {/* Popular Dishes in City */}
       {dishes.length > 0 && (
         <section className="container px-4 md:px-6 py-8">
@@ -244,6 +257,11 @@ export default function CityDetailPage() {
           </div>
         </section>
       )}
+
+      {/* Cuisine and Romantisch pages of the city */}
+      <div className="container px-4 py-8 md:px-6">
+        <CityPageChips cityId={city.id} cityName={city.name} title={`Keukens en sfeer in ${city.name}`} only={['cuisine', 'ambience']} />
+      </div>
 
       {/* Top Restaurants */}
       <section className="container px-4 md:px-6 py-8">

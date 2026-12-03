@@ -42,6 +42,7 @@ import { SEOHead, createRestaurantSchema, createBreadcrumbSchema } from '@/compo
 import { useFavorites } from '@/hooks/useFavorites';
 import { useReviews } from '@/hooks/useReviews';
 import { useRestaurant } from '@/hooks/useRestaurant';
+import { badgeText, useRestaurantBadges } from '@/lib/paidPlacements';
 import { useAIRecommendations } from '@/hooks/useAIRecommendations';
 import { useAlternativeRestaurants, type RoutingReason } from '@/hooks/useAlternativeRestaurants';
 import { isOpenNow } from '@/lib/openingHours';
@@ -59,6 +60,7 @@ import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { ReserveButton } from '@/components/restaurant/ReserveButton';
 import { NATIVE_RESERVATIONS_ENABLED, useReservationOptions } from '@/hooks/useReservationOptions';
 import { reservationMode } from '@/lib/reservationIntegration';
+import { safeHttpUrl } from '@/lib/safeUrl';
 
 export default function RestaurantPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -81,7 +83,14 @@ export default function RestaurantPage() {
   };
   
   const { restaurant, loading: restaurantLoading, error } = useRestaurant(slug);
+  const { data: paidBadges = [] } = useRestaurantBadges(restaurant?.id);
   const { reviews, loading: reviewsLoading, submitting, submitReview, refetch } = useReviews(restaurant?.id);
+  // The review QR code of the owner links to #review-form; the page renders after the URL, so scroll once it is there.
+  useEffect(() => {
+    if (location.hash !== '#review-form' || !restaurant) return;
+    const t = setTimeout(() => document.getElementById('review-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    return () => clearTimeout(t);
+  }, [location.hash, restaurant]);
   const { isFavorite, toggleFavorite } = useFavorites();
   const { smartSuggestions, getSmartSuggestions } = useAIRecommendations();
   const { alternatives, loading: alternativesLoading, findAlternatives, trackClick: trackAlternativeClick } = useAlternativeRestaurants();
@@ -204,6 +213,7 @@ export default function RestaurantPage() {
   const openingHours = (restaurant.opening_hours || {}) as { [key: string]: string };
   const claimStatus = (restaurant as any).claim_status as string | null | undefined;
   const canBeClaimed = claimStatus !== 'verified_owner' && claimStatus !== 'locked';
+  const hasOwnPhotos = !!restaurant.images?.length && !!restaurant.images[0];
   const ownReviewCount = reviews.length;
   const ownAverage = ownReviewCount > 0 ? reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / ownReviewCount : 0;
   const hasOwnScore = ownReviewCount >= OWN_REVIEW_THRESHOLD && ownAverage > 0;
@@ -275,7 +285,7 @@ export default function RestaurantPage() {
             : '',
         })}
         canonical={`https://dishloopr.com/restaurant/${restaurant.slug}`}
-        ogType="restaurant"
+        ogType="website"
         ogImage={restaurant.images?.[0]}
         ogImageAlt={`${restaurant.name} restaurant`}
         keywords={[restaurant.name, ...(restaurant.cuisines || []), restaurant.city?.name || '', 'restaurant', 'reviews']}
@@ -286,9 +296,10 @@ export default function RestaurantPage() {
       />
       {/* Hero Image Gallery */}
       <div className="relative">
-        <ImageGallery 
-          images={restaurant.images || []} 
-          restaurantName={restaurant.name} 
+        <ImageGallery
+          images={restaurant.images || []}
+          restaurantName={restaurant.name}
+          mood={{ seed: restaurant.id, cuisinePrimary: restaurant.cuisine_primary, cuisines: restaurant.cuisines }}
         />
         
         {/* Back Button */}
@@ -301,21 +312,20 @@ export default function RestaurantPage() {
           <ChevronLeft className="h-5 w-5" />
         </Link>
 
-        {/* Badges */}
-        <div className="absolute top-4 right-4 z-10 flex gap-2">
-          {restaurant.is_top_listing && (
-            <Badge className="featured-badge border-0 gap-1">
-              <Trophy className="h-3 w-3" />
-              {t('restaurant.topListing')}
-            </Badge>
-          )}
-          {restaurant.is_featured && !restaurant.is_top_listing && (
-            <Badge className="featured-badge border-0 gap-1">
-              <Sparkles className="h-3 w-3" />
-              {t('restaurant.featured')}
-            </Badge>
-          )}
-        </div>
+        {/* Paid places of this restaurant: each badge links to the page where it holds the place. */}
+        {paidBadges.length > 0 && (
+          <div className="absolute top-4 right-4 z-10 flex max-w-[70%] flex-col items-end gap-2">
+            {paidBadges.slice(0, 2).map(b => (
+              <Link key={b.page_slug} to={`/eten/${b.page_slug}`}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold shadow ${b.kind === 'topplek' ? 'bg-primary text-primary-foreground' : 'bg-background/95 text-foreground'}`}>
+                {badgeText(b)}
+              </Link>
+            ))}
+            {paidBadges.some(b => b.is_founding) && (
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 shadow">Founding Partner</span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className={`container px-4 md:px-6 py-6 md:py-8 overflow-hidden ${hasReservation ? 'pb-28 lg:pb-8' : 'pb-16 lg:pb-8'}`}>
@@ -351,8 +361,6 @@ export default function RestaurantPage() {
                   <div className="flex flex-wrap items-center gap-2 md:gap-4 text-sm md:text-base text-muted-foreground mb-3">
                     <RatingSummary
                       size="md"
-                      googleRating={(restaurant as any).google_rating}
-                      googleReviewsCount={(restaurant as any).google_reviews_count}
                       ownReviewCount={ownReviewCount}
                       ownAverage={ownAverage}
                     />
@@ -476,24 +484,24 @@ export default function RestaurantPage() {
                       className="h-8 w-8"
                       onShare={() => trackRestaurantMetric(restaurant.id, 'delen', metricContext)}
                     />
-                    {restaurant.website_url && (
+                    {safeHttpUrl(restaurant.website_url) && (
                       <Button variant="outline" size="sm" onClick={() => trackCTA('website')} asChild>
-                        <a href={restaurant.website_url} target="_blank" rel="noopener noreferrer" className="gap-2">
+                        <a href={safeHttpUrl(restaurant.website_url)} target="_blank" rel="noopener noreferrer" className="gap-2">
                           <Globe className="h-4 w-4" />
                           <span className="">{t('restaurant.website', 'Website')}</span>
                         </a>
                       </Button>
                     )}
-                    {restaurant.instagram_url && (
+                    {safeHttpUrl(restaurant.instagram_url) && (
                       <Button variant="outline" size="icon" className="h-8 w-8" asChild>
-                        <a href={restaurant.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram">
+                        <a href={safeHttpUrl(restaurant.instagram_url)} target="_blank" rel="noopener noreferrer" title="Instagram">
                           <Instagram className="h-4 w-4" />
                         </a>
                       </Button>
                     )}
-                    {restaurant.tiktok_url && (
+                    {safeHttpUrl(restaurant.tiktok_url) && (
                       <Button variant="outline" size="icon" className="h-8 w-8" asChild>
-                        <a href={restaurant.tiktok_url} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <a href={safeHttpUrl(restaurant.tiktok_url)} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                           <TikTokIcon />
                         </a>
                       </Button>
@@ -629,7 +637,7 @@ export default function RestaurantPage() {
               </div>
             </motion.div>
 
-            {canBeClaimed && (
+            {canBeClaimed && (hasOwnPhotos ? (
               <div className="rounded-lg border bg-muted/40 p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                 <div>
                   <p className="font-semibold">{t('restaurant.isYourRestaurant', 'Is dit jouw restaurant?')}</p>
@@ -637,7 +645,16 @@ export default function RestaurantPage() {
                 </div>
                 <Button asChild><Link to={`/claim/${restaurant.slug}`}>{t('restaurant.claimFree', 'Claim gratis')}</Link></Button>
               </div>
-            )}
+            ) : (
+              // The header shows a sfeerbeeld: invite the owner to replace it with real photos.
+              <div className="rounded-lg border border-primary/25 bg-primary/5 p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div>
+                  <p className="font-semibold">{t('restaurant.noOwnPhotosTitle', "Nog geen eigen foto's")}</p>
+                  <p className="text-sm text-muted-foreground">{t('restaurant.noOwnPhotosText', 'Gasten zien nu een sfeerbeeld. Ben jij de eigenaar? Claim de pagina gratis en laat zien hoe het er bij jullie echt uitziet.')}</p>
+                </div>
+                <Button asChild><Link to={`/claim/${restaurant.slug}`}>{t('restaurant.addPhotosFree', "Voeg gratis foto's toe")}</Link></Button>
+              </div>
+            ))}
 
             {/* Related Internal Links for SEO */}
             <RelatedLinks
@@ -675,9 +692,9 @@ export default function RestaurantPage() {
               {/* Website & Contact Card */}
               <div className="p-6 rounded-2xl border border-border bg-card">
                 <div className="space-y-3">
-                  {restaurant.website_url && (
+                  {safeHttpUrl(restaurant.website_url) && (
                     <Button variant="outline" className="w-full" size="lg" onClick={() => trackCTA('website')} asChild>
-                      <a href={restaurant.website_url} target="_blank" rel="noopener noreferrer">
+                      <a href={safeHttpUrl(restaurant.website_url)} target="_blank" rel="noopener noreferrer">
                         <Globe className="h-4 w-4 mr-2" />
                         {t('restaurant.website')}
                       </a>
@@ -708,18 +725,18 @@ export default function RestaurantPage() {
                   </div>
 
                   {/* Social Media Links */}
-                  {(restaurant.instagram_url || restaurant.tiktok_url) && (
+                  {(safeHttpUrl(restaurant.instagram_url) || safeHttpUrl(restaurant.tiktok_url)) && (
                     <div className="flex gap-2 pt-2 border-t border-border">
-                      {restaurant.instagram_url && (
+                      {safeHttpUrl(restaurant.instagram_url) && (
                         <Button variant="outline" size="icon" asChild className="flex-1">
-                          <a href={restaurant.instagram_url} target="_blank" rel="noopener noreferrer" title="Instagram">
+                          <a href={safeHttpUrl(restaurant.instagram_url)} target="_blank" rel="noopener noreferrer" title="Instagram">
                             <Instagram className="h-4 w-4" />
                           </a>
                         </Button>
                       )}
-                      {restaurant.tiktok_url && (
+                      {safeHttpUrl(restaurant.tiktok_url) && (
                         <Button variant="outline" size="icon" asChild className="flex-1">
-                          <a href={restaurant.tiktok_url} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                          <a href={safeHttpUrl(restaurant.tiktok_url)} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                             <TikTokIcon />
                           </a>
                         </Button>

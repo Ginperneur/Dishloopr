@@ -10,6 +10,7 @@ import {
   MapPin,
   Star,
   MessageSquare,
+  Trophy,
   Store,
   ExternalLink,
   Sparkles,
@@ -43,6 +44,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { MyPackagesCard } from '@/components/owner/MyPackagesCard';
+import { OwnerCollectionStatus } from '@/components/owner/OwnerCollectionStatus';
 import { UitgelichtOffers } from '@/components/owner/UitgelichtOffers';
 import { ProGrowthInsights } from '@/components/owner/ProGrowthInsights';
 import { Layout } from '@/components/layout/Layout';
@@ -70,7 +72,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { StatCard } from '@/components/owner/StatCard';
 import { ReviewCard } from '@/components/owner/ReviewCard';
 import { AnalyticsTab } from '@/components/owner/AnalyticsTab';
-import { SponsoredMarketplace } from '@/components/sponsored/SponsoredMarketplace';
+import { SpotlightBooking } from '@/components/owner/SpotlightBooking';
+import { PaidPlacementReport } from '@/components/owner/PaidPlacementReport';
+import { TestVisitRequest } from '@/components/owner/TestVisitRequest';
 import { RoutingSlotsManager } from '@/components/owner/RoutingSlotsManager';
 import { OptimizationDashboard } from '@/components/optimization/OptimizationDashboard';
 import { SimulationMode } from '@/components/optimization/SimulationMode';
@@ -722,7 +726,13 @@ export default function OwnerDashboard() {
 
                         {section("Foto's", Image, isVerified ? (
                           <>
-                            <p className="text-sm text-muted-foreground">Je foto's halen we automatisch op bij Google. Hier kun je ze vervangen of aanvullen. Met 3 of meer foto's word je vaker aangeklikt.</p>
+                            {r.images?.length ? (
+                              <p className="text-sm text-muted-foreground">Hier kun je je foto's vervangen of aanvullen. Met 3 of meer foto's word je vaker aangeklikt.</p>
+                            ) : (
+                              <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+                                <span className="font-semibold">Je pagina heeft nog geen foto.</span> Restaurants met een foto staan hoger in de lijst van je stad; zonder foto tonen we alleen een paar gerechten. Voeg je mooiste gerecht, je interieur of je terras toe. Met 3 of meer foto's word je vaker aangeklikt.
+                              </p>
+                            )}
                             <RestaurantImageUpload restaurantId={r.id} restaurantName={r.name} existingImages={r.images || []}
                               onImagesUpdate={() => toast.success("Foto's opgeslagen")} />
                           </>
@@ -814,6 +824,9 @@ export default function OwnerDashboard() {
                 <TabsContent value="reviews" className="space-y-8">
                   <OwnerTabHeader icon={MessageSquare} title="Reviews en feedback"
                     description="Wat gasten over je zeggen. Een snel antwoord laat zien dat je luistert." />
+                  {r && section('Mijn collecties', Trophy, isVerified
+                    ? <OwnerCollectionStatus restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} onGo={go} />
+                    : locked('Mijn collecties', 'Verifieer dat je de eigenaar bent om te zien hoe je ervoor staat in de collecties van je stad.'), 'collecties')}
                   {section(unansweredReviews > 0 ? `Reviews (${unansweredReviews} onbeantwoord)` : 'Reviews', Star, reviews.length > 0 ? (
                     <div className="space-y-6">
                       <ReviewIntelligence reviews={reviews} onApplyTemplate={(reviewId, text) => respondToReview(reviewId, text)} />
@@ -962,15 +975,19 @@ export default function OwnerDashboard() {
                 {/* ===== PROMOTIES ===== */}
                 <TabsContent value="promotions" className="space-y-8">
                   <OwnerTabHeader icon={Rocket} title="Promoties"
-                    description="Alles wat je extra zichtbaar maakt. Uitgelicht is het hoofdpakket, daarnaast kies je losse extra's." />
+                    description="Alles wat je extra zichtbaar maakt: de Topplek of een Uitgelicht-plek op je pagina's, de Stadsspotlight, de nieuwsbrief van je stad en evenementen." />
                   {r && (
                     <>
-                      {section('Uitgelicht', Crown, (
+                      {section('Topplek en Uitgelicht', Crown, (
                         <div className="space-y-4">
+                          <PaidPlacementReport restaurantId={r.id} />
                           <MyPackagesCard restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} />
                           <UitgelichtOffers restaurantSlug={r.slug} />
                         </div>
                       ))}
+                      {section('Stadsspotlight', Megaphone, isVerified
+                        ? <SpotlightBooking restaurantId={r.id} cityId={r.city_id ?? null} />
+                        : locked('Stadsspotlight', 'Verifieer dat je de eigenaar bent om een week op de homepage van je stad te staan.'), 'promo-spotlight')}
                       {section('Vraag doorsturen', Zap, isVerified
                         ? <RoutingSlotsManager restaurantId={r.id} cityId={r.city_id ?? null} />
                         : locked('Vraag doorsturen', 'Verifieer dat je de eigenaar bent om gasten van volle of gesloten restaurants te ontvangen.'), 'promo-routing')}
@@ -989,7 +1006,9 @@ export default function OwnerDashboard() {
                         </div>
                       ) : locked('Evenementen', 'Zet specials en evenementen op Dishloopr voor €5 per maand per evenement, excl. btw.'))}
                       {section('Nieuwsbrief', Megaphone, <NewsletterPlacement restaurantId={r.id} restaurantName={r.name} />, 'promo-newsletter')}
-                      {section('Gerecht in de spotlight', Star, <SponsoredMarketplace restaurantId={r.id} restaurantName={r.name} />, 'promo-sponsored')}
+                      {section('Getest door Dishloopr', Star, isVerified
+                        ? <TestVisitRequest restaurantId={r.id} />
+                        : locked('Testbezoek', 'Verifieer dat je de eigenaar bent om een testbezoek aan te vragen.'), 'promo-tested')}
 
                       <div className="border-t pt-8">
                         <h2 className="font-display text-xl font-bold">Gasten terug laten komen</h2>

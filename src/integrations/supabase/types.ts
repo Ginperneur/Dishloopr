@@ -411,6 +411,64 @@ export type Database = {
           },
         ]
       }
+      collection_entries: {
+        Row: {
+          city_id: string | null
+          collection_id: string
+          dish_name: string | null
+          dish_price: number | null
+          eligible: boolean
+          restaurant_id: string
+          review_avg: number | null
+          review_count: number
+          score: number
+        }
+        Insert: {
+          city_id?: string | null
+          collection_id: string
+          dish_name?: string | null
+          dish_price?: number | null
+          eligible?: boolean
+          restaurant_id: string
+          review_avg?: number | null
+          review_count?: number
+          score?: number
+        }
+        Update: {
+          city_id?: string | null
+          collection_id?: string
+          dish_name?: string | null
+          dish_price?: number | null
+          eligible?: boolean
+          restaurant_id?: string
+          review_avg?: number | null
+          review_count?: number
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collection_entries_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_entries_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_targets"
+            referencedColumns: ["restaurant_id"]
+          },
+          {
+            foreignKeyName: "collection_entries_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_restaurants: {
         Row: {
           collection_id: string
@@ -419,6 +477,7 @@ export type Database = {
           id: string
           restaurant_id: string
           sort_order: number | null
+          tested_at: string | null
         }
         Insert: {
           collection_id: string
@@ -427,6 +486,7 @@ export type Database = {
           id?: string
           restaurant_id: string
           sort_order?: number | null
+          tested_at?: string | null
         }
         Update: {
           collection_id?: string
@@ -435,6 +495,7 @@ export type Database = {
           id?: string
           restaurant_id?: string
           sort_order?: number | null
+          tested_at?: string | null
         }
         Relationships: [
           {
@@ -463,6 +524,7 @@ export type Database = {
       collections: {
         Row: {
           ambience_tag: string | null
+          auto_cover: string | null
           city_id: string | null
           cover_image: string | null
           created_at: string
@@ -474,6 +536,11 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_featured: boolean | null
+          listed_count: number | null
+          match_concepts: string[] | null
+          match_dietary: string | null
+          match_dish_names: string[] | null
+          match_dishes: string[] | null
           seo_description: string | null
           seo_title: string | null
           slug: string
@@ -486,6 +553,7 @@ export type Database = {
         }
         Insert: {
           ambience_tag?: string | null
+          auto_cover?: string | null
           city_id?: string | null
           cover_image?: string | null
           created_at?: string
@@ -497,6 +565,11 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_featured?: boolean | null
+          listed_count?: number | null
+          match_concepts?: string[] | null
+          match_dietary?: string | null
+          match_dish_names?: string[] | null
+          match_dishes?: string[] | null
           seo_description?: string | null
           seo_title?: string | null
           slug: string
@@ -509,6 +582,7 @@ export type Database = {
         }
         Update: {
           ambience_tag?: string | null
+          auto_cover?: string | null
           city_id?: string | null
           cover_image?: string | null
           created_at?: string
@@ -520,6 +594,11 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_featured?: boolean | null
+          listed_count?: number | null
+          match_concepts?: string[] | null
+          match_dietary?: string | null
+          match_dish_names?: string[] | null
+          match_dishes?: string[] | null
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
@@ -689,6 +768,21 @@ export type Database = {
           },
         ]
       }
+      cuisine_dishes: {
+        Row: {
+          cuisine: string
+          dish_slug: string
+        }
+        Insert: {
+          cuisine: string
+          dish_slug: string
+        }
+        Update: {
+          cuisine?: string
+          dish_slug?: string
+        }
+        Relationships: []
+      }
       demand_routing_events: {
         Row: {
           created_at: string
@@ -831,75 +925,105 @@ export type Database = {
       discovery_results: {
         Row: {
           address: string | null
+          category: string | null
           city_id: string | null
+          confidence: number | null
           discovered_at: string
+          external_id: string | null
           id: string
           lat: number | null
+          licenses: string[] | null
           lng: number | null
           matched_restaurant_id: string | null
           name: string
+          phone: string | null
           photo_reference: string | null
-          place_id: string
+          place_id: string | null
+          postcode: string | null
           price_level: number | null
           rating: number | null
           raw_data: Json | null
           reject_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source: string
           source_grid_point_id: string | null
           source_search_term: string | null
           status: string
+          triage: string | null
+          triage_reason: string | null
           types: string[] | null
           user_ratings_total: number | null
           venue_category: string
+          website: string | null
         }
         Insert: {
           address?: string | null
+          category?: string | null
           city_id?: string | null
+          confidence?: number | null
           discovered_at?: string
+          external_id?: string | null
           id?: string
           lat?: number | null
+          licenses?: string[] | null
           lng?: number | null
           matched_restaurant_id?: string | null
           name: string
+          phone?: string | null
           photo_reference?: string | null
-          place_id: string
+          place_id?: string | null
+          postcode?: string | null
           price_level?: number | null
           rating?: number | null
           raw_data?: Json | null
           reject_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string
           source_grid_point_id?: string | null
           source_search_term?: string | null
           status?: string
+          triage?: string | null
+          triage_reason?: string | null
           types?: string[] | null
           user_ratings_total?: number | null
           venue_category?: string
+          website?: string | null
         }
         Update: {
           address?: string | null
+          category?: string | null
           city_id?: string | null
+          confidence?: number | null
           discovered_at?: string
+          external_id?: string | null
           id?: string
           lat?: number | null
+          licenses?: string[] | null
           lng?: number | null
           matched_restaurant_id?: string | null
           name?: string
+          phone?: string | null
           photo_reference?: string | null
-          place_id?: string
+          place_id?: string | null
+          postcode?: string | null
           price_level?: number | null
           rating?: number | null
           raw_data?: Json | null
           reject_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string
           source_grid_point_id?: string | null
           source_search_term?: string | null
           status?: string
+          triage?: string | null
+          triage_reason?: string | null
           types?: string[] | null
           user_ratings_total?: number | null
           venue_category?: string
+          website?: string | null
         }
         Relationships: [
           {
@@ -1712,6 +1836,71 @@ export type Database = {
           },
         ]
       }
+      food_match_answers: {
+        Row: {
+          ambiences: string[]
+          created_at: string
+          dishes: string[]
+          id: string
+          participant_name: string
+          participant_token: string
+          session_id: string
+        }
+        Insert: {
+          ambiences?: string[]
+          created_at?: string
+          dishes?: string[]
+          id?: string
+          participant_name: string
+          participant_token: string
+          session_id: string
+        }
+        Update: {
+          ambiences?: string[]
+          created_at?: string
+          dishes?: string[]
+          id?: string
+          participant_name?: string
+          participant_token?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "food_match_answers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "food_match_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      food_match_sessions: {
+        Row: {
+          city_id: string | null
+          created_at: string
+          host_name: string | null
+          id: string
+          share_code: string
+          status: string
+        }
+        Insert: {
+          city_id?: string | null
+          created_at?: string
+          host_name?: string | null
+          id?: string
+          share_code?: string
+          status?: string
+        }
+        Update: {
+          city_id?: string | null
+          created_at?: string
+          host_name?: string | null
+          id?: string
+          share_code?: string
+          status?: string
+        }
+        Relationships: []
+      }
       founding_stats_daily: {
         Row: {
           dag: string
@@ -1924,6 +2113,24 @@ export type Database = {
         }
         Relationships: []
       }
+      landing_page_counts: {
+        Row: {
+          page_slug: string
+          refreshed_at: string
+          restaurant_count: number
+        }
+        Insert: {
+          page_slug: string
+          refreshed_at?: string
+          restaurant_count: number
+        }
+        Update: {
+          page_slug?: string
+          refreshed_at?: string
+          restaurant_count?: number
+        }
+        Relationships: []
+      }
       loyalty_programs: {
         Row: {
           created_at: string
@@ -2106,8 +2313,10 @@ export type Database = {
       }
       newsletter_editions: {
         Row: {
+          city_id: string | null
           created_at: string
           created_by: string | null
+          edition_date: string | null
           id: string
           intro_text: string | null
           recipient_count: number | null
@@ -2118,8 +2327,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          city_id?: string | null
           created_at?: string
           created_by?: string | null
+          edition_date?: string | null
           id?: string
           intro_text?: string | null
           recipient_count?: number | null
@@ -2130,8 +2341,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          city_id?: string | null
           created_at?: string
           created_by?: string | null
+          edition_date?: string | null
           id?: string
           intro_text?: string | null
           recipient_count?: number | null
@@ -2141,7 +2354,22 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_editions_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "newsletter_editions_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "seo_page_kandidaten"
+            referencedColumns: ["city_id"]
+          },
+        ]
       }
       newsletter_placements: {
         Row: {
@@ -2149,6 +2377,7 @@ export type Database = {
           checked_at: string | null
           created_at: string
           description: string | null
+          edition_date: string | null
           edition_id: string | null
           id: string
           image_url: string | null
@@ -2171,6 +2400,7 @@ export type Database = {
           checked_at?: string | null
           created_at?: string
           description?: string | null
+          edition_date?: string | null
           edition_id?: string | null
           id?: string
           image_url?: string | null
@@ -2193,6 +2423,7 @@ export type Database = {
           checked_at?: string | null
           created_at?: string
           description?: string | null
+          edition_date?: string | null
           edition_id?: string | null
           id?: string
           image_url?: string | null
@@ -2672,6 +2903,36 @@ export type Database = {
         }
         Relationships: []
       }
+      overture_pipeline: {
+        Row: {
+          enabled: boolean
+          id: number
+          include_sterk: boolean
+          last_result: Json | null
+          last_tick_at: string | null
+          per_tick: number
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          include_sterk?: boolean
+          last_result?: Json | null
+          last_tick_at?: string | null
+          per_tick?: number
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          include_sterk?: boolean
+          last_result?: Json | null
+          last_tick_at?: string | null
+          per_tick?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       owner_anomaly_alerts_log: {
         Row: {
           created_at: string
@@ -3041,14 +3302,53 @@ export type Database = {
           },
         ]
       }
+      package_checkout_holds: {
+        Row: {
+          bid_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          page_slug: string
+          reserved_until: string
+          restaurant_id: string
+          stripe_session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          bid_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          page_slug: string
+          reserved_until: string
+          restaurant_id: string
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          bid_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          page_slug?: string
+          reserved_until?: string
+          restaurant_id?: string
+          stripe_session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       package_orders: {
         Row: {
           amount_cents: number
+          bundle_order_id: string | null
+          commitment_months: number | null
           commitment_until: string | null
           created_at: string
           current_period_end: string | null
           fulfillment_status: string
           id: string
+          is_founding: boolean | null
           package: string
           page_slug: string | null
           plan: string
@@ -3062,11 +3362,14 @@ export type Database = {
         }
         Insert: {
           amount_cents: number
+          bundle_order_id?: string | null
+          commitment_months?: number | null
           commitment_until?: string | null
           created_at?: string
           current_period_end?: string | null
           fulfillment_status?: string
           id?: string
+          is_founding?: boolean | null
           package: string
           page_slug?: string | null
           plan: string
@@ -3080,11 +3383,14 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
+          bundle_order_id?: string | null
+          commitment_months?: number | null
           commitment_until?: string | null
           created_at?: string
           current_period_end?: string | null
           fulfillment_status?: string
           id?: string
+          is_founding?: boolean | null
           package?: string
           page_slug?: string | null
           plan?: string
@@ -3098,6 +3404,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "package_orders_bundle_order_id_fkey"
+            columns: ["bundle_order_id"]
+            isOneToOne: false
+            referencedRelation: "package_orders"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "package_orders_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
@@ -3106,6 +3419,48 @@ export type Database = {
           },
           {
             foreignKeyName: "package_orders_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      paid_stats_daily: {
+        Row: {
+          dag: string
+          metric: string
+          n: number
+          page_slug: string
+          restaurant_id: string
+          surface: string
+        }
+        Insert: {
+          dag?: string
+          metric: string
+          n?: number
+          page_slug: string
+          restaurant_id: string
+          surface: string
+        }
+        Update: {
+          dag?: string
+          metric?: string
+          n?: number
+          page_slug?: string
+          restaurant_id?: string
+          surface?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paid_stats_daily_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_targets"
+            referencedColumns: ["restaurant_id"]
+          },
+          {
+            foreignKeyName: "paid_stats_daily_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -3424,26 +3779,29 @@ export type Database = {
       }
       promo_markets: {
         Row: {
-          city_id: string
+          city_id: string | null
           created_at: string
-          dish_id: string
+          dish_id: string | null
           id: string
+          page_slug: string | null
           product: string
           slots: number
         }
         Insert: {
-          city_id: string
+          city_id?: string | null
           created_at?: string
-          dish_id: string
+          dish_id?: string | null
           id?: string
+          page_slug?: string | null
           product: string
           slots?: number
         }
         Update: {
-          city_id?: string
+          city_id?: string | null
           created_at?: string
-          dish_id?: string
+          dish_id?: string | null
           id?: string
+          page_slug?: string | null
           product?: string
           slots?: number
         }
@@ -5489,6 +5847,7 @@ export type Database = {
           email: string
           id: string
           naam_aanvrager: string | null
+          outreach_reply_id: string | null
           restaurant_id: string | null
           restaurant_naam: string
           soort: string
@@ -5503,6 +5862,7 @@ export type Database = {
           email: string
           id?: string
           naam_aanvrager?: string | null
+          outreach_reply_id?: string | null
           restaurant_id?: string | null
           restaurant_naam: string
           soort: string
@@ -5517,6 +5877,7 @@ export type Database = {
           email?: string
           id?: string
           naam_aanvrager?: string | null
+          outreach_reply_id?: string | null
           restaurant_id?: string | null
           restaurant_naam?: string
           soort?: string
@@ -5525,6 +5886,13 @@ export type Database = {
           website?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "restaurant_optout_requests_outreach_reply_id_fkey"
+            columns: ["outreach_reply_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_replies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "restaurant_optout_requests_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -5980,6 +6348,7 @@ export type Database = {
           name: string
           needs_manual_review: boolean | null
           opening_hours: Json | null
+          overture_id: string | null
           owner_pro_override: boolean
           owner_tier: string
           parking_info: Json | null
@@ -6061,6 +6430,7 @@ export type Database = {
           name: string
           needs_manual_review?: boolean | null
           opening_hours?: Json | null
+          overture_id?: string | null
           owner_pro_override?: boolean
           owner_tier?: string
           parking_info?: Json | null
@@ -6142,6 +6512,7 @@ export type Database = {
           name?: string
           needs_manual_review?: boolean | null
           opening_hours?: Json | null
+          overture_id?: string | null
           owner_pro_override?: boolean
           owner_tier?: string
           parking_info?: Json | null
@@ -6663,6 +7034,8 @@ export type Database = {
       }
       reviews: {
         Row: {
+          about_restaurant: boolean
+          atmosphere_rating: number | null
           body: string | null
           created_at: string
           dishes_eaten: string[] | null
@@ -6673,14 +7046,18 @@ export type Database = {
           photos: string[] | null
           rating: number
           restaurant_id: string
+          service_rating: number | null
           status: Database["public"]["Enums"]["review_status"]
           suggested_tags: string[] | null
           tag_votes: Json | null
           title: string | null
           updated_at: string
           user_id: string
+          value_rating: number | null
         }
         Insert: {
+          about_restaurant?: boolean
+          atmosphere_rating?: number | null
           body?: string | null
           created_at?: string
           dishes_eaten?: string[] | null
@@ -6691,14 +7068,18 @@ export type Database = {
           photos?: string[] | null
           rating: number
           restaurant_id: string
+          service_rating?: number | null
           status?: Database["public"]["Enums"]["review_status"]
           suggested_tags?: string[] | null
           tag_votes?: Json | null
           title?: string | null
           updated_at?: string
           user_id: string
+          value_rating?: number | null
         }
         Update: {
+          about_restaurant?: boolean
+          atmosphere_rating?: number | null
           body?: string | null
           created_at?: string
           dishes_eaten?: string[] | null
@@ -6709,12 +7090,14 @@ export type Database = {
           photos?: string[] | null
           rating?: number
           restaurant_id?: string
+          service_rating?: number | null
           status?: Database["public"]["Enums"]["review_status"]
           suggested_tags?: string[] | null
           tag_votes?: Json | null
           title?: string | null
           updated_at?: string
           user_id?: string
+          value_rating?: number | null
         }
         Relationships: [
           {
@@ -6858,10 +7241,12 @@ export type Database = {
       }
       seo_landing_pages: {
         Row: {
+          ambience: string | null
           canonical_url: string | null
           city_id: string | null
           created_at: string
           created_by: string | null
+          cuisine: string | null
           dish_id: string | null
           extended_description: string | null
           faq_content: Json | null
@@ -6873,14 +7258,17 @@ export type Database = {
           keywords: string[] | null
           meta_description: string
           meta_title: string
+          page_kind: string
           slug: string
           updated_at: string
         }
         Insert: {
+          ambience?: string | null
           canonical_url?: string | null
           city_id?: string | null
           created_at?: string
           created_by?: string | null
+          cuisine?: string | null
           dish_id?: string | null
           extended_description?: string | null
           faq_content?: Json | null
@@ -6892,14 +7280,17 @@ export type Database = {
           keywords?: string[] | null
           meta_description: string
           meta_title: string
+          page_kind?: string
           slug: string
           updated_at?: string
         }
         Update: {
+          ambience?: string | null
           canonical_url?: string | null
           city_id?: string | null
           created_at?: string
           created_by?: string | null
+          cuisine?: string | null
           dish_id?: string | null
           extended_description?: string | null
           faq_content?: Json | null
@@ -6911,6 +7302,7 @@ export type Database = {
           keywords?: string[] | null
           meta_description?: string
           meta_title?: string
+          page_kind?: string
           slug?: string
           updated_at?: string
         }
@@ -7223,6 +7615,83 @@ export type Database = {
           },
         ]
       }
+      spotlight_bookings: {
+        Row: {
+          amount_cents: number
+          body: string
+          city_id: string
+          created_at: string
+          headline: string
+          id: string
+          reserved_until: string | null
+          restaurant_id: string
+          status: string
+          stripe_session_id: string | null
+          updated_at: string
+          user_id: string | null
+          week_start: string
+        }
+        Insert: {
+          amount_cents?: number
+          body: string
+          city_id: string
+          created_at?: string
+          headline: string
+          id?: string
+          reserved_until?: string | null
+          restaurant_id: string
+          status?: string
+          stripe_session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          week_start: string
+        }
+        Update: {
+          amount_cents?: number
+          body?: string
+          city_id?: string
+          created_at?: string
+          headline?: string
+          id?: string
+          reserved_until?: string | null
+          restaurant_id?: string
+          status?: string
+          stripe_session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spotlight_bookings_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spotlight_bookings_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "seo_page_kandidaten"
+            referencedColumns: ["city_id"]
+          },
+          {
+            foreignKeyName: "spotlight_bookings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_targets"
+            referencedColumns: ["restaurant_id"]
+          },
+          {
+            foreignKeyName: "spotlight_bookings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stage_opening_hours: {
         Row: {
           opening_hours: Json | null
@@ -7235,6 +7704,42 @@ export type Database = {
         Update: {
           opening_hours?: Json | null
           restaurant_id?: string | null
+        }
+        Relationships: []
+      }
+      stripe_customers: {
+        Row: {
+          created_at: string
+          stripe_customer_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          stripe_customer_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          stripe_customer_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      stripe_processed_events: {
+        Row: {
+          event_id: string
+          event_type: string | null
+          received_at: string
+        }
+        Insert: {
+          event_id: string
+          event_type?: string | null
+          received_at?: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string | null
+          received_at?: string
         }
         Relationships: []
       }
@@ -7347,6 +7852,63 @@ export type Database = {
           },
           {
             foreignKeyName: "tag_confirmations_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      test_visit_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          decided_at: string | null
+          feedback: string | null
+          id: string
+          owner_note: string | null
+          restaurant_id: string
+          status: string
+          updated_at: string
+          user_id: string | null
+          visited_on: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          feedback?: string | null
+          id?: string
+          owner_note?: string | null
+          restaurant_id: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          visited_on?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          decided_at?: string | null
+          feedback?: string | null
+          id?: string
+          owner_note?: string | null
+          restaurant_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          visited_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "test_visit_requests_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_targets"
+            referencedColumns: ["restaurant_id"]
+          },
+          {
+            foreignKeyName: "test_visit_requests_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -8232,10 +8794,15 @@ export type Database = {
           section: string
         }[]
       }
+      admin_remove_restaurant_on_request: {
+        Args: { p_request_id: string; p_restaurant_id?: string }
+        Returns: string
+      }
       admin_set_restaurant_owner_pro: {
         Args: { p_enabled: boolean; p_restaurant_id: string }
         Returns: string
       }
+      ambience_labels: { Args: { p_ambience: string }; Returns: string[] }
       apply_pending_edit: {
         Args: { p_decision: string; p_id: string; p_note?: string }
         Returns: undefined
@@ -8278,6 +8845,47 @@ export type Database = {
           restaurant_count: number
         }[]
       }
+      city_landing_pages: {
+        Args: { p_city: string }
+        Returns: {
+          page_kind: string
+          page_slug: string
+          restaurant_count: number
+          subject: string
+        }[]
+      }
+      city_spotlight: {
+        Args: { p_city: string }
+        Returns: {
+          body: string
+          headline: string
+          restaurant_id: string
+        }[]
+      }
+      city_tested_restaurants: {
+        Args: { p_city: string }
+        Returns: {
+          collection_slug: string
+          collection_title: string
+          reason: string
+          restaurant_id: string
+          tested_at: string
+        }[]
+      }
+      city_toppleks: {
+        Args: { p_city: string }
+        Returns: {
+          page_kind: string
+          page_slug: string
+          restaurant_count: number
+          restaurant_id: string
+          subject: string
+        }[]
+      }
+      claim_bundle_collection_place: {
+        Args: { p_page_slug: string; p_restaurant: string }
+        Returns: string
+      }
       claimable_restaurant: {
         Args: { p_slug: string }
         Returns: {
@@ -8297,6 +8905,157 @@ export type Database = {
         Args: { _restaurant_id: string }
         Returns: undefined
       }
+      collectie_daily: {
+        Args: never
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
+      collectie_page_status: {
+        Args: { p_page_slug: string; p_restaurant: string }
+        Returns: Json
+      }
+      collectie_settle: {
+        Args: never
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
+      collection_bundle_allowance: {
+        Args: { p_restaurant: string }
+        Returns: {
+          allowed: number
+          used: number
+        }[]
+      }
+      collection_candidates: {
+        Args: { p_collection: string; p_restaurant?: string }
+        Returns: {
+          active_owner: boolean
+          city_id: string
+          dish_name: string
+          dish_price: number
+          dish_priced: boolean
+          eligible: boolean
+          has_photo: boolean
+          hours_known: boolean
+          kind: string
+          matching_dishes: number
+          matching_mains: number
+          priced_dishes: number
+          restaurant_id: string
+          restaurant_reviews: number
+          review_avg: number
+          review_count: number
+          score: number
+        }[]
+      }
+      collection_cities: {
+        Args: { p_slug: string }
+        Returns: {
+          city_name: string
+          city_slug: string
+          restaurants: number
+        }[]
+      }
+      collection_founding_price: {
+        Args: { p_page_slug: string }
+        Returns: number
+      }
+      collection_list: {
+        Args: { p_city_slug?: string; p_limit?: number; p_slug: string }
+        Returns: {
+          address: string
+          ambience_tags: string[]
+          city_name: string
+          city_slug: string
+          cuisines: string[]
+          dish_name: string
+          dish_price: number
+          images: string[]
+          is_pick: boolean
+          name: string
+          pick_reason: string
+          price_level: number
+          restaurant_id: string
+          review_avg: number
+          review_count: number
+          slug: string
+          total: number
+        }[]
+      }
+      collection_page: {
+        Args: { p_page_slug: string }
+        Returns: {
+          city_id: string
+          city_name: string
+          collection_id: string
+          collection_slug: string
+          is_national: boolean
+          title: string
+        }[]
+      }
+      collection_page_eligible: {
+        Args: { p_page_slug: string }
+        Returns: boolean
+      }
+      collection_page_member: {
+        Args: { p_page_slug: string; p_restaurant: string }
+        Returns: boolean
+      }
+      collection_page_slug: {
+        Args: { p_city_slug: string; p_collection_slug: string }
+        Returns: string
+      }
+      collection_paid_placements: {
+        Args: { p_city_slug?: string; p_collection_slug: string }
+        Returns: {
+          address: string
+          city_name: string
+          dish_name: string
+          dish_price: number
+          images: string[]
+          name: string
+          restaurant_id: string
+          review_avg: number
+          review_count: number
+          slug: string
+        }[]
+      }
+      collection_place_offers: {
+        Args: { p_restaurant: string }
+        Returns: {
+          can_buy: boolean
+          city_name: string
+          collection_slug: string
+          for_sale: boolean
+          founding_price_cents: number
+          holds_place: boolean
+          is_national: boolean
+          list_price_cents: number
+          page_slug: string
+          places_left: number
+          title: string
+        }[]
+      }
+      collection_review_minimum: { Args: never; Returns: number }
+      collection_review_part: {
+        Args: { p_avg: number; p_n: number }
+        Returns: number
+      }
+      collection_reviews_enforced: { Args: never; Returns: boolean }
       confirm_reservation_integration: {
         Args: { p_provider: string; p_restaurant_id: string }
         Returns: {
@@ -8339,6 +9098,21 @@ export type Database = {
       ensure_core_landing_pages: {
         Args: { p_min_restaurants?: number }
         Returns: number
+      }
+      food_match_create: {
+        Args: { p_city_id: string; p_host_name: string }
+        Returns: string
+      }
+      food_match_get: { Args: { p_code: string }; Returns: Json }
+      food_match_submit: {
+        Args: {
+          p_ambiences: string[]
+          p_code: string
+          p_dishes: string[]
+          p_name: string
+          p_token: string
+        }
+        Returns: undefined
       }
       founding_partner_live: { Args: { p_status: string }; Returns: boolean }
       founding_partners_for_page: {
@@ -8449,6 +9223,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      guard_email_confirmed: { Args: { _uid: string }; Returns: boolean }
+      guard_is_restricted: { Args: never; Returns: boolean }
+      guard_is_restricted_mod: { Args: never; Returns: boolean }
       has_restaurant_access: {
         Args: {
           _min_role?: Database["public"]["Enums"]["manager_role"]
@@ -8465,6 +9242,15 @@ export type Database = {
         Returns: boolean
       }
       hidden_for_menu: { Args: { p_restaurant_id: string }; Returns: boolean }
+      homepage_cities: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+          pages: number
+          slug: string
+        }[]
+      }
       is_in_cooling_off: {
         Args: { p_restaurant_id: string; p_slot_id: string }
         Returns: boolean
@@ -8503,10 +9289,87 @@ export type Database = {
         Returns: undefined
       }
       menu_dish_count: { Args: { p_restaurant_id: string }; Returns: number }
+      my_test_visits: {
+        Args: { p_restaurant: string }
+        Returns: {
+          created_at: string
+          decided_at: string
+          feedback: string
+          id: string
+          status: string
+          visited_on: string
+        }[]
+      }
+      national_uitgelicht: {
+        Args: { p_limit?: number }
+        Returns: {
+          city_id: string
+          city_name: string
+          page_slug: string
+          restaurant_id: string
+        }[]
+      }
+      nearest_city: {
+        Args: { p_lat: number; p_lng: number }
+        Returns: {
+          id: string
+          name: string
+          slug: string
+        }[]
+      }
+      newsletter_city_editions: {
+        Args: { p_city: string }
+        Returns: {
+          edition_date: string
+          places_left: number
+          price_cents: number
+          readers: number
+        }[]
+      }
+      newsletter_city_price_cents: { Args: { p_city: string }; Returns: number }
+      newsletter_city_readers: { Args: { p_city: string }; Returns: number }
+      newsletter_city_taken: {
+        Args: { p_city: string; p_date: string }
+        Returns: number
+      }
+      opening_hours_known: { Args: { p_hours: Json }; Returns: boolean }
       outreach_unsubscribe: { Args: { p_token: string }; Returns: string }
+      overture_scrape_queue: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          name: string
+          website_url: string
+        }[]
+      }
       owner_analytics_allowed: {
         Args: { p_restaurant_id: string }
         Returns: boolean
+      }
+      owner_collection_status: {
+        Args: { p_restaurant: string }
+        Returns: {
+          city_name: string
+          city_slug: string
+          collection_slug: string
+          dish_name: string
+          dish_price: number
+          dish_priced: boolean
+          eligible: boolean
+          has_photo: boolean
+          hours_known: boolean
+          in_list: number
+          kind: string
+          matching_dishes: number
+          matching_mains: number
+          position: number
+          priced_dishes: number
+          review_avg: number
+          review_count: number
+          review_minimum: number
+          reviews_enforced: boolean
+          title: string
+        }[]
       }
       owner_daily_metrics: {
         Args: { p_days?: number; p_restaurant_id: string }
@@ -8557,6 +9420,15 @@ export type Database = {
           searches: number
         }[]
       }
+      owner_paid_stats: {
+        Args: { p_from?: string; p_restaurant_id: string; p_to?: string }
+        Returns: {
+          metric: string
+          page_slug: string
+          surface: string
+          totaal: number
+        }[]
+      }
       owner_position_history: {
         Args: { p_days?: number; p_restaurant_id: string }
         Returns: {
@@ -8602,6 +9474,29 @@ export type Database = {
           views: number
         }[]
       }
+      page_paid_placements: {
+        Args: { p_page_slug: string }
+        Returns: {
+          is_founding: boolean
+          kind: string
+          restaurant_id: string
+        }[]
+      }
+      page_restaurant_ids: {
+        Args: { p_page_slug: string }
+        Returns: {
+          restaurant_id: string
+        }[]
+      }
+      page_subject: {
+        Args: { p_page_slug: string }
+        Returns: {
+          city_id: string
+          city_name: string
+          page_kind: string
+          subject: string
+        }[]
+      }
       parse_search_query: {
         Args: { p_query: string }
         Returns: {
@@ -8609,6 +9504,14 @@ export type Database = {
           city_name: string
           term: string
         }[]
+      }
+      place_collectie_bid: {
+        Args: {
+          p_amount_cents: number
+          p_page_slug: string
+          p_restaurant: string
+        }
+        Returns: string
       }
       place_promo_bid: {
         Args: {
@@ -8620,6 +9523,14 @@ export type Database = {
         }
         Returns: string
       }
+      place_topplek_bid: {
+        Args: {
+          p_amount_cents: number
+          p_page_slug: string
+          p_restaurant: string
+        }
+        Returns: string
+      }
       place_uitgelicht_bid: {
         Args: {
           p_amount_cents: number
@@ -8627,6 +9538,125 @@ export type Database = {
           p_restaurant: string
         }
         Returns: string
+      }
+      pp_bids: {
+        Args: { p_kind: string; p_page_slug: string }
+        Returns: {
+          amount_cents: number
+          clearing_cents: number | null
+          created_at: string
+          id: string
+          market_id: string
+          page_slug: string | null
+          pay_by: string | null
+          restaurant_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "promo_bids"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      pp_daily: {
+        Args: { p_kind: string }
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
+      pp_hold: {
+        Args: {
+          p_founding: boolean
+          p_kind: string
+          p_page_slug: string
+          p_restaurant: string
+          p_user: string
+        }
+        Returns: Json
+      }
+      pp_list_price: {
+        Args: { p_kind: string; p_page_slug: string }
+        Returns: number
+      }
+      pp_market_id: {
+        Args: { p_kind: string; p_page_slug: string }
+        Returns: string
+      }
+      pp_on_page: {
+        Args: { p_kind: string; p_page_slug: string; p_restaurant: string }
+        Returns: boolean
+      }
+      pp_order_founding: {
+        Args: { p_created: string; p_is_founding: boolean; p_package: string }
+        Returns: boolean
+      }
+      pp_order_protected: {
+        Args: {
+          p_created: string
+          p_is_founding: boolean
+          p_kind: string
+          p_package: string
+          p_period_end: string
+          p_plan: string
+        }
+        Returns: boolean
+      }
+      pp_packages: { Args: { p_kind: string }; Returns: string[] }
+      pp_page_eligible: {
+        Args: { p_kind: string; p_page_slug: string }
+        Returns: boolean
+      }
+      pp_page_status: {
+        Args: { p_kind: string; p_page_slug: string; p_restaurant: string }
+        Returns: Json
+      }
+      pp_place_bid: {
+        Args: {
+          p_amount_cents: number
+          p_kind: string
+          p_page_slug: string
+          p_restaurant: string
+        }
+        Returns: string
+      }
+      pp_protected: {
+        Args: {
+          p_created: string
+          p_kind: string
+          p_period_end: string
+          p_plan: string
+        }
+        Returns: boolean
+      }
+      pp_reserve: {
+        Args: { p_kind: string; p_page_slug: string; p_restaurant: string }
+        Returns: Json
+      }
+      pp_settle: {
+        Args: { p_kind: string }
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
+      pp_slots: { Args: { p_kind: string }; Returns: number }
+      pp_taken: {
+        Args: { p_kind: string; p_page_slug: string }
+        Returns: number
       }
       promo_action_mail: {
         Args: { p_bid: string; p_product: string; p_slot: string }
@@ -8757,11 +9787,15 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: undefined
       }
+      purge_expired_checkout_holds: { Args: never; Returns: undefined }
       purge_old_integration_events: { Args: never; Returns: number }
+      refresh_collection_entries: { Args: never; Returns: number }
+      refresh_landing_pages: { Args: never; Returns: number }
       register_push_token: {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
       }
+      release_bundle_event: { Args: { p_event: string }; Returns: boolean }
       request_restaurant_optout: {
         Args: {
           p_email: string
@@ -8772,6 +9806,10 @@ export type Database = {
           p_toelichting: string
           p_website: string
         }
+        Returns: string
+      }
+      request_test_visit: {
+        Args: { p_note?: string; p_restaurant: string }
         Returns: string
       }
       rescan_discovery_duplicates: { Args: { p_rules?: Json }; Returns: Json }
@@ -8793,11 +9831,39 @@ export type Database = {
         }
         Returns: boolean
       }
+      restaurant_has_cuisine: {
+        Args: { p_cuisine: string; p_cuisines: string[]; p_restaurant: string }
+        Returns: boolean
+      }
+      restaurant_listing_signals: {
+        Args: { p_ids: string[] }
+        Returns: {
+          food_dishes: number
+          menu_updated_at: string
+          owner_dishes: number
+          priced_dishes: number
+          restaurant_id: string
+        }[]
+      }
       restaurant_menu_terms: {
         Args: { p_restaurant_id: string }
         Returns: {
           term: string
         }[]
+      }
+      restaurant_paid_badges: {
+        Args: { p_restaurant: string }
+        Returns: {
+          city_name: string
+          is_founding: boolean
+          kind: string
+          page_slug: string
+          subject: string
+        }[]
+      }
+      restaurant_paid_tag: {
+        Args: { p_category: string; p_restaurant: string; p_value: string }
+        Returns: boolean
       }
       restaurant_positions: {
         Args: { p_slug: string }
@@ -8938,6 +10004,14 @@ export type Database = {
           zonder_resultaat: number
         }[]
       }
+      search_paid_placements: {
+        Args: { p_city: string; p_cuisine?: string; p_dish_ids?: string[] }
+        Returns: {
+          kind: string
+          page_slug: string
+          restaurant_id: string
+        }[]
+      }
       search_restaurants: {
         Args: { p_city_id?: string; p_limit?: number; p_term: string }
         Returns: {
@@ -9031,12 +10105,68 @@ export type Database = {
         }[]
       }
       snapshot_restaurant_positions: { Args: never; Returns: number }
+      spotlight_first_bookable_week: { Args: never; Returns: string }
+      spotlight_price_cents: { Args: never; Returns: number }
+      spotlight_reserve: {
+        Args: {
+          p_body: string
+          p_headline: string
+          p_restaurant: string
+          p_user: string
+          p_weeks: string[]
+        }
+        Returns: string[]
+      }
+      spotlight_slots: { Args: never; Returns: number }
+      spotlight_taken: {
+        Args: { p_city: string; p_week: string }
+        Returns: number
+      }
+      spotlight_week_start: { Args: { p_day: string }; Returns: string }
+      spotlight_weeks: {
+        Args: { p_city: string; p_restaurant?: string }
+        Returns: {
+          mine: boolean
+          places_left: number
+          week_start: string
+        }[]
+      }
       sync_owner_pro_restaurants: {
         Args: { _user_id: string }
         Returns: undefined
       }
+      topplek_daily: {
+        Args: never
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
+      topplek_page_status: {
+        Args: { p_page_slug: string; p_restaurant: string }
+        Returns: Json
+      }
+      topplek_places_left: { Args: { p_page_slug: string }; Returns: number }
+      topplek_settle: {
+        Args: never
+        Returns: {
+          action: string
+          bid_id: string
+          price_cents: number
+          restaurant_id: string
+          slot_id: string
+          stripe_subscription_id: string
+          user_id: string
+        }[]
+      }
       track_event_metrics: { Args: { p_items: Json }; Returns: number }
       track_founding_metrics: { Args: { p_items: Json }; Returns: number }
+      track_paid_metrics: { Args: { p_items: Json }; Returns: number }
       track_reservation_funnel: { Args: { p_items: Json }; Returns: number }
       track_restaurant_metrics: { Args: { p_items: Json }; Returns: number }
       uitgelicht_daily: {
@@ -9073,10 +10203,13 @@ export type Database = {
         Returns: {
           dish_name: string
           list_price_cents: number
+          page_kind: string
           page_slug: string
           places_left: number
           position: number
           searches_per_month: number
+          topplek_left: number
+          topplek_price_cents: number
           total: number
         }[]
       }
