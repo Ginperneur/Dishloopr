@@ -128,6 +128,15 @@ Deno.serve(async (req) => {
 
     const requested = typeof body.source_url === "string" ? body.source_url.trim() : "";
     if (requested && !isSafePublicUrl(requested)) return json({ error: "Ongeldige link" }, 400);
+    if (requested) {
+      // The link must point to the restaurant's own website (or the menu link we already know).
+      const hostOf = (u?: string | null) => { try { return u ? new URL(u).hostname.toLowerCase().replace(/^www\./, "") : ""; } catch { return ""; } };
+      const allowed = [hostOf(restaurant?.website_url), hostOf(existing?.source_url)].filter(Boolean);
+      const h = hostOf(requested);
+      if (!allowed.some((a) => h === a || h.endsWith(`.${a}`))) {
+        return json({ error: "De link moet naar de eigen website van het restaurant wijzen" }, 400);
+      }
+    }
     const sourceUrl = requested || existing?.source_url || restaurant.website_url || "";
     const now = () => new Date().toISOString();
 

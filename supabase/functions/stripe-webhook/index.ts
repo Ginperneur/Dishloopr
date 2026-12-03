@@ -150,7 +150,7 @@ serve(async (req) => {
           }
         }
 
-        logStep("Name matching", { payerName, restaurantName });
+        logStep("Name matching", { hasPayerName: payerName.length > 0, restaurantName });
 
         // The payer types this name on the Stripe page, so it proves nothing on its own: a match is
         // only a hint for the admin. Every micro-payment claim waits for admin review; nothing is

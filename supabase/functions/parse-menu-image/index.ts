@@ -327,7 +327,7 @@ Retourneer je antwoord als JSON array met objecten die "name" en "confidence" be
         const { data: existingDish } = await supabaseAdmin
           .from('dishes')
           .select('id, name')
-          .or(`slug.eq.${slug},name.ilike.${dishName}`)
+          .or(`slug.eq.${slug},name.ilike."${dishName.replace(/["\\]/g, '')}"`)
           .maybeSingle();
 
         let dishId: string;

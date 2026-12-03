@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { csvCell } from "@/lib/presale";
 import { Image, RefreshCw, AlertCircle, CheckCircle2, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -56,8 +57,7 @@ export function PhotosManager() {
       return;
     }
     const headers = ["name", "address", "city", "phone", "website_url", "photos_fetched_at"];
-    const escape = (v: string) =>
-      v.includes(",") || v.includes('"') || v.includes("\n") ? `"${v.replace(/"/g, '""')}"` : v;
+    const escape = csvCell;
     const rows = missingPhotos.map((r) =>
       [r.name, r.address || "", r.cities?.name || "", r.phone || "", r.website_url || "", r.photos_fetched_at || ""]
         .map((v) => escape(String(v)))

@@ -101,7 +101,8 @@ const CSV_COLS: (keyof OutreachTarget)[] = [
 
 export function targetsCsv(rows: OutreachTarget[]): string {
   const cell = (v: unknown) => {
-    const s = v === null || v === undefined ? '' : String(v);
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // neutralise spreadsheet formulas
     return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   // Semicolons: Dutch Excel opens this directly in columns.

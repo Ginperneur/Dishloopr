@@ -20,7 +20,8 @@ const RequestSchema = z.object({
   mood: shortStr.optional(),
   city: shortStr.optional(),
   priceLevel: z.number().int().min(1).max(4).optional(),
-  dietary: z.array(shortStr).max(20).optional(),
+  // Dietary values land in the system prompt: only plain label text is accepted.
+  dietary: z.array(z.string().trim().max(30).regex(/^[\p{L}\p{N} -]+$/u)).max(20).optional(),
   trendingDishes: z.array(z.object({ name: shortStr, searchCount: z.number().int().nonnegative() })).max(100).optional(),
   seasonalDishes: z.array(z.object({ name: shortStr, tags: z.array(shortStr).max(20) })).max(100).optional(),
 });

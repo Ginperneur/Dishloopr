@@ -90,7 +90,9 @@ serve(async (req) => {
         ? pdfBase64.split(',')[1]
         : pdfBase64;
     } else {
-      if (!isSafePublicUrl(String(pdfUrl))) {
+      // Only PDFs stored in this project's own storage may be fetched.
+      const storageBase = `${(Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '')}/storage/v1/object/`;
+      if (!storageBase.startsWith('https://') || !String(pdfUrl).startsWith(storageBase) || !isSafePublicUrl(String(pdfUrl))) {
         return new Response(JSON.stringify({ error: 'Invalid pdfUrl' }), {
           status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
@@ -192,7 +194,7 @@ Retourneer als JSON array: [{"name": "Gerecht Naam", "confidence": 0.95}, ...]`
         const { data: existingDish } = await supabaseAdmin
           .from('dishes')
           .select('id, name')
-          .or(`slug.eq.${slug},name.ilike.${dishName}`)
+          .or(`slug.eq.${slug},name.ilike."${dishName.replace(/["\\]/g, '')}"`)
           .maybeSingle();
 
         let dishId: string;

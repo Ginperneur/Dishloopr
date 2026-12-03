@@ -34,7 +34,16 @@ serve(async (req) => {
     const { data: isAdmin } = await adminClient.rpc('has_role', { _user_id: user.id, _role: 'admin' });
     if (!isAdmin) return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-    const { pageId, dishName, cityName, pageType = 'DISH_CITY', language = 'nl' } = await req.json();
+    const body = await req.json();
+    const { pageId, pageType = 'DISH_CITY', language = 'nl' } = body;
+    // Page details are interpolated into the prompt: keep only plain name characters.
+    const cleanName = (v: unknown) => typeof v === 'string'
+      ? v.replace(/[^\p{L}\p{N} '&-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+    const dishName = cleanName(body.dishName);
+    const cityName = cleanName(body.cityName);
+    if (!['DISH_CITY', 'MEAL_CITY', 'ATMOSPHERE_CITY'].includes(pageType) || !['nl', 'en', 'de', 'fr', 'es'].includes(language)) {
+      return new Response(JSON.stringify({ error: 'Invalid pageType or language' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
     
     if (!pageId || !dishName || !cityName) {
       return new Response(
