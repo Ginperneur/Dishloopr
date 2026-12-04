@@ -8971,6 +8971,10 @@ export type Database = {
           section: string
         }[]
       }
+      admin_hidden_for_menu_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_queue_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_remove_restaurant_on_request: {
         Args: { p_request_id: string; p_restaurant_id?: string }
