@@ -28,23 +28,32 @@ const SEGMENTS = [
 ] as const;
 
 // The full target list (16k+ rows, 1000 per request) is only needed for counts, search and the CSV.
-// Pages are fetched 6 at a time instead of one by one.
+// outreach_targets is a view: deep OFFSET pages ran into the 8 second statement timeout, so each of
+// 8 id ranges is read in parallel with keyset paging (restaurant_id > last id), about 0.6 s per page.
 const PAGE = 1000;
-const PARALLEL = 6;
-async function loadAllTargets(): Promise<OutreachTarget[]> {
+const SLICES = ['0', '2', '4', '6', '8', 'a', 'c', 'e'].map(c => `${c}0000000-0000-0000-0000-000000000000`);
+async function loadSlice(from: string, to: string | undefined): Promise<OutreachTarget[]> {
   const out: OutreachTarget[] = [];
-  for (let start = 0; ; start += PAGE * PARALLEL) {
-    const pages = await Promise.all(Array.from({ length: PARALLEL }, (_, i) => {
-      const from = start + i * PAGE;
-      return db.from('outreach_targets').select('*').order('restaurant_id').range(from, from + PAGE - 1);
-    }));
-    for (const { data, error } of pages) {
-      if (error) throw error;
-      out.push(...((data ?? []) as OutreachTarget[]));
-    }
-    if (pages.some(p => (p.data?.length ?? 0) < PAGE)) return out;
+  let last: string | null = null;
+  for (;;) {
+    let q = db.from('outreach_targets').select('*').order('restaurant_id').limit(PAGE);
+    q = last ? q.gt('restaurant_id', last) : q.gte('restaurant_id', from);
+    if (to) q = q.lt('restaurant_id', to);
+    const { data, error } = await q;
+    if (error) throw error;
+    const rows = (data ?? []) as OutreachTarget[];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+    last = rows[rows.length - 1].restaurant_id;
   }
 }
+async function loadAllTargets(): Promise<OutreachTarget[]> {
+  const parts = await Promise.all(SLICES.map((from, i) => loadSlice(from, SLICES[i + 1])));
+  return parts.flat();
+}
+
+// Supabase errors are plain objects, not Error instances.
+const errorText = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : String(e));
 
 export function OutreachManager({ onOpenRestaurant }: { onOpenRestaurant?: (restaurant: unknown) => void } = {}) {
   const [targets, setTargets] = useState<OutreachTarget[]>([]);
@@ -80,7 +89,7 @@ export function OutreachManager({ onOpenRestaurant }: { onOpenRestaurant?: (rest
         })));
       }
     } catch (e) {
-      toast.error(`Laden mislukt: ${e instanceof Error ? e.message : String(e)}`);
+      toast.error(`Laden mislukt: ${errorText(e)}`);
     } finally {
       setLoading(false);
     }
@@ -89,7 +98,7 @@ export function OutreachManager({ onOpenRestaurant }: { onOpenRestaurant?: (rest
   const refreshTargets = useCallback(async () => {
     setTargetsLoading(true);
     try { setTargets(await loadAllTargets()); }
-    catch (e) { toast.error(`Restaurants laden mislukt: ${e instanceof Error ? e.message : String(e)}`); }
+    catch (e) { toast.error(`Restaurants laden mislukt: ${errorText(e)}`); }
     finally { setTargetsLoading(false); }
   }, []);
   const refresh = useCallback(async () => { await Promise.all([refreshInbox(), refreshTargets()]); }, [refreshInbox, refreshTargets]);
