@@ -150,11 +150,13 @@ import { PendingClaimCodes } from '@/components/claims/PendingClaimCodes';
 import { OWNER_TABS, resolveOwnerTab, type OwnerTab } from '@/lib/ownerTabs';
 import { pageTasks, type PageTask } from '@/lib/pageScore';
 import { ownerFirstName, safePercent } from '@/lib/ownerFormat';
+import { sellsWebPackages } from '@/lib/native';
 
 export default function OwnerDashboard() {
   const { user, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const { refreshStatus: refreshProStatus } = useOwnerProCheckout();
+  const web = sellsWebPackages();
   const {
     restaurants,
     selectedRestaurant,
@@ -975,37 +977,38 @@ export default function OwnerDashboard() {
                 {/* ===== PROMOTIES ===== */}
                 <TabsContent value="promotions" className="space-y-8">
                   <OwnerTabHeader icon={Rocket} title="Promoties"
-                    description="Alles wat je extra zichtbaar maakt: de Topplek of een Uitgelicht-plek op je pagina's, de Stadsspotlight, de nieuwsbrief van je stad en evenementen." />
+                    description={web ? "Alles wat je extra zichtbaar maakt: de Topplek of een Uitgelicht-plek op je pagina's, de Stadsspotlight, de nieuwsbrief van je stad en evenementen." : 'Je plekken, tags, evenementen en acties voor gasten.'} />
                   {r && (
                     <>
                       {section('Topplek en Uitgelicht', Crown, (
                         <div className="space-y-4">
                           <PaidPlacementReport restaurantId={r.id} />
                           <MyPackagesCard restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} />
-                          <UitgelichtOffers restaurantSlug={r.slug} />
+                          {web && <UitgelichtOffers restaurantSlug={r.slug} />}
                         </div>
                       ))}
-                      {section('Stadsspotlight', Megaphone, isVerified
+                      {/* In the app only what an owner already has is shown (App Store rules, see sellsWebPackages). */}
+                      {web && section('Stadsspotlight', Megaphone, isVerified
                         ? <SpotlightBooking restaurantId={r.id} cityId={r.city_id ?? null} />
                         : locked('Stadsspotlight', 'Verifieer dat je de eigenaar bent om een week op de homepage van je stad te staan.'), 'promo-spotlight')}
-                      {section('Vraag doorsturen', Zap, isVerified
+                      {web && section('Vraag doorsturen', Zap, isVerified
                         ? <RoutingSlotsManager restaurantId={r.id} cityId={r.city_id ?? null} />
                         : locked('Vraag doorsturen', 'Verifieer dat je de eigenaar bent om gasten van volle of gesloten restaurants te ontvangen.'), 'promo-routing')}
                       {section('Tags', Tag, (
                         <>
-                          <p className="text-sm text-muted-foreground">Met tags verschijn je bij filters zoals Vegan of Romantisch. Eén tag is gratis, extra tags kosten €5 per maand excl. btw.</p>
+                          <p className="text-sm text-muted-foreground">Met tags verschijn je bij filters zoals Vegan of Romantisch.{web ? ' Eén tag is gratis, extra tags kosten €5 per maand excl. btw.' : ''}</p>
                           <TagManager restaurant={r} onUpdate={(updated) => setSelectedRestaurant(updated)} />
                           <TagRequestForm restaurantId={r.id} />
                         </>
                       ))}
                       {section('Evenementen en specials', PartyPopper, isVerified ? (
                         <div className="space-y-6">
-                          <p className="text-sm text-muted-foreground">Een proeverij, kerstmenu of live muziek komt in de eventlijst van je stad en op je pagina, voor €5 per maand per evenement, excl. btw.</p>
+                          <p className="text-sm text-muted-foreground">Een proeverij, kerstmenu of live muziek komt in de eventlijst van je stad en op je pagina{web ? ', voor €5 per maand per evenement, excl. btw' : ''}.</p>
                           <OwnerEventsManager restaurantId={r.id} restaurantName={r.name} />
                           <EventsCalendarView restaurantId={r.id} />
                         </div>
-                      ) : locked('Evenementen', 'Zet specials en evenementen op Dishloopr voor €5 per maand per evenement, excl. btw.'))}
-                      {section('Nieuwsbrief', Megaphone, <NewsletterPlacement restaurantId={r.id} restaurantName={r.name} />, 'promo-newsletter')}
+                      ) : locked('Evenementen', web ? 'Zet specials en evenementen op Dishloopr voor €5 per maand per evenement, excl. btw.' : 'Verifieer dat je de eigenaar bent om specials en evenementen te plaatsen.'))}
+                      {web && section('Nieuwsbrief', Megaphone, <NewsletterPlacement restaurantId={r.id} restaurantName={r.name} />, 'promo-newsletter')}
                       {section('Getest door Dishloopr', Star, isVerified
                         ? <TestVisitRequest restaurantId={r.id} />
                         : locked('Testbezoek', 'Verifieer dat je de eigenaar bent om een testbezoek aan te vragen.'), 'promo-tested')}

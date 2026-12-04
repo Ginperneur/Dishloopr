@@ -5,6 +5,7 @@ import { ProBadge } from './ProBadge';
 import { useOwnerTier } from '@/hooks/useOwnerTier';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL } from '@/lib/checkoutFlags';
+import { useProPrices } from '@/hooks/useProPrices';
 
 interface ProGateProps {
   restaurantId: string | undefined;
@@ -18,6 +19,7 @@ interface ProGateProps {
 export function ProGate({ restaurantId, enforced = false, showBadge = true, children }: ProGateProps) {
   const { data: tier } = useOwnerTier(restaurantId);
   const { startCheckout, loading } = useOwnerProCheckout();
+  const prices = useProPrices();
   const isPro = tier === 'pro';
 
   if (!enforced || isPro) {
@@ -43,7 +45,7 @@ export function ProGate({ restaurantId, enforced = false, showBadge = true, chil
           </div>
           <h3 className="font-semibold mb-2">Owner Pro functie</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Upgrade naar Pro (€29/maand of €290/jaar, excl. btw) om deze tools te ontgrendelen.
+            Upgrade naar Pro ({prices.monthly} of {prices.yearly}, {prices.vatNote}) om deze tools te ontgrendelen.
           </p>
           <Button
             size="sm"

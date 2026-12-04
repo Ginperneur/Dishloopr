@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { MenuServiceStatus } from './MenuServiceStatus';
+import { sellsWebPackages } from '@/lib/native';
 
 // package_orders and owner_founding_stats are not in the generated types yet.
 const db = supabase as any;
@@ -81,6 +82,8 @@ export function MyPackagesCard({ restaurantId, restaurantSlug, restaurantName }:
   const packagesUrl = `/voor-restaurants/pakketten?slug=${encodeURIComponent(restaurantSlug)}`;
 
   if (!live.length) {
+    // In the app this sales pitch has no place (App Store rules, see sellsWebPackages).
+    if (!sellsWebPackages()) return null;
     return (
       <Card className="border-primary/30">
         <CardHeader>

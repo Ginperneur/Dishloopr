@@ -3,6 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL } from '@/lib/checkoutFlags';
+import { useProPrices } from '@/hooks/useProPrices';
+import { ProStoreTerms } from './ProStoreTerms';
+import { sellsProThroughApple } from '@/lib/applePro';
 
 interface ProPaywallProps {
   /** What feature the user is trying to access (e.g. "Inzichten & Analytics"). */
@@ -22,6 +25,7 @@ interface ProPaywallProps {
  */
 export function ProPaywall({ featureName, description, benefits, previewVariant = 'insights' }: ProPaywallProps) {
   const { startCheckout, loading } = useOwnerProCheckout();
+  const prices = useProPrices();
 
   return (
     <Card className="overflow-hidden border-primary/30">
@@ -101,8 +105,8 @@ export function ProPaywall({ featureName, description, benefits, previewVariant 
                 <span className="text-[10px] font-bold uppercase bg-primary-foreground/20 px-1.5 py-0.5 rounded">Populair</span>
               </div>
               <div className="flex items-baseline gap-1 mb-1">
-                <span className="text-2xl font-bold">€29</span>
-                <span className="text-xs opacity-80">/maand excl. btw</span>
+                <span className="text-2xl font-bold">{prices.monthly}</span>
+                <span className="text-xs opacity-80">{prices.vatNote}</span>
               </div>
               <div className="flex items-center gap-1 text-xs font-semibold opacity-95">
                 {loading === 'monthly' ? (
@@ -127,14 +131,14 @@ export function ProPaywall({ featureName, description, benefits, previewVariant 
                 <span className="text-[10px] font-bold uppercase text-primary bg-primary/10 px-1.5 py-0.5 rounded">2 mnd gratis</span>
               </div>
               <div className="flex items-baseline gap-1 mb-1">
-                <span className="text-2xl font-bold">€290</span>
-                <span className="text-xs text-muted-foreground">/jaar excl. btw</span>
+                <span className="text-2xl font-bold">{prices.yearly}</span>
+                <span className="text-xs text-muted-foreground">{prices.vatNote}</span>
               </div>
               <div className="flex items-center gap-1 text-xs font-semibold text-foreground">
                 {loading === 'yearly' ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : null}
-                Bespaar €58
+                2 maanden gratis
                 <ArrowRight className="h-3.5 w-3.5 ml-auto transition group-hover:translate-x-0.5" />
               </div>
             </button>
@@ -142,9 +146,10 @@ export function ProPaywall({ featureName, description, benefits, previewVariant 
 
           <p className="text-xs text-muted-foreground mt-4 text-center">
             {CHECKOUT_ENABLED.pro
-              ? 'Direct toegang na betaling • Maandelijks opzegbaar • Veilig betalen via Stripe'
+              ? (sellsProThroughApple() ? 'Direct toegang na betaling via je Apple ID' : 'Direct toegang na betaling • Maandelijks opzegbaar • Veilig betalen via Stripe')
               : `Indicatieve prijzen — ${COMING_SOON_LABEL}. Stripe wordt binnenkort geactiveerd.`}
           </p>
+          <div className="mt-3"><ProStoreTerms /></div>
         </div>
       </CardContent>
     </Card>

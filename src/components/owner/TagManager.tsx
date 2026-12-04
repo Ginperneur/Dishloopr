@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL, COMING_SOON_TOAST } from '@/lib/checkoutFlags';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
-import { openCheckout } from '@/lib/native';
+import { openCheckout, sellsWebPackages } from '@/lib/native';
+import { useProPrices } from '@/hooks/useProPrices';
 
 const VALID_CUISINES = [
   "Italiaans", "Japans", "Chinees", "Indiaas", "Mexicaans", "Thais", "Grieks",
@@ -57,6 +58,8 @@ interface TagManagerProps {
 
 export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
   // Extra tags are included with Owner Pro (paid, in a bundle, or given by Dishloopr).
+  const web = sellsWebPackages();
+  const proPrices = useProPrices();
   const hasPro = (restaurant as { owner_tier?: string }).owner_tier === 'pro' || (restaurant as { owner_pro_override?: boolean }).owner_pro_override === true;
   const { user } = useAuth();
   const [paidTags, setPaidTags] = useState<any[]>([]);
@@ -176,7 +179,9 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
           Profiel Tags
         </CardTitle>
         <CardDescription>
-          Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags kosten €5 per maand per tag (max 3), of zitten bij Owner Pro (€29 per maand) inbegrepen. Prijzen excl. btw.
+          {web
+            ? `Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags kosten €5 per maand per tag (max 3), of zitten bij Owner Pro (${proPrices.monthly}) inbegrepen. Prijzen excl. btw.`
+            : 'Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags zitten bij Owner Pro inbegrepen.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -240,7 +245,8 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
                 </div>
               )}
 
-              {canAddMore && currentTags.length > 0 && (
+              {/* In the app extra tags come only with Pro (App Store rules, see sellsWebPackages). */}
+              {canAddMore && currentTags.length > 0 && (hasPro || web) && (
                 <div className="flex items-center gap-2 mt-1">
                   {addingTag?.category === key ? (
                     <div className="flex items-center gap-2">
@@ -310,7 +316,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
           <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
             <Crown className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <p className="text-sm font-medium">Owner Pro, €29/maand excl. btw</p>
+              <p className="text-sm font-medium">Owner Pro, {proPrices.monthly} {proPrices.vatNote}</p>
               <p className="text-xs text-muted-foreground">
                 Met Owner Pro kun je onbeperkt tags beheren, krijg je toegang tot geavanceerde inzichten en meer.
                 Alle extra tags zijn inbegrepen.

@@ -97,3 +97,7 @@ project_id = "uktafmxojymsojqewzuy"
     verify_jwt = false
   [functions.admin-owner-email]
     verify_jwt = false
+  [functions.apple-pro-verify]
+    verify_jwt = false
+  [functions.apple-pro-notifications]
+    verify_jwt = false

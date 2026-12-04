@@ -21,7 +21,7 @@ import { EVENT_PRICE_LABEL, EVENT_TYPES, WEEKDAYS, eventTypeLabel, formatSchedul
 import { optimizedImage } from '@/lib/imageUrl';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
-import { openCheckout } from '@/lib/native';
+import { openCheckout, sellsWebPackages } from '@/lib/native';
 
 type OwnerEvent = Tables<'restaurant_events'>;
 
@@ -325,7 +325,7 @@ export function OwnerEventsManager({ restaurantId, restaurantName }: OwnerEvents
                               Zet online, inbegrepen bij je pakket
                             </Button>
                           )}
-                          {CHECKOUT_ENABLED.event ? (
+                          {!sellsWebPackages() ? null : CHECKOUT_ENABLED.event ? (
                             <Button size="sm" className="min-h-11" onClick={() => startCheckout(event)} disabled={checkoutId === event.id}>
                               {checkoutId === event.id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                               Zet online voor €5 per maand excl. btw
