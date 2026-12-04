@@ -164,7 +164,8 @@ const Sidebar = React.forwardRef<
           }
           side={side}
         >
-          <div className="flex h-full w-full flex-col">{children}</div>
+          {/* Keep the menu clear of the notch and home indicator in the iOS app. */}
+          <div className="flex h-full w-full flex-col safe-area-top safe-area-bottom">{children}</div>
         </SheetContent>
       </Sheet>
     );

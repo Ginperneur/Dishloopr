@@ -316,10 +316,11 @@
       max-width: 100%;
     }
 
-    /* Long words / URLs / emails should wrap, not overflow */
+    /* Long words / URLs / emails should wrap, not overflow. break-word (not anywhere)
+       keeps the min-content width of a word, so a title next to buttons never
+       collapses to one letter per line. */
     p, h1, h2, h3, h4, h5, h6, span, a, li, dt, dd, label, figcaption {
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow-wrap: break-word;
     }
 
     /* Media never exceeds its container */

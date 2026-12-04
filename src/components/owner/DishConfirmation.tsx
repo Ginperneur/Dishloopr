@@ -356,18 +356,18 @@ export function DishConfirmation({ restaurantId, restaurantName }: DishConfirmat
 
       {/* Confirmed Dishes */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
+        <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <CardTitle className="text-lg">
               {isNL ? 'Bevestigde Gerechten' : 'Confirmed Dishes'}
             </CardTitle>
             <CardDescription>
               {isNL
-                ? `Beheer gerechten en markeer max ${SIGNATURE_MAX} als "Bekend om" (${signatureCount}/${SIGNATURE_MAX})${!isPro ? ' — Pro: tot 5' : ''}`
-                : `Manage dishes, mark up to ${SIGNATURE_MAX} as "Known for" (${signatureCount}/${SIGNATURE_MAX})${!isPro ? ' — Pro: up to 5' : ''}`}
+                ? `Beheer gerechten en markeer max ${SIGNATURE_MAX} als "Bekend om" (${signatureCount}/${SIGNATURE_MAX})${!isPro ? '. Pro: tot 5' : ''}`
+                : `Manage dishes, mark up to ${SIGNATURE_MAX} as "Known for" (${signatureCount}/${SIGNATURE_MAX})${!isPro ? '. Pro: up to 5' : ''}`}
             </CardDescription>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               onClick={handleAutoClassify}

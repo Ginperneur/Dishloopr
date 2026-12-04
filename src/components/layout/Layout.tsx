@@ -13,7 +13,7 @@ interface LayoutProps {
 
 export function Layout({ children, showFooter = true }: LayoutProps) {
   return (
-    <div className="min-h-[100svh] flex flex-col w-full max-w-full overflow-x-hidden">
+    <div className="min-h-[100svh] flex flex-col w-full max-w-full overflow-x-clip">
       {/* Skip to content - accessibility */}
       <a
         href="#main-content"
@@ -24,7 +24,7 @@ export function Layout({ children, showFooter = true }: LayoutProps) {
       <Header />
       <main 
         id="main-content"
-        className="flex-1 w-full max-w-full overflow-x-hidden page-transition has-bottom-nav"
+        className="flex-1 w-full max-w-full overflow-x-clip page-transition has-bottom-nav"
       >
         {children}
       </main>

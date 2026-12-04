@@ -39,7 +39,10 @@ export function useOwnerProCheckout() {
         if (result === 'active') { toast.success('Owner Pro staat aan'); proChanged(); }
         else if (result === 'pending') toast.info('Je aankoop wacht op goedkeuring. Pro gaat aan zodra Apple de betaling bevestigt.');
       } catch (e: any) {
-        toast.error('Kopen via de App Store lukte niet', { description: e?.message });
+        const missing = /niet gevonden|not found/i.test(String(e?.message ?? ''));
+        toast.error('Kopen via de App Store lukte niet', {
+          description: missing ? 'Owner Pro is op dit moment niet te koop in de App Store. Probeer het later opnieuw.' : e?.message,
+        });
       } finally {
         setLoading(null);
       }
