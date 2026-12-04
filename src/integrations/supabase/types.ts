@@ -8965,6 +8965,7 @@ export type Database = {
           section: string
         }[]
       }
+      admin_queue_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_remove_restaurant_on_request: {
         Args: { p_request_id: string; p_restaurant_id?: string }
         Returns: string
@@ -8972,6 +8973,10 @@ export type Database = {
       admin_set_restaurant_owner_pro: {
         Args: { p_enabled: boolean; p_restaurant_id: string }
         Returns: string
+      }
+      admin_set_restaurants_hidden: {
+        Args: { p_hidden: boolean; p_ids: string[]; p_reden?: string }
+        Returns: number
       }
       ambience_labels: { Args: { p_ambience: string }; Returns: string[] }
       apply_pending_edit: {

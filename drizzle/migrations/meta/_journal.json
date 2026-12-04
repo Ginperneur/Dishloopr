@@ -589,6 +589,13 @@
       "when": 1796331028402,
       "tag": "0086_security_hardening_dec",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796364511820,
+      "tag": "0087_admin_hide_and_queue_snapshot",
+      "breakpoints": true
     }
   ]
 }
