@@ -114,10 +114,11 @@ Location is only requested when the user taps "Bij mij in de buurt".
 
 ## Screenshots (6,9 inch, 1320 x 2868)
 
-Gemaakt in de simulator (iPhone 17 Pro Max), staand, zonder cookiebalk:
+In `docs/app-store/screenshots/`, staand, zonder cookiebalk, statusbalk 9:41.
+Gemaakt in de iPhone 17 Pro-simulator (1206 x 2622) en geschaald naar 6,9 inch
+(zelfde beeldverhouding), zonder alfakanaal:
 
-1. Homepage met zoekbalk en gerechtchips
-2. Zoekresultaten voor een gerecht
-3. Restaurantpagina met menukaart
-4. Kaartweergave
-5. Collecties
+1. `01-home.png`: homepage met zoekbalk, stadkeuze en gerechtchips
+2. `02-search.png`: zoekresultaten voor ramen
+3. `03-restaurant.png`: restaurantpagina met reserveren
+4. `04-collections.png`: collecties
