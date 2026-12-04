@@ -2825,6 +2825,7 @@ export type Database = {
       outreach_replies: {
         Row: {
           aanbevolen_actie: string | null
+          actie_afgerond_op: string | null
           answer_text: string | null
           answered_at: string | null
           attachments: NonNullable<Json>
@@ -2834,6 +2835,7 @@ export type Database = {
           classify_error: string | null
           concept_antwoord: string | null
           deal_kans: number | null
+          development_op: string | null
           from_email: string
           from_name: string | null
           id: string
@@ -2849,6 +2851,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aanbevolen_actie?: string | null
+          actie_afgerond_op?: string | null
           answer_text?: string | null
           answered_at?: string | null
           attachments?: NonNullable<Json>
@@ -2858,6 +2861,7 @@ export type Database = {
           classify_error?: string | null
           concept_antwoord?: string | null
           deal_kans?: number | null
+          development_op?: string | null
           from_email: string
           from_name?: string | null
           id?: string
@@ -2872,6 +2876,7 @@ export type Database = {
         }
         Update: {
           aanbevolen_actie?: string | null
+          actie_afgerond_op?: string | null
           answer_text?: string | null
           answered_at?: string | null
           attachments?: NonNullable<Json>
@@ -2881,6 +2886,7 @@ export type Database = {
           classify_error?: string | null
           concept_antwoord?: string | null
           deal_kans?: number | null
+          development_op?: string | null
           from_email?: string
           from_name?: string | null
           id?: string
