@@ -99,11 +99,13 @@ serve(async (req) => {
           { onConflict: "stripe_subscription_id" }
         );
     } else {
-      // Mark any previous record as inactive
+      // Mark any previous Stripe record as inactive. Apple (In-App Purchase) rows are kept in
+      // sync by apple-pro-verify and apple-pro-notifications, never by Stripe.
       await supabaseAdmin
         .from("owner_pro_subscriptions")
         .update({ status: "inactive" })
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .eq("provider", "stripe");
     }
 
     // Sync restaurants owner_tier
