@@ -45,7 +45,7 @@ export function ProGate({ restaurantId, enforced = false, showBadge = true, chil
           </div>
           <h3 className="font-semibold mb-2">Owner Pro functie</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Upgrade naar Pro ({prices.monthly} of {prices.yearly}, {prices.vatNote}) om deze tools te ontgrendelen.
+            Upgrade naar Pro{prices.vatNote ? ` (${prices.monthly} of ${prices.yearly}, ${prices.vatNote})` : ''} om deze tools te ontgrendelen.
           </p>
           <Button
             size="sm"

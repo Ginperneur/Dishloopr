@@ -80,7 +80,7 @@ export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
             <div className="mt-3"><ProStoreTerms /></div>
             {!CHECKOUT_ENABLED.pro && (
               <p className="text-xs text-muted-foreground mt-2 italic">
-                Indicatieve prijzen — Stripe wordt binnenkort geactiveerd.
+                Indicatieve prijzen. Stripe wordt binnenkort geactiveerd.
               </p>
             )}
           </div>
