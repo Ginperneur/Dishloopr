@@ -9,6 +9,8 @@ import { WifiOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { deepLinkToRoute, isNativeApp, pushEnabled } from '@/lib/native';
 import { registerForPush } from '@/lib/nativePush';
+import { onProTransaction, sellsProThroughApple, syncPro } from '@/lib/applePro';
+import { useQueryClient } from '@tanstack/react-query';
 
 /**
  * Native-only glue for the Capacitor app: deep links, Android back button,
@@ -48,6 +50,7 @@ function NativeBridgeInner() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [offline, setOffline] = useState(false);
   const pathRef = useRef(location.pathname);
   pathRef.current = location.pathname;
@@ -95,6 +98,17 @@ function NativeBridgeInner() {
     if (!pushEnabled()) return;
     registerForPush(user.id).catch((err) => console.warn('[push] registration failed', err));
   }, [user]);
+
+  // Owner Pro bought through Apple: on sign-in send the active App Store subscriptions to the
+  // server (covers renewals the server missed), and keep listening while the app runs.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId || !sellsProThroughApple()) return;
+    const refresh = () => queryClient.invalidateQueries({ queryKey: ['owner-tier'] });
+    syncPro().then(refresh).catch((err) => console.warn('[pro] sync failed', err));
+    const sub = onProTransaction(refresh);
+    return () => { sub.then((s) => s.remove()).catch(() => {}); };
+  }, [userId, queryClient]);
 
   if (!offline) return null;
   return (
