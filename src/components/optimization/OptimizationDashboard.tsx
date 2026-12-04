@@ -19,6 +19,7 @@ import { OptimizationSuggestions } from './OptimizationSuggestions';
 import { useOptimizationInsights } from '@/hooks/useOptimizationInsights';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { Loader2 } from 'lucide-react';
+import { useProPrices } from '@/hooks/useProPrices';
 
 interface OptimizationDashboardProps {
   restaurantId: string;
@@ -30,6 +31,7 @@ export function OptimizationDashboard({ restaurantId, restaurantName }: Optimiza
   const { data, loading, error } = useOptimizationInsights(restaurantId);
   const [activeTab, setActiveTab] = useState('overview');
   const { startCheckout, loading: checkoutLoading } = useOwnerProCheckout();
+  const prices = useProPrices();
 
   if (loading) {
     return (
@@ -176,7 +178,7 @@ export function OptimizationDashboard({ restaurantId, restaurantName }: Optimiza
                   ) : (
                     <Sparkles className="h-4 w-4 mr-2" />
                   )}
-                  €29/maand excl. btw
+                  {prices.monthly} {prices.vatNote}
                 </Button>
               </div>
             </CardContent>

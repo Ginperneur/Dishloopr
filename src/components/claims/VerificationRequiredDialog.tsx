@@ -30,7 +30,7 @@ import { useClaimVerification } from '@/hooks/useClaimVerification';
 import { VerificationMethod, VerificationTriggerAction } from '@/types/claims';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { openCheckout } from '@/lib/native';
+import { openCheckout, sellsWebPackages } from '@/lib/native';
 
 interface VerificationRequiredDialogProps {
   open: boolean;
@@ -220,7 +220,8 @@ export function VerificationRequiredDialog({
                     <ArrowRight className="h-5 w-5 text-muted-foreground" />
                   </button>
 
-                  {/* Micro-payment */}
+                  {/* Micro-payment (web only: App Store rules, see sellsWebPackages) */}
+                  {sellsWebPackages() && (
                   <button
                     onClick={() => handleSelectMethod('micro_payment')}
                     className="flex items-start gap-4 p-4 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left"
@@ -239,6 +240,7 @@ export function VerificationRequiredDialog({
                     </div>
                     <ArrowRight className="h-5 w-5 text-muted-foreground" />
                   </button>
+                  )}
 
                   {/* HTML File */}
                   {restaurantWebsite && (

@@ -28,6 +28,13 @@ export const pushEnabled = (): boolean => {
 };
 
 /**
+ * App Store rules: only Owner Pro is sold in the native app (through Apple, see applePro.ts).
+ * Every other package is bought on the website, and the app shows no buy buttons, prices or
+ * links for them; it only shows what an owner already has.
+ */
+export const sellsWebPackages = (): boolean => !isNativeApp();
+
+/**
  * Origin to put in links that leave the device (auth e-mails, shares).
  * Those links must open a real web page, never the app's local origin.
  */

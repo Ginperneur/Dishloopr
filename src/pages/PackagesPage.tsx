@@ -18,7 +18,9 @@ import { OWNER_PRO_PRICES } from '@/lib/proPricing';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { VatTotal } from '@/components/common/VatTotal';
 import { FOUNDING_MIN_MONTHS, PACKAGE_NAMES, PRICES, TERM_MONTHS, euroCents, foundingWindowOpen, packageCents, placeKind, type PlacePackage, type TermMonths } from '@/lib/paidPricing';
-import { openCheckout } from '@/lib/native';
+import { openCheckout, sellsWebPackages } from '@/lib/native';
+import { useProPrices } from '@/hooks/useProPrices';
+import { ProStoreTerms } from '@/components/owner/ProStoreTerms';
 
 type Billing = 'month' | 'year';
 type Offer = { page_slug: string; dish_name: string; position: number | null; total: number; searches_per_month: number;
@@ -168,6 +170,9 @@ export default function PackagesPage() {
   const placeOption = (p: PlacePackage) => (p === 'uitgelicht' ? (yearly ? 'founding_year' : 'founding_month') : `${p}_month`);
 
   const { startCheckout: startPro, loading: proLoading } = useOwnerProCheckout();
+  const proPrices = useProPrices();
+  // In the app only Free and Pro are shown (App Store rules, see sellsWebPackages).
+  const web = sellsWebPackages();
   const [proBilling, setProBilling] = useState<Billing>('month');
   const [menuBilling, setMenuBilling] = useState<'month' | 'once'>('month');
   const claimTo = restaurant ? `/claim/${restaurant.slug}` : '/claim';
@@ -185,10 +190,10 @@ export default function PackagesPage() {
       <div className="container space-y-14 py-12 md:py-16">
         <header className="mx-auto max-w-3xl space-y-4 text-center">
           <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">Begin gratis, groei wanneer jij wilt.</h1>
-          <p className="text-lg text-muted-foreground">{restaurant ? `Voor ${restaurant.name}. ` : ''}Claimen is altijd gratis. Alle prijzen zijn exclusief 21% btw; bij het afrekenen zie je het totaalbedrag.</p>
+          <p className="text-lg text-muted-foreground">{restaurant ? `Voor ${restaurant.name}. ` : ''}Claimen is altijd gratis.{web && ' Alle prijzen zijn exclusief 21% btw; bij het afrekenen zie je het totaalbedrag.'}</p>
         </header>
 
-        {promo && (
+        {web && promo && (
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
             <p><strong>Founding Partner-actie:</strong> Uitgelicht voor {euroCents(PRICES.uitgelicht.founding)} in plaats van {euroCents(PRICES.uitgelicht.from)} per maand, Groei voor {euroCents(PRICES.groei.founding)}, tot en met 31 december 2027, en de Founding Partner-badge voor altijd. Dat geldt bij een looptijd van minimaal {FOUNDING_MIN_MONTHS} maanden; je kiest de looptijd voordat je afrekent. Instappen kan tot en met 5 januari 2027.</p>
           </div>
@@ -209,15 +214,21 @@ export default function PackagesPage() {
               <Switch checked={proBilling === 'year'} onCheckedChange={c => setProBilling(c ? 'year' : 'month')} aria-label="Jaarlijks betalen" />
               <button type="button" className="min-h-11" onClick={() => setProBilling('year')}>Jaarlijks</button>
             </div>
-            <Price amount={`€${proBilling === 'month' ? OWNER_PRO_PRICES.monthly.amount : OWNER_PRO_PRICES.yearly.amount}`}
-              per={proBilling === 'month' ? 'per maand' : 'per jaar'} note={proBilling === 'month' ? `Of €${OWNER_PRO_PRICES.yearly.amount} per jaar, 2 maanden gratis.` : '2 maanden gratis.'} />
+            {web ? (
+              <Price amount={`€${proBilling === 'month' ? OWNER_PRO_PRICES.monthly.amount : OWNER_PRO_PRICES.yearly.amount}`}
+                per={proBilling === 'month' ? 'per maand' : 'per jaar'} note={proBilling === 'month' ? `Of €${OWNER_PRO_PRICES.yearly.amount} per jaar, 2 maanden gratis.` : '2 maanden gratis.'} />
+            ) : (
+              <p className="text-2xl font-bold">{proBilling === 'month' ? proPrices.monthly : proPrices.yearly}<span className="ml-1 text-sm font-normal text-muted-foreground">{proPrices.vatNote}</span></p>
+            )}
             <Features items={['Zoektermen waarop gasten je vinden', 'Vergelijking met je buurt', 'Hulp van AI bij reviews', 'Onbeperkt simulaties', 'Stempelkaart en social posts']} />
             <Button size="lg" className="min-h-12 w-full rounded-full" disabled={!CHECKOUT_ENABLED.pro || proLoading !== null}
               onClick={() => user ? startPro(proBilling === 'month' ? 'monthly' : 'yearly') : toast.info('Log eerst in met je eigenaarsaccount.')}>
               {proLoading ? 'Even geduld…' : 'Kies Pro'}
             </Button>
+            <ProStoreTerms />
           </Tier>
 
+          {web && (<>
           <Tier tone="accent" badge="Aanrader">
             <Label icon={Rocket}>Groei</Label>
             <Price amount={promo ? euroCents(PRICES.groei.founding) : `vanaf ${euroCents(PRICES.uitgelicht.from + PRICES.groei.surcharge)}`} per="per maand"
@@ -234,8 +245,10 @@ export default function PackagesPage() {
             <Features inverted items={['De Topplek op een pagina in je stad', 'Vraag doorsturen voor hetzelfde gerecht', '1 nieuwsbriefplaatsing per maand in je stad', '2 collectieplekken inbegrepen', 'Pro en 1 evenement per maand inbegrepen']} />
             <Button size="lg" variant="secondary" className="min-h-12 w-full rounded-full" disabled={!CHECKOUT_ENABLED.packages} onClick={() => open('dominant')}>Kies Dominant</Button>
           </Tier>
+          </>)}
         </div>
 
+        {web && (
         <section aria-labelledby="los" className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="los" className="font-display text-3xl font-bold">Of kies losse plekken</h2>
@@ -269,6 +282,7 @@ export default function PackagesPage() {
           </div>
           <p className="text-sm text-muted-foreground">Betaalde plekken zijn er alleen op pagina's met minstens 10 restaurants, en alleen voor een gerecht dat op je eigen kaart staat. Elke betaalde plek is voor gasten herkenbaar als betaald.</p>
         </section>
+        )}
       </div>
 
       <Dialog open={buy !== null} onOpenChange={o => !o && setBuy(null)}>

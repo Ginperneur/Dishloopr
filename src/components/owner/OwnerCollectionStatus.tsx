@@ -7,6 +7,7 @@ import { QRCodeGenerator } from '@/components/owner/QRCodeGenerator';
 import { CollectionPlaceDialog } from '@/components/owner/CollectionPlaceDialog';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import { sellsWebPackages } from '@/lib/native';
 
 // owner_collection_status is not in the generated types yet (20261125100000_dish_collections.sql).
 type UntypedRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }>;
@@ -147,7 +148,7 @@ export function OwnerCollectionStatus({ restaurantId, restaurantSlug, restaurant
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
               <p className="text-sm">Nu al bovenaan staan? Een collectieplek staat apart boven de ranglijst, gemarkeerd als betaald.</p>
-              <Button size="sm" variant="outline" className="min-h-11" onClick={() => setBuying({ slug: s.collection_slug, title: s.title })}>Collectieplek kiezen</Button>
+              {sellsWebPackages() && <Button size="sm" variant="outline" className="min-h-11" onClick={() => setBuying({ slug: s.collection_slug, title: s.title })}>Collectieplek kiezen</Button>}
             </div>
             {s.eligible && (
               <p className="text-sm">

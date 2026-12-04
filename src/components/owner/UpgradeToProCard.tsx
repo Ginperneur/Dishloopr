@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useOwnerTier } from '@/hooks/useOwnerTier';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { OWNER_PRO_PRICES } from '@/lib/proPricing';
+import { useProPrices } from '@/hooks/useProPrices';
+import { ProStoreTerms } from './ProStoreTerms';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL } from '@/lib/checkoutFlags';
 
 const PRO_BENEFITS = [
@@ -18,6 +20,7 @@ const PRO_BENEFITS = [
 export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
   const { data: tier } = useOwnerTier(restaurantId);
   const { startCheckout, loading } = useOwnerProCheckout();
+  const prices = useProPrices();
   if (tier === 'pro') return null;
 
   return (
@@ -33,8 +36,8 @@ export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
               Ontgrendel geavanceerde analytics, AI-tools en marketingfuncties om meer gasten te bereiken.
             </p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4 text-sm">
-              <span className="font-semibold text-foreground">{OWNER_PRO_PRICES.monthly.label}</span>
-              <span className="text-muted-foreground">of {OWNER_PRO_PRICES.yearly.label}</span>
+              <span className="font-semibold text-foreground">{prices.monthly} {prices.vatNote}</span>
+              <span className="text-muted-foreground">of {prices.yearly}</span>
               <span className="text-primary text-xs font-medium">
                 ({OWNER_PRO_PRICES.yearly.savingsLabel})
               </span>
@@ -59,7 +62,7 @@ export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
                 ) : (
                   <Crown className="h-4 w-4 mr-1" />
                 )}
-                {CHECKOUT_ENABLED.pro ? 'Maandelijks · €29 excl. btw' : `Maandelijks · ${COMING_SOON_LABEL}`}
+                {CHECKOUT_ENABLED.pro ? `Maandelijks · ${prices.monthly}` : `Maandelijks · ${COMING_SOON_LABEL}`}
               </Button>
               <Button
                 variant="outline"
@@ -71,9 +74,10 @@ export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
                 {loading === 'yearly' ? (
                   <Loader2 className="h-4 w-4 mr-1 animate-spin" />
                 ) : null}
-                {CHECKOUT_ENABLED.pro ? 'Jaarlijks · €290 excl. btw' : `Jaarlijks · ${COMING_SOON_LABEL}`}
+                {CHECKOUT_ENABLED.pro ? `Jaarlijks · ${prices.yearly}` : `Jaarlijks · ${COMING_SOON_LABEL}`}
               </Button>
             </div>
+            <div className="mt-3"><ProStoreTerms /></div>
             {!CHECKOUT_ENABLED.pro && (
               <p className="text-xs text-muted-foreground mt-2 italic">
                 Indicatieve prijzen — Stripe wordt binnenkort geactiveerd.
