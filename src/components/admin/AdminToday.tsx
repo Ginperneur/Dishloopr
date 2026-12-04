@@ -95,11 +95,11 @@ async function fetchExtras(): Promise<TodayExtras> {
   const head = { count: 'exact' as const, head: true };
   const weekAgo = sinceDays(7);
   const [
-    hiddenNoReason, hiddenMenu, failedScrapes, claimed, uitgelicht, pro,
+    hiddenMenu, failedScrapes, claimed, uitgelicht, pro,
     wClaimsNew, wClaimsLegacy, wUsers, wReviews, wReplies, errors,
   ] = await Promise.all([
-    db.from('restaurants_verborgen').select('id', head).is('reden', null),
-    db.from('restaurants_verborgen').select('id', head).filter('reden', 'imatch', 'menu|gerecht|kaart|dish'),
+    // restaurants_verborgen is not readable from the browser (RLS), so count it server-side.
+    db.rpc('admin_hidden_for_menu_count'),
     db.from('scrape_queue').select('id', head).eq('status', 'failed'),
     supabase.from('restaurants').select('id', head).not('claimed_by_owner_id', 'is', null),
     db.from('package_orders').select('id', head).eq('package', 'founding_partner').in('status', ['active', 'trialing', 'past_due']),
@@ -112,7 +112,7 @@ async function fetchExtras(): Promise<TodayExtras> {
     supabase.from('error_logs').select('id', head).gte('created_at', sinceDays(1)),
   ]);
   return {
-    menuMissing: { count: (hiddenNoReason.count || 0) + (hiddenMenu.count || 0) + (failedScrapes.count || 0), oldest: null },
+    menuMissing: { count: (Number(hiddenMenu.data) || 0) + (failedScrapes.count || 0), oldest: null },
     claimedRestaurants: claimed.count || 0,
     uitgelicht: uitgelicht.count || 0,
     ownerPro: pro.count || 0,
