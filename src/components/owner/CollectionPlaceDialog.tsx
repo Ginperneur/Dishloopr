@@ -8,6 +8,7 @@ import { VatTotal } from '@/components/common/VatTotal';
 import { FOUNDING_MIN_MONTHS, TERM_MONTHS, euroCents, foundingWindowOpen, type TermMonths } from '@/lib/paidPricing';
 import { CHECKOUT_ENABLED } from '@/lib/checkoutFlags';
 import { toast } from 'sonner';
+import { openCheckout } from '@/lib/native';
 
 // collection_place_offers, collectie_page_status and place_collectie_bid are not in the generated types yet.
 type UntypedRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: Error | null }>;
@@ -94,7 +95,7 @@ export function CollectionPlaceDialog({ restaurantId, collectionSlug, title, ope
       });
       const message = data?.error ?? (error ? await (error as { context?: { json?: () => Promise<{ error?: string }> } }).context?.json?.().then(b => b?.error).catch(() => null) : null);
       if (message || error || !data?.url) throw new Error(message || 'Geen checkout ontvangen');
-      window.location.href = data.url;
+      await openCheckout(data.url);
     } catch (e) {
       toast.error('Afrekenen lukte niet', { description: e instanceof Error ? e.message : undefined });
       setBusy(false);

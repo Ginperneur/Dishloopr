@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ReviewerBadge, VerifiedBadge } from './ReviewerBadge';
 import { HelpfulButton } from './HelpfulButton';
+import { ReportReviewButton } from './ReportReviewButton';
 import { OwnerResponse } from './OwnerResponse';
 import type { ReviewWithProfile } from '@/hooks/useReviews';
 
@@ -241,6 +242,7 @@ export function ReviewList({ reviews, loading, isOwner = false, onRefetch, hideE
               initialCount={review.helpful_count || 0}
               hasVoted={review.user_has_voted}
             />
+            {!isOwner && <ReportReviewButton reviewId={review.id} />}
           </div>
           
           {/* Owner Response */}

@@ -18,6 +18,7 @@ import { OWNER_PRO_PRICES } from '@/lib/proPricing';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { VatTotal } from '@/components/common/VatTotal';
 import { FOUNDING_MIN_MONTHS, PACKAGE_NAMES, PRICES, TERM_MONTHS, euroCents, foundingWindowOpen, packageCents, placeKind, type PlacePackage, type TermMonths } from '@/lib/paidPricing';
+import { openCheckout } from '@/lib/native';
 
 type Billing = 'month' | 'year';
 type Offer = { page_slug: string; dish_name: string; position: number | null; total: number; searches_per_month: number;
@@ -158,7 +159,7 @@ export default function PackagesPage() {
       const { data, error } = await supabase.functions.invoke('create-package-checkout', { body: { option, restaurant_id: restaurant.id, page_slug: page, ...(page ? { months } : {}) } });
       const message = data?.error ?? (error ? await error.context?.json?.().then((b: any) => b?.error).catch(() => null) : null);
       if (message || error || !data?.url) throw new Error(message || 'Geen checkout ontvangen');
-      window.location.href = data.url;
+      await openCheckout(data.url);
     } catch (e) {
       toast.error('Afrekenen lukte niet', { description: e instanceof Error ? e.message : undefined });
       setBusy(null);

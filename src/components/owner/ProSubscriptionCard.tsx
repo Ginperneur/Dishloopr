@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Crown, ExternalLink, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { openCheckout } from '@/lib/native';
 
 interface ProStatus {
   is_pro: boolean;
@@ -42,7 +43,7 @@ export function ProSubscriptionCard() {
       if (error) throw error;
       const url = (data as any)?.url;
       if (url) {
-        window.open(url, '_blank', 'noopener,noreferrer');
+        await openCheckout(url, true);
       } else {
         toast.error('Kon abonnement-portaal niet openen');
       }

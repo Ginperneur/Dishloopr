@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { Network } from '@capacitor/network';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { WifiOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { deepLinkToRoute, isNativeApp, nativePlatform } from '@/lib/native';
+import { deepLinkToRoute, isNativeApp, pushEnabled } from '@/lib/native';
 import { registerForPush } from '@/lib/nativePush';
 
 /**
@@ -65,6 +66,8 @@ function NativeBridgeInner() {
       CapApp.addListener('appUrlOpen', ({ url }) => {
         const route = deepLinkToRoute(url);
         if (route) navigate(route);
+        // Back from Stripe (see openCheckout): close the in-app browser. Not supported on Android.
+        Browser.close().catch(() => {});
       }),
       CapApp.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack && pathRef.current !== '/') window.history.back();
@@ -85,10 +88,11 @@ function NativeBridgeInner() {
     };
   }, []);
 
-  // Push: ask only once someone is signed in, never on first launch.
+  // Push (off until a sender exists, see pushEnabled): ask only once someone is
+  // signed in, never on first launch.
   useEffect(() => {
     if (!user) return;
-    if (nativePlatform() === 'android' && import.meta.env.VITE_ANDROID_PUSH_ENABLED !== 'true') return;
+    if (!pushEnabled()) return;
     registerForPush(user.id).catch((err) => console.warn('[push] registration failed', err));
   }, [user]);
 

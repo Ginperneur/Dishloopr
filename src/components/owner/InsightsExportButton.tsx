@@ -11,6 +11,7 @@ import {
 import { Download, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { saveFile } from '@/lib/native';
 
 interface Props {
   restaurantId: string;
@@ -32,15 +33,7 @@ function toCsv(rows: Record<string, unknown>[]): string {
 }
 
 function download(content: string, filename: string) {
-  const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  return saveFile(filename, new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8' }));
 }
 
 type DatasetKey = 'attribution' | 'benchmark' | 'search_terms' | 'all';
@@ -90,7 +83,8 @@ export function InsightsExportButton({ restaurantId, restaurantName }: Props) {
       let downloaded = 0;
       for (const t of tasks) {
         if (!t.rows.length) continue;
-        download(toCsv(t.rows), `dishloopr-${slug}-${t.name}-${stamp}.csv`);
+        // Awaited: in the app each file opens its own share sheet, one after the other.
+        await download(toCsv(t.rows), `dishloopr-${slug}-${t.name}-${stamp}.csv`);
         downloaded++;
       }
       if (!downloaded) {

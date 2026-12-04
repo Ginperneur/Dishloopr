@@ -27,6 +27,7 @@ const RestaurantPage = lazy(() => import("./pages/RestaurantPage"));
 const RestaurantOptoutPage = lazy(() => import("./pages/RestaurantOptoutPage"));
 const PackagesPage = lazy(() => import("./pages/PackagesPage"));
 const ThanksPage = lazy(() => import("./pages/ThanksPage"));
+const AppReturnPage = lazy(() => import("./pages/AppReturnPage"));
 const RestaurantInvitePage = lazy(() => import("./pages/RestaurantInvitePage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
 const NewsletterUnsubscribePage = lazy(() => import("./pages/NewsletterUnsubscribePage"));
@@ -140,6 +141,7 @@ const App = () => (
                   <Route path="/voor-restaurants/plekken-en-bieden" element={<PlacesExplainedPage />} />
                   <Route path="/betaalde-plekken" element={<PaidPlacesPage />} />
                   <Route path="/voor-restaurants/bedankt" element={<ThanksPage />} />
+                  <Route path="/app/*" element={<AppReturnPage />} />
                   <Route path="/voor-restaurants/:slug" element={<RestaurantInvitePage />} />
                   <Route path="/afmelden" element={<UnsubscribePage />} />
                   <Route path="/nieuwsbrief/afmelden" element={<NewsletterUnsubscribePage />} />

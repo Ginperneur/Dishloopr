@@ -12,6 +12,7 @@ import { Newspaper, CreditCard, Loader2, Globe2, ImagePlus, FileText } from 'luc
 import { toEmailJpeg } from '@/lib/emailImage';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { VatTotal } from '@/components/common/VatTotal';
+import { openCheckout } from '@/lib/native';
 
 interface Props {
   restaurantId: string;
@@ -142,7 +143,7 @@ export function NewsletterPlacement({ restaurantId, restaurantName }: Props) {
         return;
       }
       if (data?.url) {
-        window.location.href = data.url;
+        await openCheckout(data.url);
       } else {
         throw new Error('Geen checkout URL ontvangen');
       }

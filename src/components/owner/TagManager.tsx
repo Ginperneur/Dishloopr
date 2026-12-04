@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL, COMING_SOON_TOAST } from '@/lib/checkoutFlags';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
+import { openCheckout } from '@/lib/native';
 
 const VALID_CUISINES = [
   "Italiaans", "Japans", "Chinees", "Indiaas", "Mexicaans", "Thais", "Grieks",
@@ -119,7 +120,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
         return;
       }
       // Same tab: a window.open after an await is often blocked as a pop-up.
-      if (data?.url) window.location.href = data.url;
+      if (data?.url) await openCheckout(data.url);
     } catch (e: any) {
       toast.error(e.message || 'Kon checkout niet starten');
     } finally {

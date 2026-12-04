@@ -4,6 +4,7 @@ import { QrCode, Download, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { saveFile } from '@/lib/native';
 
 interface QRCodeGeneratorProps {
   restaurantSlug: string;
@@ -60,10 +61,7 @@ export function QRCodeGenerator({
       ctx.font = '20px sans-serif';
       ctx.fillStyle = '#666';
       ctx.fillText(caption, canvas.width / 2, 690);
-      const link = document.createElement('a');
-      link.download = `${restaurantSlug}-qr.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      canvas.toBlob((png) => { if (png) void saveFile(`${restaurantSlug}-qr.png`, png); }, 'image/png');
     };
     img.src = dataUrl;
   };

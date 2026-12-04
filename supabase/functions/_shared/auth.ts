@@ -74,6 +74,7 @@ const ALLOWED_ORIGINS = [
   "https://dishloopr.eu",
   "https://dishloopr.lovable.app",
 ];
+const APP_ORIGINS = ["capacitor://localhost", "https://localhost"];
 
 /**
  * Returns the request Origin only when it is one of the app's own domains (or localhost in
@@ -83,6 +84,10 @@ const ALLOWED_ORIGINS = [
  */
 export function safeOrigin(req: Request): string {
   const origin = req.headers.get("origin") ?? "";
+  // The native app calls from capacitor://localhost (iOS) or https://localhost (Android).
+  // Stripe cannot return there, so it returns to /app/... on the website, which hands the
+  // route back to the app (AppReturnPage → com.dishloopr.app://...).
+  if (APP_ORIGINS.includes(origin)) return "https://dishloopr.com/app";
   const extra = (Deno.env.get("STRIPE_EXTRA_ORIGINS") ?? "").split(",").map(s => s.trim()).filter(Boolean);
   if (ALLOWED_ORIGINS.includes(origin) || extra.includes(origin)) return origin;
   if (/^http:\/\/localhost:\d+$/.test(origin)) return origin;
