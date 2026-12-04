@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,11 +11,13 @@ import { useLaunchDate } from '@/hooks/useLaunchDate';
 import { useActivityLog } from '@/hooks/useActivityLog';
 import { approveClaimRequest, rejectClaimRequest } from '@/lib/claimApproval';
 import { TestMailsCard } from './TestMailsCard';
+import { KeepAlive } from './KeepAlive';
+import { renderSection, preloadSection, type SectionContext } from './adminSections';
 import {
   QUEUE_SNAPSHOT_KEY, ageLabel, fetchQueueSnapshot, workingDaysSince, type QueueSnapshot, type QueueStat,
 } from './adminQueues';
-import type { AdminBadgeKey } from './adminNav';
-import { ArrowRight, Loader2, CheckCircle2, ChevronDown, ChevronUp, Check, X } from 'lucide-react';
+import { ADMIN_GROUPS, type AdminBadgeKey } from './adminNav';
+import { Loader2, CheckCircle2, Check, X, LayoutDashboard } from 'lucide-react';
 
 // Some tables are not in the generated types yet.
 const db = supabase as any;
@@ -30,6 +33,8 @@ interface QueueRow {
   /** Working days we promise to handle an item in, if any. */
   sla?: number;
   bulk?: BulkKey;
+  /** A large standing backlog: listed, but left out of the open total. */
+  backlog?: boolean;
 }
 
 const ROWS: QueueRow[] = [
@@ -43,12 +48,16 @@ const ROWS: QueueRow[] = [
   { key: 'eventReleases', label: 'Evenementen', description: 'Specials van eigenaren vrijgeven', section: 'event-releases', sla: 2 },
   { key: 'optouts', label: 'Afmeldingen', description: 'Restaurants die eruit of iets aangepast willen', section: 'optouts', sla: 2 },
   { key: 'reviews', label: 'Reviews', description: 'In moderatie', section: 'reviews', bulk: 'reviews' },
-  { key: 'dishes', label: 'Gerecht-suggesties', description: 'Screen eerst automatisch, dan de rest met de hand', section: 'dish-approval', bulk: 'dishes' },
+  { key: 'dishes', label: 'Gerecht-suggesties', description: 'Screen eerst automatisch, dan de rest met de hand', section: 'dish-approval', bulk: 'dishes', backlog: true },
   { key: 'suggestions', label: 'Restaurant-suggesties', description: 'Ingediend door bezoekers', section: 'suggestions' },
-  { key: 'discovery', label: 'Discovery', description: 'Nieuw gevonden restaurants beoordelen', section: 'discovery' },
-  { key: 'manualReview', label: 'Handmatig nakijken', description: 'Gemarkeerd om te controleren', section: 'manual-review' },
-  { key: 'menuMissing', label: 'Menu ontbreekt', description: 'Verborgen om hun menu of mislukte scrape', section: 'empty-dishes' },
+  { key: 'discovery', label: 'Discovery', description: 'Nieuw gevonden restaurants beoordelen', section: 'discovery', backlog: true },
+  { key: 'manualReview', label: 'Handmatig nakijken', description: 'Gemarkeerd om te controleren', section: 'manual-review', backlog: true },
+  { key: 'menuMissing', label: 'Menu ontbreekt', description: 'Verborgen om hun menu of mislukte scrape', section: 'empty-dishes', backlog: true },
 ];
+
+const OVERVIEW = 'overview';
+/** Sections that live in the Vandaag group: their own `?section=` value opens them here. */
+const TODAY_IDS = new Set(ADMIN_GROUPS.find((g) => g.id === 'today')!.tabs.map((t) => t.id));
 
 type Status = 'late' | 'due' | 'ok' | 'open' | 'empty';
 const STATUS_ORDER: Record<Status, number> = { late: 0, due: 1, ok: 2, open: 3, empty: 4 };
@@ -118,21 +127,25 @@ async function fetchExtras(): Promise<TodayExtras> {
   };
 }
 
-interface AdminTodayProps {
-  onNavigate: (section: string) => void;
+/** Typing in a field or working in a dialog must never trigger the J/K shortcuts. */
+function typingOrDialog(e: KeyboardEvent) {
+  const el = e.target as HTMLElement | null;
+  if (e.metaKey || e.ctrlKey || e.altKey) return true;
+  if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return true;
+  return !!document.querySelector('[role="dialog"], [role="alertdialog"]');
 }
 
-export function AdminToday({ onNavigate }: AdminTodayProps) {
+/**
+ * Vandaag: the work list. Queues on the left in deadline order, the chosen queue's own screen on the
+ * right, so every action keeps its existing, tested logic. J/K walks the list; when a queue empties,
+ * the next one opens by itself.
+ */
+export function AdminToday({ ctx }: { ctx: SectionContext }) {
   const queryClient = useQueryClient();
-  const { logActivity } = useActivityLog();
-  const launch = useLaunchDate();
-  const [expanded, setExpanded] = useState<BulkKey | null>(null);
-  const [items, setItems] = useState<Partial<Record<BulkKey, any[]>>>({});
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const [showEmpty, setShowEmpty] = useState(false);
-
-  const { data: snapshot } = useQuery({ queryKey: QUEUE_SNAPSHOT_KEY, queryFn: fetchQueueSnapshot, refetchInterval: 60_000 });
+  const [params, setParams] = useSearchParams();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Faster while working the list, so a handled item drops off quickly. One request with admin_queue_snapshot.
+  const { data: snapshot } = useQuery({ queryKey: QUEUE_SNAPSHOT_KEY, queryFn: fetchQueueSnapshot, refetchInterval: 20_000 });
   const { data: extras } = useQuery({ queryKey: ['admin-today-extras'], queryFn: fetchExtras, refetchInterval: 5 * 60_000 });
 
   const rows = useMemo(() => {
@@ -144,78 +157,212 @@ export function AdminToday({ onNavigate }: AdminTodayProps) {
       return { row, stat, status: statusFor(row, stat) };
     }).sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.stat.count - a.stat.count);
   }, [snapshot, extras]);
+  const open = rows.filter((r) => r.status !== 'empty');
+  const empty = rows.filter((r) => r.status === 'empty');
 
-  const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: QUEUE_SNAPSHOT_KEY });
-    queryClient.invalidateQueries({ queryKey: ['admin-today-extras'] });
+  // Which queue is open: a Vandaag section in the URL, `?open=` for queues that live elsewhere,
+  // or else the most urgent queue. Remembered while another admin page is open.
+  const section = params.get('section') ?? 'today';
+  const urlChoice = section !== 'today' && TODAY_IDS.has(section) ? section : section === 'today' ? params.get('open') : undefined;
+  const lastChoice = useRef<string | null>(null);
+  if (urlChoice !== undefined) lastChoice.current = urlChoice;
+  const selected = lastChoice.current ?? open[0]?.row.section ?? OVERVIEW;
+
+  const select = (id: string) => {
+    setParams(TODAY_IDS.has(id) && id !== 'today' ? { section: id } : { section: 'today', open: id });
   };
 
+  // List order for J/K: overview first, then the open queues, then the selected one if it is empty.
+  const order = [OVERVIEW, ...open.map((r) => r.row.section)];
+  if (!order.includes(selected)) order.push(selected);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!rootRef.current?.offsetParent || typingOrDialog(e)) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'j' && k !== 'k') return;
+      e.preventDefault();
+      const i = order.indexOf(selected);
+      const next = order[(i + (k === 'j' ? 1 : -1) + order.length) % order.length];
+      select(next);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // Inbox zero per queue: when the open queue runs empty, move on to the next one.
+  // Only a drop to zero on the same queue counts; opening an empty queue on purpose does not.
+  const prev = useRef<{ section: string; count: number | null }>({ section: '', count: null });
+  const selectedRow = rows.find((r) => r.row.section === selected);
+  useEffect(() => {
+    const count = selectedRow?.stat.count ?? null;
+    if (prev.current.section === selected && (prev.current.count ?? 0) > 0 && count === 0) {
+      const next = open[0];
+      toast.success(`${selectedRow!.row.label} is leeg${next ? `, door naar ${next.row.label}` : ''}`);
+      select(next ? next.row.section : OVERVIEW);
+    }
+    prev.current = { section: selected, count };
+  }, [selected, selectedRow?.stat.count]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!snapshot || !extras) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" aria-label="Laden" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const late = rows.filter((r) => r.status === 'late').length;
+  const total = open.filter((r) => !r.row.backlog).reduce((s, r) => s + r.stat.count, 0);
+
+  return (
+    <div ref={rootRef} className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <nav aria-label="Wachtrijen" className="lg:sticky lg:top-20 lg:self-start">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+          {late > 0 && <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-semibold text-destructive">{late} te laat</span>}
+          <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{total.toLocaleString('nl-NL')} wachten op je</span>
+          <span className="ml-auto text-muted-foreground"><kbd className="rounded border px-1">J</kbd> <kbd className="rounded border px-1">K</kbd> volgende</span>
+        </div>
+        <ul className="overflow-hidden rounded-lg border border-border/60 bg-card">
+          <RailItem
+            active={selected === OVERVIEW}
+            onSelect={() => select(OVERVIEW)}
+            title={<span className="flex items-center gap-1.5"><LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" /> Overzicht</span>}
+            sub="Launch, cijfers en systeemstatus"
+          />
+          {open.length === 0 && (
+            <li className="flex items-center gap-2 border-t border-border/60 px-3 py-3 text-sm text-green-700 dark:text-green-400">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Alle wachtrijen zijn leeg
+            </li>
+          )}
+          {open.map(({ row, stat, status }) => (
+            <RailItem
+              key={row.key}
+              active={selected === row.section}
+              onSelect={() => select(row.section)}
+              onIntent={() => preloadSection(row.section)}
+              title={row.label}
+              sub={`${stat.count.toLocaleString('nl-NL')} open${stat.oldest ? ` · oudste ${ageLabel(stat.oldest)}` : ''}`}
+              pill={status !== 'open' ? <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span> : undefined}
+            />
+          ))}
+        </ul>
+        {empty.length > 0 && (
+          <details className="mt-2 text-xs text-muted-foreground">
+            <summary className="cursor-pointer hover:text-foreground">{empty.length} lege wachtrijen</summary>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {empty.map(({ row }) => (
+                <button key={row.key} type="button" onClick={() => select(row.section)} className="rounded-full border border-border/60 px-2.5 py-1 hover:bg-muted/50">
+                  {row.label}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
+      </nav>
+
+      <section aria-label={selectedRow?.row.label ?? 'Overzicht'} className="min-w-0">
+        {selectedRow && (
+          <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 className="text-lg font-semibold">{selectedRow.row.label}</h2>
+            <p className="text-sm text-muted-foreground">
+              {selectedRow.row.description}
+              {selectedRow.row.sla ? ` · belofte: ${selectedRow.row.sla} ${selectedRow.row.sla === 1 ? 'werkdag' : 'werkdagen'}` : ''}
+            </p>
+          </div>
+        )}
+        {selectedRow?.row.bulk && selectedRow.stat.count > 0 && <QuickBulk bulk={selectedRow.row.bulk} onDone={() => {
+          queryClient.invalidateQueries({ queryKey: QUEUE_SNAPSHOT_KEY });
+        }} />}
+        <KeepAlive
+          active={selected}
+          max={5}
+          render={(id) => (id === OVERVIEW ? <Overview extras={extras} snapshot={snapshot} onNavigate={ctx.onNavigate} /> : renderSection(id, ctx))}
+        />
+      </section>
+    </div>
+  );
+}
+
+function RailItem({ active, onSelect, onIntent, title, sub, pill }: {
+  active: boolean; onSelect: () => void; onIntent?: () => void;
+  title: React.ReactNode; sub: string; pill?: React.ReactNode;
+}) {
+  return (
+    <li className="border-t border-border/60 first:border-t-0">
+      <button
+        type="button"
+        onClick={onSelect}
+        onMouseEnter={onIntent}
+        onFocus={onIntent}
+        aria-current={active ? 'page' : undefined}
+        className={`flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors ${active ? 'bg-primary/10' : 'hover:bg-muted/50'}`}
+      >
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate text-sm ${active ? 'font-semibold text-primary' : 'font-medium'}`}>{title}</span>
+          <span className="block truncate text-xs text-muted-foreground">{sub}</span>
+        </span>
+        {pill}
+      </button>
+    </li>
+  );
+}
+
+/** Approve or reject the 20 oldest claims, dishes or reviews in one go. */
+function QuickBulk({ bulk, onDone }: { bulk: BulkKey; onDone: () => void }) {
+  const { logActivity } = useActivityLog();
+  const [openList, setOpenList] = useState(false);
+  const [items, setItems] = useState<any[] | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+
   // Oldest first: that is the order you work a queue in.
-  const loadItems = async (key: BulkKey) => {
-    if (key === 'claims') {
-      const { data } = await supabase
-        .from('claim_requests')
+  const load = async () => {
+    setItems(null);
+    if (bulk === 'claims') {
+      const { data } = await supabase.from('claim_requests')
         .select('id, restaurant_id, user_id, created_at, restaurants(name)')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true })
-        .limit(20);
-      setItems((p) => ({ ...p, claims: data || [] }));
-    } else if (key === 'dishes') {
-      const { data } = await supabase
-        .from('restaurant_dishes')
+        .eq('status', 'pending').order('created_at', { ascending: true }).limit(20);
+      setItems(data || []);
+    } else if (bulk === 'dishes') {
+      const { data } = await supabase.from('restaurant_dishes')
         .select('id, restaurant_id, dish_id, created_at, dishes(name), restaurants(name)')
-        .eq('status', 'suggested')
-        .order('created_at', { ascending: true })
-        .limit(20);
-      setItems((p) => ({ ...p, dishes: data || [] }));
+        .eq('status', 'suggested').order('created_at', { ascending: true }).limit(20);
+      setItems(data || []);
     } else {
-      const { data } = await supabase
-        .from('reviews')
+      const { data } = await supabase.from('reviews')
         .select('id, restaurant_id, content, created_at, restaurants(name)')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true })
-        .limit(20);
-      setItems((p) => ({ ...p, reviews: data || [] }));
+        .eq('status', 'pending').order('created_at', { ascending: true }).limit(20);
+      setItems(data || []);
     }
   };
 
-  const toggleExpand = async (key: BulkKey) => {
+  const toggleOpen = () => {
     setSelected(new Set());
-    if (expanded === key) { setExpanded(null); return; }
-    setExpanded(key);
-    await loadItems(key);
+    if (!openList) load();
+    setOpenList((o) => !o);
   };
 
-  const toggleSelect = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
-  };
-
-  const runBulk = async (key: BulkKey, action: 'approve' | 'reject') => {
+  const run = async (action: 'approve' | 'reject') => {
     if (selected.size === 0) return;
-    setBulkBusy(true);
+    setBusy(true);
     const ids = Array.from(selected);
     let done = 0;
     try {
-      if (key === 'claims') {
+      if (bulk === 'claims') {
         // Same steps as the Claims page, so an approved owner really gets access.
-        const list = (items.claims || []).filter((i) => selected.has(i.id));
-        for (const request of list) {
+        for (const request of (items || []).filter((i) => selected.has(i.id))) {
           if (action === 'approve') await approveClaimRequest(request);
           else await rejectClaimRequest(request.id);
           await logActivity({
-            actionType: action,
-            entityType: 'claim',
-            entityId: request.id,
-            entityName: request.restaurants?.name,
-            details: { bulk: true },
+            actionType: action, entityType: 'claim', entityId: request.id,
+            entityName: request.restaurants?.name, details: { bulk: true },
           });
           done++;
         }
-      } else if (key === 'dishes') {
+      } else if (bulk === 'dishes') {
         const status = action === 'approve' ? 'approved_by_admin' : 'rejected';
         const { error } = await supabase.from('restaurant_dishes').update({ status }).in('id', ids);
         if (error) throw error;
@@ -226,45 +373,82 @@ export function AdminToday({ onNavigate }: AdminTodayProps) {
         if (error) throw error;
         done = ids.length;
       }
-      toast.success(`${done} item(s) ${action === 'approve' ? 'goedgekeurd' : 'afgewezen'}`);
+      toast.success(`${done} ${action === 'approve' ? 'goedgekeurd' : 'afgewezen'}`);
     } catch (e: any) {
-      toast.error(`Bulk-actie gestopt na ${done} item(s): ${e.message || ''}`);
+      toast.error(`Gestopt na ${done}: ${e.message || ''}`);
     } finally {
       setSelected(new Set());
-      await loadItems(key);
-      refresh();
-      setBulkBusy(false);
+      await load();
+      onDone();
+      setBusy(false);
     }
   };
 
-  const labelFor = (key: BulkKey, item: any): string => {
-    if (key === 'claims') return item.restaurants?.name || `Restaurant ${item.restaurant_id?.slice(0, 8)}`;
-    if (key === 'dishes') return `${item.dishes?.name || 'Gerecht'} bij ${item.restaurants?.name || 'onbekend restaurant'}`;
-    return `${item.restaurants?.name || ''}: ${(item.content || '').slice(0, 60)}`;
+  const labelFor = (item: any): string => {
+    if (bulk === 'claims') return item.restaurants?.name || `Restaurant ${item.restaurant_id?.slice(0, 8)}`;
+    if (bulk === 'dishes') return `${item.dishes?.name || 'Gerecht'} bij ${item.restaurants?.name || 'onbekend restaurant'}`;
+    return `${item.restaurants?.name || ''}: ${(item.content || '').slice(0, 80)}`;
   };
 
-  if (!snapshot || !extras) {
-    return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
+  return (
+    <Card className="mb-4">
+      <CardHeader className="py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-sm">Snel afhandelen</CardTitle>
+            <CardDescription className="text-xs">
+              {bulk === 'claims'
+                ? 'De 20 oudste claimverzoeken. Claims met e-mail- of telefoonverificatie beoordeel je hieronder.'
+                : 'De 20 oudste in één keer goedkeuren of afwijzen.'}
+            </CardDescription>
+          </div>
+          <Button size="sm" variant="outline" onClick={toggleOpen} aria-expanded={openList}>{openList ? 'Sluiten' : 'Openen'}</Button>
+        </div>
+      </CardHeader>
+      {openList && (
+        <CardContent className="space-y-3 pt-0">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => setSelected(new Set((items || []).map((i) => i.id)))} disabled={!items?.length}>Alles selecteren</Button>
+            <Button size="sm" onClick={() => run('approve')} disabled={selected.size === 0 || busy}>
+              {busy ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Check className="mr-1 h-3 w-3" />}Goedkeuren ({selected.size})
+            </Button>
+            <Button size="sm" variant="destructive" onClick={() => run('reject')} disabled={selected.size === 0 || busy}>
+              <X className="mr-1 h-3 w-3" />Afwijzen
+            </Button>
+          </div>
+          {!items ? (
+            <div className="py-4 text-center"><Loader2 className="mx-auto h-4 w-4 animate-spin text-muted-foreground" aria-label="Laden" /></div>
+          ) : items.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">Geen items.</p>
+          ) : (
+            <div className="max-h-80 space-y-1 overflow-y-auto">
+              {items.map((item) => (
+                <label key={item.id} className="flex cursor-pointer items-center gap-3 rounded p-2 text-sm hover:bg-muted/50">
+                  <Checkbox
+                    checked={selected.has(item.id)}
+                    onCheckedChange={() => setSelected((prev) => { const n = new Set(prev); if (n.has(item.id)) n.delete(item.id); else n.add(item.id); return n; })}
+                  />
+                  <span className="flex-1 truncate">{labelFor(item)}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString('nl-NL')}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </CardContent>
-      </Card>
-    );
-  }
+      )}
+    </Card>
+  );
+}
 
-  const open = rows.filter((r) => r.status !== 'empty');
-  const empty = rows.filter((r) => r.status === 'empty');
-  const late = rows.filter((r) => r.status === 'late').length;
+function Overview({ extras, snapshot, onNavigate }: { extras: TodayExtras; snapshot: QueueSnapshot; onNavigate: (s: string) => void }) {
+  const launch = useLaunchDate();
   const launchDay = new Date(`${launch.iso}T00:00:00`);
   const daysToLaunch = Math.ceil((launchDay.getTime() - Date.now()) / 86_400_000);
-  const bulkRow = expanded ? ROWS.find((r) => r.bulk === expanded) : null;
 
   return (
     <div className="space-y-5">
-      {/* Launch */}
       <Card>
-        <CardContent className="pt-6 flex flex-col gap-5 lg:flex-row lg:items-center">
+        <CardContent className="flex flex-col gap-5 pt-6 lg:flex-row lg:items-center">
           <div className="min-w-[180px]">
             <p className="text-xs text-muted-foreground">
               {daysToLaunch > 0 ? `Soft launch op ${launch.label}` : `Live sinds ${launch.label}`}
@@ -285,134 +469,7 @@ export function AdminToday({ onNavigate }: AdminTodayProps) {
         </CardContent>
       </Card>
 
-      {/* Queues */}
-      <Card className={open.length === 0 ? 'border-green-500/30 bg-green-500/5' : undefined}>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                {open.length === 0 && <CheckCircle2 className="h-5 w-5 text-green-600" />}
-                Te doen, op volgorde van deadline
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {open.length === 0
-                  ? 'Alle wachtrijen zijn leeg.'
-                  : `${open.length} wachtrijen met werk${late ? `, ${late} over de belofte aan eigenaren` : ''}.`}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Wachtrij</th>
-                  <th className="py-2 px-3 font-medium text-right">Open</th>
-                  <th className="py-2 px-3 font-medium">Oudste</th>
-                  <th className="py-2 px-3 font-medium">Belofte</th>
-                  <th className="py-2 px-3 font-medium">Status</th>
-                  <th className="py-2 pl-3 font-medium text-right">Actie</th>
-                </tr>
-              </thead>
-              <tbody>
-                {open.map(({ row, stat, status }) => (
-                  <tr key={row.key} className="border-t border-border/60">
-                    <td className="py-3 pr-3">
-                      <div className="font-medium">{row.label}</div>
-                      <div className="text-xs text-muted-foreground">{row.description}</div>
-                    </td>
-                    <td className="py-3 px-3 text-right text-base font-bold tabular-nums">{stat.count}</td>
-                    <td className="py-3 px-3 text-muted-foreground">{ageLabel(stat.oldest) || '-'}</td>
-                    <td className="py-3 px-3 text-muted-foreground">{row.sla ? `${row.sla} ${row.sla === 1 ? 'werkdag' : 'werkdagen'}` : '-'}</td>
-                    <td className="py-3 px-3">
-                      <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[status]}`}>
-                        {STATUS_LABEL[status]}
-                      </span>
-                    </td>
-                    <td className="py-3 pl-3">
-                      <div className="flex justify-end gap-2">
-                        {row.bulk && (
-                          <Button size="sm" variant="ghost" onClick={() => toggleExpand(row.bulk!)}>
-                            Snel {expanded === row.bulk ? <ChevronUp className="ml-1 h-3 w-3" /> : <ChevronDown className="ml-1 h-3 w-3" />}
-                          </Button>
-                        )}
-                        <Button size="sm" variant="outline" onClick={() => onNavigate(row.section)}>
-                          Openen <ArrowRight className="ml-1 h-3 w-3" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {empty.length > 0 && (
-            <div className="mt-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-              <button onClick={() => setShowEmpty((s) => !s)} className="hover:text-foreground">
-                {empty.length} lege wachtrijen {showEmpty ? 'verbergen' : 'tonen'}
-              </button>
-              {showEmpty && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {empty.map(({ row }) => (
-                    <button key={row.key} onClick={() => onNavigate(row.section)} className="rounded-full border border-border/60 px-2.5 py-1 hover:bg-muted/50">
-                      {row.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {expanded && bulkRow && (
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <CardTitle className="text-base">Snel afhandelen: {bulkRow.label}</CardTitle>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button size="sm" variant="outline" onClick={() => setSelected(new Set((items[expanded] || []).map((i) => i.id)))} disabled={!items[expanded]?.length}>
-                  Alles selecteren
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setSelected(new Set())} disabled={selected.size === 0}>
-                  Wissen
-                </Button>
-                <Button size="sm" onClick={() => runBulk(expanded, 'approve')} disabled={selected.size === 0 || bulkBusy}>
-                  {bulkBusy ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Check className="h-3 w-3 mr-1" />}
-                  Goedkeuren ({selected.size})
-                </Button>
-                <Button size="sm" variant="destructive" onClick={() => runBulk(expanded, 'reject')} disabled={selected.size === 0 || bulkBusy}>
-                  <X className="h-3 w-3 mr-1" />
-                  Afwijzen
-                </Button>
-              </div>
-            </div>
-            <CardDescription className="text-xs mt-1">
-              De 20 oudste items. {expanded === 'claims' ? 'Alleen claimverzoeken; claims met e-mail- of telefoonverificatie beoordeel je op de Claims-pagina.' : 'Voor meer detail open je de wachtrij.'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!items[expanded] ? (
-              <div className="py-6 text-center"><Loader2 className="h-4 w-4 animate-spin mx-auto text-muted-foreground" /></div>
-            ) : items[expanded]!.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-6 text-center">Geen items.</p>
-            ) : (
-              <div className="space-y-1 max-h-96 overflow-y-auto">
-                {items[expanded]!.map((item: any) => (
-                  <label key={item.id} className="flex items-center gap-3 p-2 rounded hover:bg-muted/50 cursor-pointer text-sm">
-                    <Checkbox checked={selected.has(item.id)} onCheckedChange={() => toggleSelect(item.id)} />
-                    <span className="flex-1 truncate">{labelFor(expanded, item)}</span>
-                    <span className="text-xs text-muted-foreground shrink-0">{new Date(item.created_at).toLocaleDateString('nl-NL')}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader className="pb-3"><CardTitle className="text-base">Afgelopen 7 dagen</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">

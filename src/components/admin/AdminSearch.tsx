@@ -15,7 +15,7 @@ interface AdminSearchProps {
 interface Hit { id: string; title: string; sub: string }
 
 /** Strip characters that have meaning in a PostgREST `or` filter. */
-const safeTerm = (q: string) => q.replace(/[%,()*\\]/g, ' ').trim();
+export const safeTerm = (q: string) => q.replace(/[%,()*\\]/g, ' ').trim();
 
 /**
  * Admin-wide search (Cmd/Ctrl+K): restaurants by name or address, users by name
