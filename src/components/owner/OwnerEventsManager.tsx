@@ -21,6 +21,7 @@ import { EVENT_PRICE_LABEL, EVENT_TYPES, WEEKDAYS, eventTypeLabel, formatSchedul
 import { optimizedImage } from '@/lib/imageUrl';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
+import { openCheckout } from '@/lib/native';
 
 type OwnerEvent = Tables<'restaurant_events'>;
 
@@ -206,7 +207,7 @@ export function OwnerEventsManager({ restaurantId, restaurantName }: OwnerEvents
       const { data, error } = await supabase.functions.invoke('create-event-checkout', { body: { event_id: event.id } });
       if (error) throw error;
       if (!data?.url) throw new Error('Geen checkout URL ontvangen');
-      window.open(data.url, '_blank');
+      await openCheckout(data.url, true);
     } catch (e) {
       toast.error('Kon betalen niet starten', { description: e instanceof Error ? e.message : undefined });
     } finally {

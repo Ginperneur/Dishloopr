@@ -30,6 +30,7 @@ import { useClaimVerification } from '@/hooks/useClaimVerification';
 import { VerificationMethod, VerificationTriggerAction } from '@/types/claims';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { openCheckout } from '@/lib/native';
 
 interface VerificationRequiredDialogProps {
   open: boolean;
@@ -453,7 +454,7 @@ export function VerificationRequiredDialog({
                         });
                         if (error) throw error;
                         if (data?.url) {
-                          window.open(data.url, '_blank');
+                          await openCheckout(data.url, true);
                         } else {
                           throw new Error('Geen checkout URL ontvangen');
                         }

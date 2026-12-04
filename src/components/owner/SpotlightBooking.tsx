@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { VatTotal } from '@/components/common/VatTotal';
 import { PRICES, euroCents } from '@/lib/paidPricing';
+import { openCheckout } from '@/lib/native';
 
 type Week = { week_start: string; places_left: number; mine: boolean };
 const weekLabel = (d: string) => {
@@ -42,7 +43,7 @@ export function SpotlightBooking({ restaurantId, cityId }: { restaurantId: strin
       const { data, error } = await supabase.functions.invoke('create-spotlight-checkout', { body: { restaurant_id: restaurantId, weeks, headline, body } });
       const message = data?.error ?? (error ? await error.context?.json?.().then((b: any) => b?.error).catch(() => null) : null);
       if (message || error || !data?.url) throw new Error(message || 'Geen checkout ontvangen');
-      window.location.href = data.url;
+      await openCheckout(data.url);
     } catch (e) {
       toast.error('Boeken lukte niet', { description: e instanceof Error ? e.message : undefined });
       setBusy(false);

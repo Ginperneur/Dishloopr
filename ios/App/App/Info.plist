@@ -37,6 +37,12 @@
     <true/>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Dishloopr gebruikt je locatie om restaurants bij jou in de buurt te tonen.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Dishloopr gebruikt je camera als je een foto maakt van je menukaart, je restaurant of een gerecht.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Dishloopr opent je foto's als je een afbeelding kiest voor je menukaart, je restaurant of een review.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Dishloopr bewaart een QR-code in je foto's als je daarvoor kiest.</string>
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>
     <key>UIMainStoryboardFile</key>

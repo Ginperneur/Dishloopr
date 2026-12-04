@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import type { ProBillingInterval } from '@/lib/proPricing';
 import { CHECKOUT_ENABLED, COMING_SOON_TOAST } from '@/lib/checkoutFlags';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
+import { openCheckout } from '@/lib/native';
 
 export function useOwnerProCheckout() {
   const [loading, setLoading] = useState<ProBillingInterval | null>(null);
@@ -24,7 +25,7 @@ export function useOwnerProCheckout() {
       });
       if (error) throw error;
       if (!data?.url) throw new Error('Geen checkout URL ontvangen');
-      window.open(data.url, '_blank');
+      await openCheckout(data.url, true);
     } catch (e: any) {
       toast.error('Kon checkout niet starten', { description: e?.message });
     } finally {
@@ -38,7 +39,7 @@ export function useOwnerProCheckout() {
       const { data, error } = await supabase.functions.invoke('owner-pro-portal');
       if (error) throw error;
       if (!data?.url) throw new Error('Geen portal URL ontvangen');
-      window.open(data.url, '_blank');
+      await openCheckout(data.url, true);
     } catch (e: any) {
       toast.error('Kon abonnementsbeheer niet openen', { description: e?.message });
     } finally {

@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CityCombobox } from '@/components/common/CityCombobox';
 import { formatEuroCents, routingAction, type MarketStatus } from '@/lib/promoSlots';
 import { VatTotal } from '@/components/common/VatTotal';
+import { openCheckout } from '@/lib/native';
 
 // promo_* tables and functions are newer than the generated types.
 const db = supabase as unknown as SupabaseClient;
@@ -85,7 +86,7 @@ export function RoutingSlotsManager({ restaurantId, cityId }: Props) {
       refresh();
       return;
     }
-    window.location.href = data.url;
+    await openCheckout(data.url);
   };
   const placeBid = async () => {
     const cents = Math.round(Number(bid.replace(',', '.')) * 100);
@@ -107,7 +108,7 @@ export function RoutingSlotsManager({ restaurantId, cityId }: Props) {
   const manage = async () => {
     const { data, error } = await supabase.functions.invoke('owner-pro-portal');
     if (error || !data?.url) { toast.error('Kon het betaaloverzicht niet openen.'); return; }
-    window.location.href = data.url;
+    await openCheckout(data.url);
   };
 
   return (

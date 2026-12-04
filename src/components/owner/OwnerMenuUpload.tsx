@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { slugify } from '@/lib/utils';
+import { saveFile } from '@/lib/native';
 
 interface Props {
   restaurantId: string;
@@ -36,17 +37,8 @@ export function OwnerMenuUpload({ restaurantId, restaurantName }: Props) {
     setSummary(null);
   };
 
-  const downloadTemplate = () => {
-    const blob = new Blob(['\uFEFF' + CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'menu-template.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
+  const downloadTemplate = () =>
+    saveFile('menu-template.csv', new Blob(['\uFEFF' + CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' }));
 
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
