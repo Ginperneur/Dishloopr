@@ -112,13 +112,21 @@ User reviews are checked by an AI filter before they appear. Every review has a 
 Location is only requested when the user taps "Bij mij in de buurt".
 ```
 
-## Screenshots (6,9 inch, 1320 x 2868)
+## Screenshots (iPhone met Dynamic Island, 1206 x 2622)
 
-In `docs/app-store/screenshots/`, staand, zonder cookiebalk, statusbalk 9:41.
-Gemaakt in de iPhone 17 Pro-simulator (1206 x 2622) en geschaald naar 6,9 inch
-(zelfde beeldverhouding), zonder alfakanaal:
+App Store Connect vraagt nu één set voor "iPhone with Dynamic Island (medium
+display)" en schaalt die voor alle iPhones. Bestanden in
+`docs/app-store/screenshots/`, staand, zonder cookiebalk, statusbalk 9:41,
+zonder alfakanaal:
 
 1. `01-home.png`: homepage met zoekbalk, stadkeuze en gerechtchips
 2. `02-search.png`: zoekresultaten voor ramen
 3. `03-restaurant.png`: restaurantpagina met reserveren
 4. `04-collections.png`: collecties
+
+## App Store Connect
+
+- **Team:** Ayanne Investments B.V. (Team ID GZR6M245XL)
+- **Apple ID van de app:** 6842865078
+- **Leeftijd:** 13+ (berekend: alcohol zelden, door gebruikers gemaakte inhoud, advertenties)
+- **Beschikbaar:** alleen Nederland; niet op Mac of Vision Pro
