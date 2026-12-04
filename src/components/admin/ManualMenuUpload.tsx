@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, Upload, FileText, Camera, Loader2, Check, AlertCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,6 +57,17 @@ export function ManualMenuUpload() {
     loadRestaurants();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
+
+  // Opened from an owner's reply (?restaurant=<id>): select that restaurant right away, also when it is
+  // hidden until its menu is complete, because the list below only shows active restaurants.
+  const [params] = useSearchParams();
+  const preselect = params.get('restaurant');
+  useEffect(() => {
+    if (!preselect) return;
+    void supabase.from('restaurants').select('id, name, address, website_url').eq('id', preselect).maybeSingle().then(({ data }) => {
+      if (data) setSelected({ ...data, has_dishes: false, last_scrape_status: null });
+    });
+  }, [preselect]);
 
   const fetchAll = async <T,>(builder: () => any): Promise<T[]> => {
     const all: T[] = [];

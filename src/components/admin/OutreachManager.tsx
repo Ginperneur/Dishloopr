@@ -15,8 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ClaimFollowupPanel } from '@/components/admin/ClaimFollowupPanel';
 import {
   CATEGORY_LABEL, MAIL_STATUS_LABEL, pendingForWave, segmentMatrix, targetsCsv,
-  type OutreachReply, type OutreachSettings, type OutreachTarget,
+  replyTodo, type OutreachReply, type OutreachSettings, type OutreachTarget,
 } from '@/lib/outreach';
+import { ReplyActionBar, loadReplyRestaurants, type ReplyRestaurant } from '@/components/admin/OutreachReplyActions';
 
 // Outreach tables are newer than the generated types.
 const db = supabase as unknown as SupabaseClient;
@@ -45,7 +46,7 @@ async function loadAllTargets(): Promise<OutreachTarget[]> {
   }
 }
 
-export function OutreachManager() {
+export function OutreachManager({ onOpenRestaurant }: { onOpenRestaurant?: (restaurant: unknown) => void } = {}) {
   const [targets, setTargets] = useState<OutreachTarget[]>([]);
   const [settings, setSettings] = useState<OutreachSettings | null>(null);
   const [replies, setReplies] = useState<OutreachReply[]>([]);
@@ -151,7 +152,7 @@ export function OutreachManager() {
 
       <Tabs defaultValue="inbox">
         <TabsList>
-          <TabsTrigger value="inbox">Inbox ({replies.filter(r => r.status === 'te_beoordelen').length})</TabsTrigger>
+          <TabsTrigger value="inbox">Inbox ({replies.filter(replyTodo).length})</TabsTrigger>
           <TabsTrigger value="opvolging">Opvolging</TabsTrigger>
           <TabsTrigger value="segments">Segmenten</TabsTrigger>
           <TabsTrigger value="mail">Mail en instellingen</TabsTrigger>
@@ -182,7 +183,7 @@ export function OutreachManager() {
 
         <TabsContent value="mail">{settings && <MailSettings settings={settings} onChange={setSettings} onSave={saveSettings} saving={busy === 'settings'} targets={targets} />}</TabsContent>
 
-        <TabsContent value="inbox"><Inbox replies={replies} targets={targets} replyNames={replyNames} onChanged={refreshInbox} /></TabsContent>
+        <TabsContent value="inbox"><Inbox replies={replies} targets={targets} replyNames={replyNames} onChanged={refreshInbox} onOpenRestaurant={onOpenRestaurant} /></TabsContent>
 
         <TabsContent value="opvolging"><ClaimFollowupPanel /></TabsContent>
       </Tabs>
@@ -318,41 +319,64 @@ function FlyerSettings({ mode, onMode }: { mode: OutreachSettings['flyer_mode'];
   );
 }
 
-function Inbox({ replies, targets, replyNames, onChanged }: { replies: OutreachReply[]; targets: OutreachTarget[]; replyNames: Map<string, string>; onChanged: () => void }) {
-  const [filter, setFilter] = useState('te_beoordelen');
+// "te doen": needs an answer, or an action that was never marked done (old replies included).
+const INBOX_FILTERS: { id: string; label: string; match: (r: OutreachReply) => boolean }[] = [
+  { id: 'te_doen', label: 'te doen', match: replyTodo },
+  { id: 'te_beoordelen', label: 'te beoordelen', match: r => r.status === 'te_beoordelen' },
+  { id: 'beantwoord', label: 'beantwoord', match: r => r.status === 'beantwoord' },
+  { id: 'afgehandeld', label: 'afgehandeld', match: r => r.status === 'afgehandeld' },
+  { id: 'automatisch', label: 'automatisch', match: r => r.status === 'automatisch' },
+  { id: 'development', label: 'development', match: r => !!r.development_op },
+  { id: 'alle', label: 'alle', match: () => true },
+];
+
+function Inbox({ replies, targets, replyNames, onChanged, onOpenRestaurant }: {
+  replies: OutreachReply[]; targets: OutreachTarget[]; replyNames: Map<string, string>; onChanged: () => void;
+  onOpenRestaurant?: (restaurant: unknown) => void;
+}) {
+  const [filter, setFilter] = useState('te_doen');
   const names = useMemo(() => new Map([...replyNames, ...targets.map(t => [t.restaurant_id, `${t.name}${t.stad ? `, ${t.stad}` : ''}`] as [string, string])]), [targets, replyNames]);
   // Opt-out requests linked to replies: they decide which follow-up action is still open on a card.
   const [requests, setRequests] = useState<Map<string, LinkedRequest>>(new Map());
+  const [info, setInfo] = useState<Map<string, ReplyRestaurant>>(new Map());
   const loadRequests = useCallback(async () => {
     const ids = replies.map(r => r.id);
     if (!ids.length) { setRequests(new Map()); return; }
     const { data } = await db.from('restaurant_optout_requests').select('id, restaurant_id, status, soort, outreach_reply_id').in('outreach_reply_id', ids);
     setRequests(new Map(((data ?? []) as LinkedRequest[]).map(r => [r.outreach_reply_id, r])));
+    setInfo(await loadReplyRestaurants([...new Set(replies.map(r => r.restaurant_id).filter((x): x is string => !!x))]));
   }, [replies]);
   useEffect(() => { void loadRequests(); }, [loadRequests]);
   const changed = () => { onChanged(); void loadRequests(); };
+  const active = INBOX_FILTERS.find(f => f.id === filter) ?? INBOX_FILTERS[0];
   const list = replies
-    .filter(r => filter === 'alle' || r.status === filter)
+    .filter(active.match)
     .sort((a, b) => (filter === 'te_beoordelen' ? (b.deal_kans ?? 0) - (a.deal_kans ?? 0) : 0) || b.received_at.localeCompare(a.received_at));
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {['te_beoordelen', 'beantwoord', 'afgehandeld', 'automatisch', 'alle'].map(s => (
-          <Button key={s} size="sm" variant={filter === s ? 'default' : 'outline'} onClick={() => setFilter(s)}>
-            {s.replace('_', ' ')} ({s === 'alle' ? replies.length : replies.filter(r => r.status === s).length})
+        {INBOX_FILTERS.map(f => (
+          <Button key={f.id} size="sm" variant={filter === f.id ? 'default' : 'outline'} onClick={() => setFilter(f.id)}>
+            {f.label} ({replies.filter(f.match).length})
           </Button>
         ))}
       </div>
       {list.length === 0 && <p className="text-sm text-muted-foreground">Geen antwoorden in deze lijst.</p>}
-      {list.map(r => <ReplyCard key={r.id} reply={r} restaurant={r.restaurant_id ? names.get(r.restaurant_id) : undefined} request={requests.get(r.id)} onChanged={changed} />)}
+      {list.map(r => (
+        <ReplyCard key={r.id} reply={r} restaurant={r.restaurant_id ? names.get(r.restaurant_id) : undefined} request={requests.get(r.id)}
+          info={r.restaurant_id ? info.get(r.restaurant_id) : undefined} onOpenRestaurant={onOpenRestaurant} onChanged={changed} />
+      ))}
     </div>
   );
 }
 
 type LinkedRequest = { id: string; restaurant_id: string | null; status: string | null; soort: string; outreach_reply_id: string };
 
-function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachReply; restaurant?: string; request?: LinkedRequest; onChanged: () => void }) {
+function ReplyCard({ reply, restaurant, request, info, onOpenRestaurant, onChanged }: {
+  reply: OutreachReply; restaurant?: string; request?: LinkedRequest; info?: ReplyRestaurant;
+  onOpenRestaurant?: (restaurant: unknown) => void; onChanged: () => void;
+}) {
   const [text, setText] = useState(reply.concept_antwoord ?? '');
   const [busy, setBusy] = useState(false);
   const [files, setFiles] = useState<{ filename: string; url: string }[] | null>(null);
@@ -374,7 +398,7 @@ function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachR
     setBusy(true);
     const { error } = await db.rpc('admin_remove_restaurant_on_request', { p_request_id: request.id, p_restaurant_id: request.restaurant_id });
     setBusy(false);
-    if (error) toast.error(error.message); else { toast.success('Restaurant verwijderd'); onChanged(); }
+    if (error) toast.error(error.message); else { await markDone(); toast.success('Restaurant verwijderd'); onChanged(); }
   };
   // Wrong person: stop mailing this address for this restaurant and remember it, so it is never mailed again.
   const unlinkEmail = async () => {
@@ -393,7 +417,7 @@ function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachR
       afgehandeld_op: new Date().toISOString(), outreach_reply_id: reply.id,
     });
     setBusy(false);
-    if (error) toast.error(error.message); else { toast.success('E-mailadres losgekoppeld'); onChanged(); }
+    if (error) toast.error(error.message); else { await markDone(); toast.success('E-mailadres losgekoppeld'); onChanged(); }
   };
   const sendAndRemove = async () => {
     const { data: req } = await db.from('restaurant_optout_requests').select('id, restaurant_id, status').eq('outreach_reply_id', reply.id).maybeSingle();
@@ -405,11 +429,14 @@ function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachR
       const { error: rmErr } = await db.rpc('admin_remove_restaurant_on_request', { p_request_id: req.id, p_restaurant_id: req.restaurant_id });
       if (rmErr) { setBusy(false); toast.error(rmErr.message); return; }
     }
+    await markDone();
     const { data, error } = await supabase.functions.invoke('outreach-reply', { body: { mode: 'send', reply_id: reply.id, text } });
     setBusy(false);
     if (error || data?.error) toast.error(`Restaurant verwijderd, maar versturen mislukt: ${data?.error ?? error?.message}`);
     else { toast.success('Restaurant verwijderd en bevestiging verstuurd'); onChanged(); }
   };
+  // The removal or unlink itself is the action, so the card no longer counts as "te doen" for it.
+  const markDone = async () => { await db.from('outreach_replies').update({ actie_afgerond_op: new Date().toISOString() }).eq('id', reply.id); };
   const close = async () => {
     const { error } = await db.from('outreach_replies').update({ status: 'afgehandeld' }).eq('id', reply.id);
     if (error) toast.error(error.message); else onChanged();
@@ -442,8 +469,8 @@ function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachR
             {files?.map(f => <a key={f.url} href={f.url} target="_blank" rel="noreferrer" className="ml-3 text-primary underline">{f.filename}</a>)}
           </div>
         )}
-        <ReplyActions reply={reply} requestOpen={requestOpen} unlinked={!!request && request.soort === 'geen_mail'} busy={busy}
-          answered={reply.status === 'beantwoord'} onRemove={removeOnly} onUnlink={unlinkEmail} />
+        <ReplyActionBar reply={reply} info={info} name={restaurant} requestOpen={requestOpen} unlinked={!!request && request.soort === 'geen_mail'} busy={busy}
+          answered={reply.status === 'beantwoord'} onRemove={removeOnly} onUnlink={unlinkEmail} onOpenRestaurant={onOpenRestaurant} onChanged={onChanged} />
         {reply.status === 'beantwoord' ? (
           <pre className="whitespace-pre-wrap rounded border p-3 font-sans text-sm"><b>Jouw antwoord{reply.answered_at ? ` (${new Date(reply.answered_at).toLocaleString('nl-NL')})` : ''}:</b>{'\n'}{reply.answer_text}</pre>
         ) : (
@@ -462,27 +489,4 @@ function ReplyCard({ reply, restaurant, request, onChanged }: { reply: OutreachR
       </CardContent>
     </Card>
   );
-}
-
-/** Follow-up actions by category, also on replies that were answered already. */
-function ReplyActions({ reply, requestOpen, unlinked, busy, answered, onRemove, onUnlink }: {
-  reply: OutreachReply; requestOpen: boolean; unlinked: boolean; busy: boolean; answered: boolean;
-  onRemove: () => void; onUnlink: () => void;
-}) {
-  const buttons: JSX.Element[] = [];
-  // Before answering, a removal goes through "Verstuur en verwijder restaurant" below.
-  if (reply.categorie === 'verwijderen' && requestOpen && answered) {
-    buttons.push(<Button key="rm" size="sm" variant="destructive" disabled={busy} onClick={onRemove}>Verwijder restaurant</Button>);
-  }
-  if (reply.categorie === 'verkeerde_persoon' && !unlinked) {
-    buttons.push(<Button key="unlink" size="sm" variant="outline" disabled={busy} onClick={onUnlink}>Ontkoppel e-mailadres</Button>);
-  }
-  if (reply.categorie === 'menu_aangeleverd') {
-    buttons.push(<Button key="menu" size="sm" variant="outline" asChild><a href="/admin?section=manual-menu">Menu invoeren</a></Button>);
-  }
-  if (reply.categorie === 'wil_claimen') {
-    buttons.push(<Button key="claims" size="sm" variant="outline" asChild><a href="/admin?section=claims">Open claims</a></Button>);
-  }
-  if (!buttons.length) return null;
-  return <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted/50 p-2"><span className="text-xs text-muted-foreground">Actie:</span>{buttons}</div>;
 }

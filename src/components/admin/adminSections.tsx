@@ -116,7 +116,7 @@ const SECTIONS: Record<string, Section> = {
   contact: one(P.ContactMessagesManager),
   edits: one(P.PendingEditsQueue),
   presale: one(P.PresaleManager),
-  outreach: one(P.OutreachManager),
+  outreach: one(P.OutreachManager, (ctx) => ({ onOpenRestaurant: ctx.onOpenRestaurant })),
   kpi: one(P.KpiDashboard),
   revenue: one(P.RevenueDashboard),
   'package-orders': one(P.PackageOrdersManager),

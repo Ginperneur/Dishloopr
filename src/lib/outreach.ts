@@ -63,6 +63,19 @@ export interface OutreachReply {
   received_at: string; categorie: string | null; prioriteit: 'hoog' | 'normaal' | 'laag' | null;
   deal_kans: number | null; samenvatting: string | null; aanbevolen_actie: string | null;
   concept_antwoord: string | null; classify_error: string | null; status: string; answer_text: string | null; answered_at?: string | null;
+  actie_afgerond_op?: string | null; development_op?: string | null;
+}
+
+/** Categories that ask for something besides an answer (remove, opt out, add a menu, change data...). */
+export const ACTION_CATEGORIES = [
+  'wil_claimen', 'menu_aangeleverd', 'vraag', 'terugbellen', 'niet_geinteresseerd', 'afmelden',
+  'gegevens_onjuist', 'verwijderen', 'verkeerde_persoon', 'klacht',
+];
+
+/** Still needs an answer, or an action that was never marked done. Same rule as admin_queue_snapshot(). */
+export function replyTodo(r: Pick<OutreachReply, 'status' | 'categorie' | 'actie_afgerond_op'>): boolean {
+  if (r.status === 'te_beoordelen') return true;
+  return r.status !== 'automatisch' && !r.actie_afgerond_op && ACTION_CATEGORIES.includes(r.categorie ?? '');
 }
 
 export const MAIL_STATUS_LABEL: Record<string, string> = {
