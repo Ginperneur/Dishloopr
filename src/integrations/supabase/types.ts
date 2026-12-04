@@ -3162,12 +3162,16 @@ export type Database = {
       }
       owner_pro_subscriptions: {
         Row: {
+          apple_environment: string | null
+          apple_original_transaction_id: string | null
+          apple_product_id: string | null
           billing_interval: string | null
           cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
           id: string
+          provider: string
           review_request_sent_at: string | null
           status: string
           stripe_customer_id: string | null
@@ -3178,12 +3182,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          apple_environment?: string | null
+          apple_original_transaction_id?: string | null
+          apple_product_id?: string | null
           billing_interval?: string | null
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          provider?: string
           review_request_sent_at?: string | null
           status?: string
           stripe_customer_id?: string | null
@@ -3193,12 +3201,16 @@ export type Database = {
           user_id: string
         }
         Update: {
+          apple_environment?: string | null
+          apple_original_transaction_id?: string | null
+          apple_product_id?: string | null
           billing_interval?: string | null
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
           id?: string
+          provider?: string
           review_request_sent_at?: string | null
           status?: string
           stripe_customer_id?: string | null
