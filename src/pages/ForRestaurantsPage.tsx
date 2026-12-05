@@ -32,9 +32,14 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
+import { sellsWebPackages } from '@/lib/native';
+import { useProPrices } from '@/hooks/useProPrices';
 
 export default function ForRestaurantsPage() {
   const { t } = useTranslation();
+  // In the app only Free and Pro (Apple price) are shown, see sellsWebPackages.
+  const web = sellsWebPackages();
+  const proPrices = useProPrices();
   const [restaurantCount, setRestaurantCount] = useState<number | null>(null);
 
   useEffect(() => { sendAnalyticsEvent('view_packages'); }, []);
@@ -229,12 +234,12 @@ export default function ForRestaurantsPage() {
                 <Badge variant="secondary" className="mb-3">Prijzen</Badge>
                 <h2 className="text-3xl md:text-4xl font-bold mb-3">Kies wat bij je past</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Claim je restaurant gratis. Upgrade wanneer je meer inzicht of zichtbaarheid wilt.
-                  Alle prijzen hieronder zijn <strong>indicatief</strong> en worden definitief bij de lancering van betalingen.
+                  Claim je restaurant gratis. Upgrade wanneer je meer inzicht{web && ' of zichtbaarheid'} wilt.
+                  {web && <> Alle prijzen hieronder zijn <strong>indicatief</strong> en worden definitief bij de lancering van betalingen.</>}
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-6">
+              <div className={`grid gap-6 ${web ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
                 {/* Free tier */}
                 <Card className="flex flex-col">
                   <CardContent className="p-6 flex flex-col flex-1">
@@ -267,11 +272,15 @@ export default function ForRestaurantsPage() {
                       <Crown className="h-5 w-5 text-primary" />
                       <h3 className="font-semibold text-lg">Owner Pro</h3>
                     </div>
-                    <div className="flex items-baseline gap-1 mb-1">
-                      <p className="text-3xl font-bold">€29</p>
-                      <span className="text-sm text-muted-foreground">/mnd*</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-5">Indicatieve prijs</p>
+                    {web ? (<>
+                      <div className="flex items-baseline gap-1 mb-1">
+                        <p className="text-3xl font-bold">€29</p>
+                        <span className="text-sm text-muted-foreground">/mnd*</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-5">Indicatieve prijs</p>
+                    </>) : (
+                      <p className="text-2xl font-bold mb-5">{proPrices.monthly}</p>
+                    )}
                     <ul className="space-y-2.5 text-sm mb-6 flex-1">
                       <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Alles uit Gratis</li>
                       <li className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Analytics &amp; inzichten (funnel, zoektermen, benchmarks)</li>
@@ -286,6 +295,7 @@ export default function ForRestaurantsPage() {
                 </Card>
 
                 {/* Sponsored tier */}
+                {web && (
                 <Card className="flex flex-col">
                   <CardContent className="p-6 flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-2">
@@ -309,9 +319,11 @@ export default function ForRestaurantsPage() {
                     </Button>
                   </CardContent>
                 </Card>
+                )}
               </div>
 
               {/* Add-on */}
+              {web && (<>
               <Card className="mt-6 bg-background/60 border-dashed">
                 <CardContent className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="flex items-start gap-3">
@@ -340,6 +352,7 @@ export default function ForRestaurantsPage() {
               <p className="text-xs text-muted-foreground text-center mt-6 italic">
                 * Alle prijzen op deze pagina zijn indicatief en kunnen wijzigen tot Stripe-betalingen live gaan. Alle prijzen excl. btw.
               </p>
+              </>)}
             </motion.div>
           </div>
         </section>
