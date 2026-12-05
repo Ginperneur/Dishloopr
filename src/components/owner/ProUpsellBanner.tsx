@@ -1,5 +1,6 @@
 import { Crown, Lock, ArrowRight, BarChart3, Target, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useProPrices } from '@/hooks/useProPrices';
 
 interface ProUpsellBannerProps {
   onSeeMore: () => void;
@@ -8,9 +9,11 @@ interface ProUpsellBannerProps {
 /**
  * Overview-tab banner that makes it explicit a non-Pro owner does NOT yet have
  * access to Inzichten & Markt, and clarifies that Pro is one combined
- * subscription (not two separate €29 fees).
+ * subscription (not two separate fees). The price comes from useProPrices, so the
+ * iOS app shows Apple's price and never the web price.
  */
 export function ProUpsellBanner({ onSeeMore }: ProUpsellBannerProps) {
+  const prices = useProPrices();
   return (
     <div className="relative overflow-hidden rounded-xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-background p-5 md:p-6">
       <div
@@ -35,8 +38,8 @@ export function ProUpsellBanner({ onSeeMore }: ProUpsellBannerProps) {
             Inzichten & Markt zijn vergrendeld
           </h3>
           <p className="text-sm text-muted-foreground">
-            Eén abonnement van <span className="font-semibold text-foreground">€29/maand excl. btw</span> ontgrendelt
-            <span className="font-semibold text-foreground"> beide</span> tabbladen — geen aparte kosten per functie.
+            Eén abonnement van <span className="font-semibold text-foreground">{prices.monthly}{prices.vatNote && ` ${prices.vatNote}`}</span> ontgrendelt
+            <span className="font-semibold text-foreground"> beide</span> tabbladen. Geen aparte kosten per functie.
           </p>
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -51,7 +54,7 @@ export function ProUpsellBanner({ onSeeMore }: ProUpsellBannerProps) {
               <Lock className="h-3 w-3 text-muted-foreground" />
             </span>
             <span className="inline-flex items-center text-xs px-2 py-1 rounded-md bg-primary/10 text-primary font-semibold">
-              = 1× €29/maand
+              = 1 abonnement
             </span>
           </div>
         </div>
