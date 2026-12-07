@@ -101,3 +101,7 @@ project_id = "uktafmxojymsojqewzuy"
     verify_jwt = false
   [functions.apple-pro-notifications]
     verify_jwt = false
+  [functions.google-pro-verify]
+    verify_jwt = false
+  [functions.google-pro-notifications]
+    verify_jwt = false

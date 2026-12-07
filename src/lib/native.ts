@@ -28,7 +28,7 @@ export const pushEnabled = (): boolean => {
 };
 
 /**
- * App Store rules: only Owner Pro is sold in the native app (through Apple, see applePro.ts).
+ * Store rules: only Owner Pro is sold in the native apps (through Apple or Google, see storePro.ts).
  * Every other package is bought on the website, and the app shows no buy buttons, prices or
  * links for them; it only shows what an owner already has.
  */

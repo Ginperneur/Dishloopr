@@ -5,7 +5,7 @@ import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { CHECKOUT_ENABLED, COMING_SOON_LABEL } from '@/lib/checkoutFlags';
 import { useProPrices } from '@/hooks/useProPrices';
 import { ProStoreTerms } from './ProStoreTerms';
-import { sellsProThroughApple } from '@/lib/applePro';
+import { proStore } from '@/lib/storePro';
 
 interface ProPaywallProps {
   /** What feature the user is trying to access (e.g. "Inzichten & Analytics"). */
@@ -146,7 +146,7 @@ export function ProPaywall({ featureName, description, benefits, previewVariant 
 
           <p className="text-xs text-muted-foreground mt-4 text-center">
             {CHECKOUT_ENABLED.pro
-              ? (sellsProThroughApple() ? 'Direct toegang na betaling via je Apple ID' : 'Direct toegang na betaling • Maandelijks opzegbaar • Veilig betalen via Stripe')
+              ? (proStore() ? `Direct toegang na betaling via ${proStore() === 'google' ? 'Google Play' : 'je Apple ID'}` : 'Direct toegang na betaling • Maandelijks opzegbaar • Veilig betalen via Stripe')
               : `Indicatieve prijzen, ${COMING_SOON_LABEL}. Stripe wordt binnenkort geactiveerd.`}
           </p>
           <div className="mt-3"><ProStoreTerms /></div>
