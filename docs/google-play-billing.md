@@ -20,3 +20,7 @@ In the Android app Owner Pro is sold through Google Play, the twin of the Apple 
 6. Play Console > License testing: add the tester Google accounts, so test purchases are free and renew every few minutes.
 
 Checks: `deno run -A --config supabase/tests/deno.json supabase/tests/google-pro.ts`.
+
+## Release build
+
+`bash ~/dishloopr-werk/android-build/scripts/play-klaarzetten.sh [branch]` builds a signed `.aab` with a fresh versionCode (yymmddHH). The first run creates the upload key in `~/dishloopr-keys/`; the password is asked on every run and never stored. Play Console only accepts the subscriptions in step 2 after a build with the BILLING permission is on a test track, so upload the first `.aab` to Internal testing.
