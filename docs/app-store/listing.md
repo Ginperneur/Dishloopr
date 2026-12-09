@@ -58,6 +58,12 @@ VOOR RESTAURANTEIGENAARS
 Heb je een restaurant? Claim je pagina gratis en houd je menukaart, openingstijden, foto's en contactgegevens zelf actueel. In je dashboard zie je hoe vaak gasten je pagina bekijken.
 
 Dishloopr is gemaakt in Nederland. Vragen of ideeën? Stuur ons een bericht via dishloopr.com/contact.
+
+OWNER PRO
+Voor eigenaars is er Owner Pro, een automatisch verlengend abonnement per maand of per jaar via je Apple ID. Je ziet de prijs in de app voordat je koopt. Het abonnement verlengt automatisch, tenzij je het minstens 24 uur voor het einde van de periode opzegt in je Apple ID-instellingen.
+
+Gebruiksvoorwaarden (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacybeleid: https://dishloopr.com/privacy
 ```
 
 ## Wat is er nieuw (versie 1.0)
