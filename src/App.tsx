@@ -52,6 +52,7 @@ const ListsPage = lazy(() => import("./pages/ListsPage"));
 const ListDetailPage = lazy(() => import("./pages/ListDetailPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
+const DeleteAccountPage = lazy(() => import("./pages/DeleteAccountPage"));
 const InsightsPage = lazy(() => import("./pages/InsightsPage"));
 const CollectionsPage = lazy(() => import("./pages/CollectionsPage"));
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
@@ -155,6 +156,7 @@ const App = () => (
                   <Route path="/lists/:id" element={<ListDetailPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/account" element={<AccountPage />} />
+                  <Route path="/account-verwijderen" element={<DeleteAccountPage />} />
                   <Route path="/insights" element={<InsightsPage />} />
                   <Route path="/collections" element={<CollectionsPage />} />
                   <Route path="/collection/:slug" element={<CollectionPage />} />

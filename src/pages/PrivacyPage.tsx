@@ -1,4 +1,5 @@
 import { Layout } from '@/components/layout/Layout';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { SEOHead, createBreadcrumbSchema } from '@/components/seo/SEOHead';
 
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
           className="max-w-3xl mx-auto"
         >
           <h1 className="text-4xl font-bold mb-2">Privacybeleid</h1>
-          <p className="text-sm text-muted-foreground mb-6">Laatst bijgewerkt: 22 oktober 2026</p>
+          <p className="text-sm text-muted-foreground mb-6">Laatst bijgewerkt: 9 december 2026</p>
           <address className="not-italic text-muted-foreground mb-8 leading-relaxed">
             <strong className="text-foreground">Dishloopr</strong><br />
             KvK: 82000611<br />
@@ -151,7 +152,7 @@ export default function PrivacyPage() {
               <h2 className="text-2xl font-semibold mb-4">8. Bewaartermijn</h2>
               <ul className="text-muted-foreground space-y-2">
                 <li><strong>Accountgegevens:</strong> zolang het account bestaat; verwijderd binnen 30 dagen na opzegging.</li>
-                <li><strong>Reviews & content:</strong> behouden (geanonimiseerd) na accountverwijdering om de integriteit van de site te bewaren.</li>
+                <li><strong>Reviews & content:</strong> verwijderd samen met je account (zie <Link to="/account-verwijderen" className="text-primary hover:underline">account verwijderen</Link>).</li>
                 <li><strong>Logs & beveiligingsgegevens:</strong> maximaal 12 maanden.</li>
                 <li><strong>Facturen & betalingsgegevens:</strong> 7 jaar (fiscale bewaarplicht).</li>
               </ul>

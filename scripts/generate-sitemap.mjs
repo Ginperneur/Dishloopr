@@ -201,6 +201,7 @@ async function main() {
   add(`${SITE_URL}/contact`, null, 'monthly', '0.5');
   add(`${SITE_URL}/privacy`, null, 'monthly', '0.3');
   add(`${SITE_URL}/terms`, null, 'monthly', '0.3');
+  add(`${SITE_URL}/account-verwijderen`, null, 'yearly', '0.2');
 
   for (const p of seoListed) add(`${SITE_URL}/eten/${p.slug}`, (p.updated_at || '').split('T')[0] || null, 'weekly', '0.9');
   for (const c of collections) add(`${SITE_URL}/collection/${c.slug}`, (c.updated_at || '').split('T')[0] || null, 'weekly', '0.8');

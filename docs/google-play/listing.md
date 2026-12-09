@@ -110,7 +110,7 @@ Algemeen:
 - Verzamelt of deelt de app gegevens van de vereiste typen? **Ja**
 - Alle gegevens versleuteld tijdens overdracht? **Ja**
 - Manier om verwijdering van gegevens aan te vragen? **Ja**: in de app via Account > Account verwijderen, en op het web.
-- URL voor accountverwijdering: `https://dishloopr.com/account` (inloggen, dan Account verwijderen). Wie niet meer kan inloggen, mailt via https://dishloopr.com/contact.
+- URL voor accountverwijdering: `https://dishloopr.com/account-verwijderen` (openbare uitleg: in de app, op het web, of per mail als inloggen niet meer lukt).
 - Delen met derden: **Nee** (Supabase, Google Analytics, Google Play en Stripe zijn dienstverleners; dat telt bij Google niet als delen).
 
 Verzamelde gegevens (alle: verzameld, niet gedeeld, niet tijdelijk verwerkt):
