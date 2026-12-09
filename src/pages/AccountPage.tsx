@@ -78,22 +78,23 @@ export default function AccountPage() {
 
     setDeletingAccount(true);
 
-    // Delete user data from profiles table (cascades to related tables)
-    const { error: deleteError } = await supabase
-      .from('profiles')
-      .delete()
-      .eq('id', user.id);
-
-    if (deleteError) {
-      console.error('Error deleting profile:', deleteError);
-      toast.error('Kon account niet volledig verwijderen. Neem contact op met support.');
+    // The server cancels Stripe subscriptions, releases claimed restaurants and deletes the
+    // login itself (supabase/functions/delete-account); everything linked goes with it.
+    const { data, error } = await supabase.functions.invoke('delete-account', { body: { confirm: 'VERWIJDEREN' } });
+    if (error || !data?.deleted) {
+      let message = 'Kon account niet verwijderen. Mail ons via info@dishloopr.com.';
+      try { message = (await (error as { context?: Response })?.context?.json())?.error ?? message; } catch { /* keep default */ }
+      toast.error(message);
       setDeletingAccount(false);
       return;
     }
 
-    // Sign out and redirect
-    await signOut();
-    toast.success('Je account is verwijderd.');
+    await signOut().catch(() => {});
+    const store = data.store === 'apple' ? 'de App Store' : data.store === 'google' ? 'Google Play' : null;
+    toast.success('Je account is verwijderd.', store ? {
+      description: `Je Owner Pro-abonnement loopt via ${store}. Zeg het daar op, anders wordt het verlengd.`,
+      duration: 15000,
+    } : undefined);
     navigate('/');
   };
 
@@ -234,7 +235,12 @@ export default function AccountPage() {
                       <li>Al je reviews en beoordelingen</li>
                       <li>Je favorieten en voorkeuren</li>
                       <li>Je badges en statistieken</li>
+                      <li>Je eigenaarschap van restaurants (de restaurantpagina blijft bestaan)</li>
                     </ul>
+                    <p className="text-sm">
+                      Abonnementen via Dishloopr zeggen we direct op. Een abonnement via de App Store of Google Play
+                      zeg je zelf op in die store. <Link to="/account-verwijderen" className="underline">Meer over accountverwijdering</Link>
+                    </p>
                     <p className="font-medium">
                       Deze actie kan niet ongedaan worden gemaakt.
                     </p>

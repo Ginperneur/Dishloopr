@@ -9,7 +9,7 @@ import { WifiOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { deepLinkToRoute, isNativeApp, pushEnabled } from '@/lib/native';
 import { registerForPush } from '@/lib/nativePush';
-import { onProTransaction, sellsProThroughApple, syncPro } from '@/lib/applePro';
+import { onProTransaction, sellsProInApp, syncPro } from '@/lib/storePro';
 import { useQueryClient } from '@tanstack/react-query';
 
 /**
@@ -99,11 +99,11 @@ function NativeBridgeInner() {
     registerForPush(user.id).catch((err) => console.warn('[push] registration failed', err));
   }, [user]);
 
-  // Owner Pro bought through Apple: on sign-in send the active App Store subscriptions to the
+  // Owner Pro bought in the store: on sign-in send the active store subscriptions to the
   // server (covers renewals the server missed), and keep listening while the app runs.
   const userId = user?.id;
   useEffect(() => {
-    if (!userId || !sellsProThroughApple()) return;
+    if (!userId || !sellsProInApp()) return;
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['owner-tier'] });
     syncPro().then(refresh).catch((err) => console.warn('[pro] sync failed', err));
     const sub = onProTransaction(refresh);

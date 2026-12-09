@@ -42,6 +42,7 @@
 - Reservation providers sit behind `ReservationProvider` in `supabase/functions/_shared/reservations/`; Zenchef runs widget-only (official SDK, ID-only config) until Zenchef grants API access, and a booking counts as confirmed only with provider evidence. See `docs/zenchef-integratie.md`.
 
 # Owner Pro
+- In the apps Owner Pro is sold only through the store (`src/lib/storePro.ts`: Apple on iOS, Google Play Billing on Android); the server grants Pro only after checking the purchase at the store itself. See `docs/google-play-billing.md`.
 - Complimentary Pro is a restaurant-scoped override changed through an admin-validated RPC and guarded by the owner-tier trigger; Stripe synchronization preserves it so paid subscriptions remain independent.
 
 # Collections
