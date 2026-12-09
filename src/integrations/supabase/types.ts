@@ -3170,6 +3170,8 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
+          google_product_id: string | null
+          google_purchase_token: string | null
           id: string
           provider: string
           review_request_sent_at: string | null
@@ -3190,6 +3192,8 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          google_product_id?: string | null
+          google_purchase_token?: string | null
           id?: string
           provider?: string
           review_request_sent_at?: string | null
@@ -3209,6 +3213,8 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          google_product_id?: string | null
+          google_purchase_token?: string | null
           id?: string
           provider?: string
           review_request_sent_at?: string | null
