@@ -624,6 +624,13 @@
       "when": 1796826267051,
       "tag": "0091_google_owner_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796826299770,
+      "tag": "0092_account_deletion",
+      "breakpoints": true
     }
   ]
 }

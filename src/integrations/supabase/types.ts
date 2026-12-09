@@ -2442,7 +2442,7 @@ export type Database = {
           target_province: string | null
           title: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2466,7 +2466,7 @@ export type Database = {
           target_province?: string | null
           title: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           admin_notes?: string | null
@@ -2489,7 +2489,7 @@ export type Database = {
           target_province?: string | null
           title?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -9904,6 +9904,10 @@ export type Database = {
       pp_taken: {
         Args: { p_kind: string; p_page_slug: string }
         Returns: number
+      }
+      prepare_account_deletion: {
+        Args: { _user_id: string }
+        Returns: undefined
       }
       promo_action_mail: {
         Args: { p_bid: string; p_product: string; p_slot: string }
