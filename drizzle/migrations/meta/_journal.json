@@ -631,6 +631,13 @@
       "when": 1796826299770,
       "tag": "0092_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796888244340,
+      "tag": "0093_getest_door_dishloopr_picks",
+      "breakpoints": true
     }
   ]
 }
