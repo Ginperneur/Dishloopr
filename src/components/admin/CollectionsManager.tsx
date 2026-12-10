@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -39,6 +40,10 @@ interface Collection {
   city?: { name: string } | null;
   dish?: { name: string } | null;
   restaurant_count?: number;
+  match_dishes?: string[] | null;
+  match_dish_names?: string[] | null;
+  match_dietary?: string | null;
+  match_concepts?: string[] | null;
 }
 
 interface City {
@@ -108,6 +113,13 @@ export function CollectionsManager() {
   const [allRestaurants, setAllRestaurants] = useState<Restaurant[]>([]);
   const [restaurantSearch, setRestaurantSearch] = useState('');
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
+
+  // One restaurant, many collections
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickedRestaurant, setPickedRestaurant] = useState<Restaurant | null>(null);
+  /** collection_id -> collection_restaurants.id of the picked restaurant */
+  const [pickedLinks, setPickedLinks] = useState<Record<string, string>>({});
+  const [savingCollection, setSavingCollection] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -236,6 +248,56 @@ export function CollectionsManager() {
     toast.success('Restaurant verwijderd uit collectie');
     setCollectionRestaurants(prev => prev.filter(cr => cr.id !== collectionRestaurantId));
     fetchData(); // Update counts
+  };
+
+  const openPicker = () => {
+    setPickedRestaurant(null);
+    setPickedLinks({});
+    setRestaurantSearch('');
+    setAllRestaurants([]);
+    setPickerOpen(true);
+  };
+
+  const pickRestaurant = async (restaurant: Restaurant) => {
+    setPickedRestaurant(restaurant);
+    setRestaurantSearch('');
+    const { data, error } = await supabase
+      .from('collection_restaurants')
+      .select('id, collection_id')
+      .eq('restaurant_id', restaurant.id);
+    if (error) { toast.error('Collecties laden mislukt: ' + error.message); return; }
+    setPickedLinks(Object.fromEntries((data ?? []).map(l => [l.collection_id, l.id])));
+  };
+
+  const toggleCollection = async (collection: Collection, on: boolean) => {
+    if (!pickedRestaurant) return;
+    setSavingCollection(collection.id);
+    if (on) {
+      const { data: last } = await supabase
+        .from('collection_restaurants')
+        .select('sort_order')
+        .eq('collection_id', collection.id)
+        .order('sort_order', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+      const { data, error } = await supabase
+        .from('collection_restaurants')
+        .insert({ collection_id: collection.id, restaurant_id: pickedRestaurant.id, sort_order: (last?.sort_order ?? 0) + 1 })
+        .select('id')
+        .single();
+      setSavingCollection(null);
+      if (error) { toast.error('Toevoegen mislukt: ' + error.message); return; }
+      setPickedLinks(prev => ({ ...prev, [collection.id]: data.id }));
+    } else {
+      const { error } = await supabase.from('collection_restaurants').delete().eq('id', pickedLinks[collection.id]);
+      setSavingCollection(null);
+      if (error) { toast.error('Verwijderen mislukt: ' + error.message); return; }
+      setPickedLinks(({ [collection.id]: _removed, ...rest }) => rest);
+    }
+    // Counts updated locally: fetchData() would swap the page for the loading skeleton.
+    setCollections(prev => prev.map(c => c.id === collection.id
+      ? { ...c, restaurant_count: Math.max(0, (c.restaurant_count || 0) + (on ? 1 : -1)) } : c));
+    toast.success(on ? `Toegevoegd aan ${collection.title}` : `Verwijderd uit ${collection.title}`);
   };
 
   const handleUpdateTested = async (collectionRestaurantId: string, date: string) => {
@@ -460,10 +522,16 @@ export function CollectionsManager() {
               <CardTitle>Collecties beheren</CardTitle>
               <CardDescription>{collections.length} collecties</CardDescription>
             </div>
-            <Button onClick={handleCreate}>
-              <Plus className="h-4 w-4 mr-2" />
-              Nieuwe collectie
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={openPicker}>
+                <Users className="h-4 w-4 mr-2" />
+                Restaurant in collecties
+              </Button>
+              <Button onClick={handleCreate}>
+                <Plus className="h-4 w-4 mr-2" />
+                Nieuwe collectie
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -1018,6 +1086,88 @@ export function CollectionsManager() {
             <Button onClick={() => setRestaurantsDialogOpen(false)}>
               Sluiten
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* One restaurant, many collections */}
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle>
+              {pickedRestaurant ? `Collecties van ${pickedRestaurant.name}` : 'Restaurant in collecties'}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-2">
+            <Label htmlFor="picker-search">{pickedRestaurant ? 'Ander restaurant kiezen' : 'Kies een restaurant'}</Label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="picker-search"
+                placeholder="Zoek restaurant..."
+                value={restaurantSearch}
+                onChange={(e) => {
+                  setRestaurantSearch(e.target.value);
+                  fetchAllRestaurants(e.target.value);
+                }}
+                className="pl-9"
+              />
+            </div>
+            {restaurantSearch && allRestaurants.length > 0 && (
+              <div className="border rounded-lg bg-background shadow-lg max-h-48 overflow-y-auto">
+                {allRestaurants.slice(0, 10).map(restaurant => (
+                  <button
+                    key={restaurant.id}
+                    onClick={() => pickRestaurant(restaurant)}
+                    className="w-full flex items-center gap-3 p-2 hover:bg-muted text-left transition-colors"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{restaurant.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {restaurant.city?.name} • {restaurant.address}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {pickedRestaurant && (
+            <ScrollArea className="h-[360px] border rounded-lg">
+              <div className="divide-y">
+                {collections.map(collection => {
+                  const hasRules = Boolean(collection.match_dishes || collection.match_dish_names
+                    || collection.match_dietary || collection.match_concepts);
+                  return (
+                    <label key={collection.id} className="flex items-start gap-3 p-3 cursor-pointer hover:bg-muted/50">
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={Boolean(pickedLinks[collection.id])}
+                        disabled={savingCollection === collection.id}
+                        onCheckedChange={(v) => toggleCollection(collection, v === true)}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium">
+                          {collection.title}
+                          {!collection.is_active && <span className="ml-2 text-xs text-muted-foreground">(verborgen)</span>}
+                        </p>
+                        {hasRules && (
+                          <p className="text-xs text-muted-foreground">
+                            Automatische collectie: een keuze verschijnt alleen als het restaurant aan de regels voldoet.
+                          </p>
+                        )}
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </ScrollArea>
+          )}
+
+          <DialogFooter>
+            <Button onClick={() => setPickerOpen(false)}>Sluiten</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
