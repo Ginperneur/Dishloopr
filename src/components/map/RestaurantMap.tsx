@@ -64,6 +64,10 @@ function createRestaurantIcon(isFeatured: boolean) {
   });
 }
 
+// Created once and shared by every marker (one per restaurant was a lot of work on big cities).
+const featuredIcon = createRestaurantIcon(true);
+const regularIcon = createRestaurantIcon(false);
+
 function createUserIcon() {
   return L.divIcon({
     className: 'user-location-marker',
@@ -169,68 +173,71 @@ export function RestaurantMap({ restaurants, userLocation, onClose, className = 
     mappableRestaurants.forEach((restaurant) => {
       const isFeatured = restaurant.is_featured || restaurant.is_top_listing;
       const marker = L.marker([restaurant.geo_lat as number, restaurant.geo_lng as number], {
-        icon: createRestaurantIcon(isFeatured),
+        icon: isFeatured ? featuredIcon : regularIcon,
       });
 
-      const root = document.createElement('div');
-      root.dataset.restaurantId = restaurant.id;
-      root.style.minWidth = '200px';
+      // The popup (with its photo) is built only when the marker is tapped. Building it for every
+      // marker up front started a photo download per restaurant and made the map slow to load.
+      marker.bindPopup(() => {
+        const root = document.createElement('div');
+        root.dataset.restaurantId = restaurant.id;
+        root.style.minWidth = '200px';
 
-      if (restaurant.images?.[0]) {
-        const img = document.createElement('img');
-        img.src = optimizedImage(restaurant.images[0], { width: 480 });
-        img.width = 240;
-        img.height = 96;
-        img.alt = restaurant.name;
-        img.loading = 'lazy';
-        img.style.width = '100%';
-        img.style.height = '96px';
-        img.style.objectFit = 'cover';
-        img.style.borderRadius = '10px';
-        img.style.marginBottom = '8px';
-        root.appendChild(img);
-      }
+        if (restaurant.images?.[0]) {
+          const img = document.createElement('img');
+          img.src = optimizedImage(restaurant.images[0], { width: 480 });
+          img.width = 240;
+          img.height = 96;
+          img.alt = restaurant.name;
+          img.loading = 'lazy';
+          img.style.width = '100%';
+          img.style.height = '96px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '10px';
+          img.style.marginBottom = '8px';
+          root.appendChild(img);
+        }
 
-      const title = document.createElement('div');
-      title.textContent = restaurant.name;
-      title.style.fontWeight = '700';
-      title.style.fontSize = '14px';
-      title.style.marginBottom = '6px';
-      root.appendChild(title);
+        const title = document.createElement('div');
+        title.textContent = restaurant.name;
+        title.style.fontWeight = '700';
+        title.style.fontSize = '14px';
+        title.style.marginBottom = '6px';
+        root.appendChild(title);
 
-      const meta = document.createElement('div');
-      meta.textContent = `${restaurant.rating.toFixed(1)} • ${priceLabels[restaurant.price_level] ?? ''}`;
-      meta.style.fontSize = '12px';
-      meta.style.opacity = '0.85';
-      meta.style.marginBottom = '8px';
-      root.appendChild(meta);
+        const meta = document.createElement('div');
+        meta.textContent = `${restaurant.rating.toFixed(1)} • ${priceLabels[restaurant.price_level] ?? ''}`;
+        meta.style.fontSize = '12px';
+        meta.style.opacity = '0.85';
+        meta.style.marginBottom = '8px';
+        root.appendChild(meta);
 
-      const addr = document.createElement('div');
-      addr.textContent = restaurant.address;
-      addr.style.fontSize = '12px';
-      addr.style.opacity = '0.8';
-      addr.style.marginBottom = '10px';
-      root.appendChild(addr);
+        const addr = document.createElement('div');
+        addr.textContent = restaurant.address;
+        addr.style.fontSize = '12px';
+        addr.style.opacity = '0.8';
+        addr.style.marginBottom = '10px';
+        root.appendChild(addr);
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'Bekijk restaurant';
-      btn.style.width = '100%';
-      btn.style.height = '32px';
-      btn.style.borderRadius = '10px';
-      btn.style.border = '1px solid hsl(var(--border))';
-      btn.style.background = 'hsl(var(--primary))';
-      btn.style.color = 'hsl(var(--primary-foreground))';
-      btn.style.fontWeight = '600';
-      btn.style.fontSize = '12px';
-      btn.addEventListener('click', () => {
-        logSearchClick(restaurant.id);
-        sendAnalyticsEvent('select_restaurant', { restaurant_slug: restaurant.slug, position: mappableRestaurants.indexOf(restaurant) + 1, list: 'kaart' });
-        navigate(`/restaurant/${restaurant.slug}`, { state: { ...(searchOrigin ? { from: searchOrigin } : {}), metricContext: metricContext(window.location.pathname, window.location.search) } });
-      });
-      root.appendChild(btn);
-
-      marker.bindPopup(root, { closeButton: true, autoPan: true });
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Bekijk restaurant';
+        btn.style.width = '100%';
+        btn.style.height = '32px';
+        btn.style.borderRadius = '10px';
+        btn.style.border = '1px solid hsl(var(--border))';
+        btn.style.background = 'hsl(var(--primary))';
+        btn.style.color = 'hsl(var(--primary-foreground))';
+        btn.style.fontWeight = '600';
+        btn.style.fontSize = '12px';
+        btn.addEventListener('click', () => {
+          logSearchClick(restaurant.id);
+          sendAnalyticsEvent('select_restaurant', { restaurant_slug: restaurant.slug, position: mappableRestaurants.indexOf(restaurant) + 1, list: 'kaart' });
+          navigate(`/restaurant/${restaurant.slug}`, { state: { ...(searchOrigin ? { from: searchOrigin } : {}), metricContext: metricContext(window.location.pathname, window.location.search) } });
+        });
+        root.appendChild(btn);
+        return root;
+      }, { closeButton: true, autoPan: true });
       marker.addTo(layer);
     });
 

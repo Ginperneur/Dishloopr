@@ -19,6 +19,7 @@ import { hasOpeningHoursData } from '@/lib/openingHours';
 import { calculateDistance } from '@/hooks/useGeolocation';
 import { getEmptyRestaurantIds } from '@/lib/listableRestaurants';
 import { splitDishQuery, hasDishConnector, isCompoundDishPhrase, groupByCoverage } from '@/lib/multiDishSearch';
+import { searchRestaurantsByName } from '@/lib/restaurantNameSearch';
 
 type Restaurant = Database['public']['Tables']['restaurants']['Row'];
 type Dish = Database['public']['Tables']['dishes']['Row'];
@@ -56,8 +57,11 @@ interface SearchFilters {
   radiusKm?: number;
 }
 
-// Max restaurants to fetch for browse-mode (no dish query)
+// Max restaurants to fetch for nationwide browse-mode (no dish query, no city)
 const BROWSE_LIMIT = 1000;
+// A search term that is in at most this many restaurant names reads as a name search ("samen"):
+// those restaurants go on top. A dish word in many names ("pizza") keeps the dish ranking.
+const NAME_SEARCH_MAX_HITS = 10;
 
 // Phrases people search in English/other languages for a concept the DB
 // stores under a different (Dutch) dish/cuisine term — also query the
@@ -308,6 +312,11 @@ export function useSearch() {
     let firstDidYouMean: string | null = null;
     let fuzzy = false;
 
+    // One search term: also look for restaurants with that name, in parallel with the dish search.
+    const nameHitsPromise = queryTerms.length === 1
+      ? searchRestaurantsByName(queryTerms[0], cityId).catch(() => [])
+      : Promise.resolve([]);
+
     if (queryTerms.length > 0) {
       const termResults = await Promise.all(
         queryTerms.map(async (term) => {
@@ -352,6 +361,10 @@ export function useSearch() {
     }
     setDidYouMean(firstDidYouMean);
     setIsFuzzyMatch(fuzzy);
+
+    const nameHits = await nameHitsPromise;
+    const nameIds = nameHits.length <= NAME_SEARCH_MAX_HITS ? nameHits.map(h => h.id) : [];
+    nameIds.forEach(id => dishLinkedRestaurantIds.add(id));
 
     // Dutch display translations for matched dish names (dishes.vertaling_nl).
     // Display-only: never affects ranking, titles or URLs.
@@ -596,10 +609,17 @@ export function useSearch() {
         })
       );
       restaurants = parts.flat();
-    } else {
+    } else if (cityId && cityId !== 'all') {
       restaurants = await fetchAllRows<Restaurant>((from, to) =>
         buildRestaurantQuery().range(from, to)
       );
+    } else {
+      // Nationwide browse: the best rated BROWSE_LIMIT restaurants. Paginating all ~10k rows
+      // (about 25 MB in ten sequential requests) made the map tab take very long in the app.
+      const { data } = await buildRestaurantQuery()
+        .order('rating', { ascending: false })
+        .order('review_count', { ascending: false });
+      restaurants = (data as Restaurant[]) || [];
     }
 
     if (!restaurants) {
@@ -759,6 +779,27 @@ export function useSearch() {
           rebalanced = [...pinned, ...rebalanced.filter(r => !pinnedIds.has(r.id))];
         }
       } catch { /* paid places are optional; the organic results stand on their own */ }
+    }
+
+    // Restaurants found by name go on top, in name-search order (whole word, claimed, rating).
+    if (nameIds.length) {
+      const scoredById = new Map(rebalanced.map(r => [r.id, r]));
+      const rowById = new Map(filteredRestaurants.map(r => [r.id, r]));
+      const byName = nameIds.flatMap((id): SearchResult[] => {
+        const hit = scoredById.get(id);
+        if (hit) return [hit];
+        const r = rowById.get(id); // name only, no matching dish: filters and city still apply
+        return r ? [{
+          ...r,
+          cityName: cityMap.get(r.city_id),
+          chainName: r.chain_id ? chainNameById.get(r.chain_id) : undefined,
+          chainLocationsCount: r.chain_id ? chainCountById.get(r.chain_id) : undefined,
+          matchScore: 0,
+          bayesianRating: bayesianRating(Number(r.rating), r.review_count),
+        }] : [];
+      });
+      const byNameIds = new Set(byName.map(r => r.id));
+      rebalanced = [...byName, ...rebalanced.filter(r => !byNameIds.has(r.id))];
     }
 
     // Prices are optional: without them the cards still show the matched dish.

@@ -19,54 +19,15 @@ async function requestNativeLocation(): Promise<{ latitude: number; longitude: n
   }
 }
 
-interface GeolocationState {
-  latitude: number | null;
-  longitude: number | null;
-  error: string | null;
-  loading: boolean;
-}
-
-interface UseGeolocationReturn extends GeolocationState {
-  requestLocation: () => void;
-  clearLocation: () => void;
-}
-
-export function useGeolocation(): UseGeolocationReturn {
-  const [state, setState] = useState<GeolocationState>({
-    latitude: null,
-    longitude: null,
-    error: null,
-    loading: false,
-  });
-
-  const requestLocation = useCallback(() => {
-    if (isNativeApp()) {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      requestNativeLocation()
-        .then(({ latitude, longitude }) => setState({ latitude, longitude, error: null, loading: false }))
-        .catch((err: Error) => setState({ latitude: null, longitude: null, error: err.message, loading: false }));
-      return;
-    }
-
+/** Web: fast, low-accuracy attempt first (works on desktop/wifi); fall back to GPS. */
+function requestWebLocation(): Promise<{ latitude: number; longitude: number }> {
+  return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      setState(prev => ({
-        ...prev,
-        error: 'Geolocation is not supported by your browser',
-        loading: false,
-      }));
+      reject(new Error('Geolocation is not supported by your browser'));
       return;
     }
-
-    setState(prev => ({ ...prev, loading: true, error: null }));
-
-    const onSuccess = (position: GeolocationPosition) => {
-      setState({
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        error: null,
-        loading: false,
-      });
-    };
+    const onSuccess = (position: GeolocationPosition) =>
+      resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude });
     const onFinalError = (error: GeolocationPositionError) => {
       let errorMessage = 'Kon je locatie niet bepalen';
       switch (error.code) {
@@ -80,10 +41,8 @@ export function useGeolocation(): UseGeolocationReturn {
           errorMessage = 'Locatie ophalen duurde te lang, probeer opnieuw';
           break;
       }
-      setState({ latitude: null, longitude: null, error: errorMessage, loading: false });
+      reject(new Error(errorMessage));
     };
-
-    // Fast, low-accuracy attempt first (works on desktop/wifi); fall back to GPS.
     navigator.geolocation.getCurrentPosition(
       onSuccess,
       (err) => {
@@ -96,7 +55,67 @@ export function useGeolocation(): UseGeolocationReturn {
       },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
+  });
+}
+
+/** Whether the visitor already allowed location, so it can be used without asking again. */
+export async function locationAllowed(): Promise<boolean> {
+  try {
+    if (isNativeApp()) {
+      const perm = await Geolocation.checkPermissions();
+      return perm.location === 'granted' || perm.coarseLocation === 'granted';
+    }
+    const perm = await navigator.permissions?.query({ name: 'geolocation' as PermissionName });
+    return perm?.state === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+interface Coords { latitude: number; longitude: number }
+
+interface GeolocationState {
+  latitude: number | null;
+  longitude: number | null;
+  error: string | null;
+  loading: boolean;
+}
+
+interface UseGeolocationReturn extends GeolocationState {
+  requestLocation: () => void;
+  /** Gets the location only when it is already allowed: never shows a prompt or an error. */
+  requestIfAllowed: () => Promise<Coords | null>;
+  clearLocation: () => void;
+}
+
+export function useGeolocation(): UseGeolocationReturn {
+  const [state, setState] = useState<GeolocationState>({
+    latitude: null,
+    longitude: null,
+    error: null,
+    loading: false,
+  });
+
+  const locate = useCallback(async (silent: boolean): Promise<Coords | null> => {
+    setState(prev => ({ ...prev, loading: true, error: null }));
+    try {
+      const coords = await (isNativeApp() ? requestNativeLocation() : requestWebLocation());
+      setState({ ...coords, error: null, loading: false });
+      return coords;
+    } catch (err) {
+      setState(prev => silent
+        ? { ...prev, loading: false }
+        : { latitude: null, longitude: null, error: (err as Error).message, loading: false });
+      return null;
+    }
   }, []);
+
+  const requestLocation = useCallback(() => { void locate(false); }, [locate]);
+
+  const requestIfAllowed = useCallback(
+    async () => ((await locationAllowed()) ? locate(true) : null),
+    [locate],
+  );
 
   const clearLocation = useCallback(() => {
     setState({
@@ -110,6 +129,7 @@ export function useGeolocation(): UseGeolocationReturn {
   return {
     ...state,
     requestLocation,
+    requestIfAllowed,
     clearLocation,
   };
 }
