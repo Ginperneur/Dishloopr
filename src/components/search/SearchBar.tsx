@@ -9,6 +9,7 @@ import { Search, MapPin, ChevronDown, UtensilsCrossed, Store, X, LocateFixed, Lo
 import { Button } from '@/components/ui/button';
 import { VoiceSearch } from '@/components/search/VoiceSearch';
 import { supabase } from '@/integrations/supabase/client';
+import { searchRestaurantsByName } from '@/lib/restaurantNameSearch';
 import { useSearchHistory } from '@/hooks/useSearchHistory';
 import { toTitleCase } from '@/lib/utils';
 import { sortCities, filterCities } from '@/lib/cityOrder';
@@ -153,10 +154,14 @@ export function SearchBar({
       const queryLower = query.toLowerCase();
       const selectedLower = selectedDishes.map(d => d.toLowerCase());
 
-      const { data: suggestRows } = await supabase.rpc('search_suggest' as any, {
-        p_query: query,
-        p_city_id: cityId && cityId !== 'all' ? cityId : null,
-      });
+      const [{ data: suggestRows }, nameHits] = await Promise.all([
+        supabase.rpc('search_suggest' as any, {
+          p_query: query,
+          p_city_id: cityId && cityId !== 'all' ? cityId : null,
+        }),
+        // Every restaurant by name (claimed first), not only the 500 best rated loaded on mount.
+        searchRestaurantsByName(query, cityId, 20).catch(() => [] as RestaurantSuggestionRow[]),
+      ]);
       // Ignore stale responses (user already picked a suggestion or kept typing)
       if (cancelled || suppressSuggestionsRef.current || inputRef.current?.value !== requestedQuery) return;
       const filteredDishes = ((suggestRows as DishSuggestion[]) || []).filter(
@@ -164,11 +169,8 @@ export function SearchBar({
       );
       setSuggestions(filteredDishes.slice(0, 8));
 
-      // Filter restaurants by name (client-side, from pre-loaded top-500)
-      const filteredRestaurants = allRestaurants.filter(
-        r => r.name.toLowerCase().includes(queryLower)
-      );
-      setRestaurantSuggestions(filteredRestaurants.slice(0, 3));
+      const filteredRestaurants = nameHits;
+      setRestaurantSuggestions(filteredRestaurants.slice(0, 5));
       // Cuisine suggestions: client-side from the known cuisine list of loaded restaurants
       const cuisineSet = new Map<string, string>();
       allRestaurants.forEach((r: any) => {

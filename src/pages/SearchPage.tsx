@@ -31,6 +31,7 @@ import { slugify } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { safeSearchTerm } from '@/lib/metricRules';
+import { cityNear, useVisitorCity } from '@/lib/visitorCity';
 
 // Lazy load the map component
 const RestaurantMap = lazy(() => import('@/components/map/RestaurantMap').then(m => ({ default: m.RestaurantMap })));
@@ -79,7 +80,12 @@ export default function SearchPage() {
   }, [cityParam, cities]);
   // A city named in the URL waits for the cities list; show "searching" meanwhile instead of 0 results.
   const waitingForCity = cityParam !== 'all' && resolvedCityId === 'all' && cities.length === 0;
-  const loading = searchLoading || waitingForCity;
+  // Map opened without a city or dish: the city near the visitor is picked first (see below),
+  // so the map loads one city instead of the whole country.
+  const [pickingMapCity, setPickingMapCity] = useState(
+    () => searchParams.get('view') === 'map' && cityParam === 'all' && !dishQuery,
+  );
+  const loading = searchLoading || waitingForCity || pickingMapCity;
 
   // City detected in the query ("pizza in rotterdam") → move it into the URL.
   useEffect(() => {
@@ -159,7 +165,7 @@ export default function SearchPage() {
   };
   
   // Geolocation for "near me" feature
-  const { latitude, longitude, loading: locationLoading, error: locationError, requestLocation } = useGeolocation();
+  const { latitude, longitude, loading: locationLoading, error: locationError, requestLocation, requestIfAllowed } = useGeolocation();
   // Location passed from the homepage "Bij mij in de buurt" button (?near=lat,lng)
   const nearParam = searchParams.get('near');
   const nearLocation = useMemo(() => {
@@ -168,6 +174,42 @@ export default function SearchPage() {
     return Number.isFinite(la) && Number.isFinite(ln) ? { lat: la, lng: ln } : null;
   }, [nearParam]);
   const userLocation = latitude && longitude ? { lat: latitude, lng: longitude } : nearLocation;
+  const stableUserLocation = useMemo(
+    () => (userLocation ? { lat: userLocation.lat, lng: userLocation.lng } : null),
+    [userLocation?.lat, userLocation?.lng],
+  );
+
+  // On the map, always use the visitor's location once they allowed it (no new prompt). Without a
+  // city or dish the map shows the city nearest to them, or else the city they chose before.
+  const { city: savedCity } = useVisitorCity();
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+  const mapLocatedRef = useRef(false);
+  useEffect(() => {
+    if (viewMode !== 'map' || mapLocatedRef.current) return;
+    mapLocatedRef.current = true;
+    const pickCity = cityParam === 'all' && !dishQuery;
+    (async () => {
+      const pos = stableUserLocation
+        ? { latitude: stableUserLocation.lat, longitude: stableUserLocation.lng }
+        : await requestIfAllowed();
+      if (!pickCity) return;
+      const city = pos ? await cityNear(pos.latitude, pos.longitude).catch(() => null) : savedCity;
+      if (!city || !mountedRef.current) return;
+      setSearchParams(prev => {
+        // The visitor chose a city or searched meanwhile: keep their choice.
+        if (prev.get('city') || prev.get('dish') || prev.get('q')) return prev;
+        const next = new URLSearchParams(prev);
+        next.set('city', city.slug);
+        return next;
+      }, { replace: true });
+    })().finally(() => { if (mountedRef.current) setPickingMapCity(false); });
+    // Runs once, the first time the map is shown (guarded by mapLocatedRef).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMode]);
 
   // Arriving with ?near → sort by distance automatically
   useEffect(() => {
@@ -219,11 +261,11 @@ export default function SearchPage() {
     // Wait until the city from the URL is synced (avoids a stale nationwide run after a URL rewrite)
     if (selectedCityId !== resolvedCityId) return;
     // A city named in the URL ("tilburg") resolves once the cities are loaded; don't search the whole country first.
-    if (waitingForCity) return;
+    if (waitingForCity || pickingMapCity) return;
     search(dishQuery, selectedCityId, filters, featuredOnly);
     if (restoreRef.current) return; // keep restored pagination when coming back
     setDisplayCount(12); // Reset pagination on new search
-  }, [dishQuery, selectedCityId, resolvedCityId, filters, featuredOnly, waitingForCity]);
+  }, [dishQuery, selectedCityId, resolvedCityId, filters, featuredOnly, waitingForCity, pickingMapCity]);
 
   // Handle city change for featured page
   const handleCityChange = (newCityId: string) => {
@@ -251,7 +293,9 @@ export default function SearchPage() {
   );
   const isMultiDish = searchTerms.length > 1;
 
-  // Apply sorting (including distance-based)
+  // Apply sorting (including distance-based). Memoized: the map rebuilds its markers when this list changes.
+  const sortedResults = useMemo(() => {
+  const userLocation = stableUserLocation;
   const compareResults = (a: (typeof results)[number], b: (typeof results)[number]): number => {
     switch (sortBy) {
       case 'highestRated':
@@ -275,9 +319,10 @@ export default function SearchPage() {
         return 0; // Keep original order (best match from search)
     }
   };
-  const sortedResults = isMultiDish
+  return isMultiDish
     ? sortByCoverage(openNowFiltered, compareResults)
     : [...openNowFiltered].sort(compareResults);
+  }, [openNowFiltered, sortBy, stableUserLocation, isMultiDish]);
 
   const searchReady = !loading && (!!dishQuery || cityParam !== 'all');
   const searchCity = cities.find(c => c.id === selectedCityId)?.name || '';
@@ -333,10 +378,6 @@ export default function SearchPage() {
       price_level: r.price_level,
     })),
     [sortedResults],
-  );
-  const stableUserLocation = useMemo(
-    () => (userLocation ? { lat: userLocation.lat, lng: userLocation.lng } : null),
-    [userLocation?.lat, userLocation?.lng],
   );
   const hasMore = displayCount < sortedResults.length;
 
