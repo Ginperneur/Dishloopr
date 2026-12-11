@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -18,60 +19,51 @@ export interface UserList {
   restaurant_ids?: string[];
 }
 
+const NONE: UserList[] = [];
+
 export function useUserLists() {
   const { user } = useAuth();
-  const [lists, setLists] = useState<UserList[]>([]);
-  const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
+  // One shared query: every card's save button used to fetch the same lists.
+  const { data: lists = NONE, isLoading: loading } = useQuery({
+    queryKey: ['user-lists', user?.id], enabled: !!user, staleTime: 60_000,
+    queryFn: async () => {
+      const { data: listData, error } = await supabase
+        .from('user_lists')
+        .select('*')
+        .eq('user_id', user!.id)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
 
-  const fetchLists = useCallback(async () => {
-    if (!user) {
-      setLists([]);
-      return;
-    }
-    setLoading(true);
-    const { data: listData, error } = await supabase
-      .from('user_lists')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false });
+      const ids = (listData || []).map((l) => l.id);
+      let items: { list_id: string; restaurant_id: string }[] = [];
+      if (ids.length) {
+        const { data: itemData } = await supabase
+          .from('user_list_items')
+          .select('list_id, restaurant_id')
+          .in('list_id', ids);
+        items = itemData || [];
+      }
 
-    if (error) {
-      console.error('Error fetching lists', error);
-      setLoading(false);
-      return;
-    }
+      const byList = new Map<string, string[]>();
+      items.forEach((it) => {
+        const arr = byList.get(it.list_id) || [];
+        arr.push(it.restaurant_id);
+        byList.set(it.list_id, arr);
+      });
 
-    const ids = (listData || []).map((l) => l.id);
-    let items: { list_id: string; restaurant_id: string }[] = [];
-    if (ids.length) {
-      const { data: itemData } = await supabase
-        .from('user_list_items')
-        .select('list_id, restaurant_id')
-        .in('list_id', ids);
-      items = itemData || [];
-    }
-
-    const byList = new Map<string, string[]>();
-    items.forEach((it) => {
-      const arr = byList.get(it.list_id) || [];
-      arr.push(it.restaurant_id);
-      byList.set(it.list_id, arr);
-    });
-
-    setLists(
-      (listData || []).map((l) => ({
+      return (listData || []).map((l) => ({
         ...l,
         restaurant_ids: byList.get(l.id) || [],
         item_count: (byList.get(l.id) || []).length,
-      })) as UserList[]
-    );
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => {
-    fetchLists();
-  }, [fetchLists]);
+      })) as UserList[];
+    },
+  });
+  const fetchLists = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: ['user-lists', user?.id] }),
+    [queryClient, user?.id],
+  );
 
   const createList = useCallback(
     async (input: { name: string; emoji?: string; description?: string; is_public?: boolean }) => {

@@ -45,6 +45,20 @@ export async function readAllPages<T>(read: (from: number, to: number) => Promis
   }
 }
 
+/**
+ * Sorting this join by id costs about 0.75 s on a big city page, and it is only needed to page
+ * stably. So read once unsorted: under one page of rows that is the whole set. Only a set that
+ * fills the page is read again, sorted, through readAllPages.
+ */
+export async function readFastThenPaged<T>(read: (from: number, to: number, ordered: boolean) => PromiseLike<{
+  data: T[] | null; error: unknown;
+}>, pageSize = 1000): Promise<T[]> {
+  const first = await read(0, pageSize - 1, false);
+  if (first.error) throw first.error;
+  if ((first.data?.length ?? 0) < pageSize) return first.data ?? [];
+  return readAllPages((from, to) => read(from, to, true), pageSize);
+}
+
 export function slugCandidates(slug: string) {
   const parts = slug.split('-');
   return parts.slice(1).map((_, index) => ({
@@ -147,12 +161,12 @@ export async function loadLandingRestaurants(page: SeoLandingPage) {
   if (!canonical || !page.city_id) return { restaurants: [] as LandingRestaurant[], members: [] as LandingMember[] };
   const cityId = page.city_id;
   const [matches, dishRows] = await Promise.all([
-    readAllPages((from, to) => {
-      const query = supabase.from('restaurant_dishes')
+    readFastThenPaged((from, to, ordered) => {
+      const base = supabase.from('restaurant_dishes')
         .select(`id, restaurant_id, price, is_signature, dishes:dish_id!inner(${DISH_FIELDS}), restaurants:restaurant_id!inner(city_id, is_active)`)
         .in('status', ['approved_by_admin', 'verified_by_owner'])
-        .eq('restaurants.city_id', cityId).eq('restaurants.is_active', true)
-        .order('id').range(from, to);
+        .eq('restaurants.city_id', cityId).eq('restaurants.is_active', true);
+      const query = (ordered ? base.order('id') : base).range(from, to);
       return isHub ? query.eq('dishes.dish_group', canonical) : query.eq('dishes.canonical_slug', canonical);
     }),
     readAllPages<LandingDish>((from, to) => {

@@ -4,19 +4,13 @@ import { useSearchLogger } from '@/lib/searchLog';
 import { useParams, Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ChevronRight, MapPin, Search, Star } from 'lucide-react';
+import { ChevronDown, ChevronRight, MapPin, Search, Star } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
 import { SEOHead, createFAQSchema, createBreadcrumbSchema, createItemListSchema } from '@/components/seo/SEOHead';
 import { DatabaseRestaurantCard } from '@/components/restaurant/DatabaseRestaurantCard';
 import { SkeletonCard } from '@/components/ui/skeleton-card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
 import { useSeoLandingPage } from '@/hooks/useSeoLandingPage';
 import { FACET_GROUPS, getFacet, matchesFacet, buildFacetFAQ } from '@/lib/dishCityFacets';
 import { getHubDisplayName, getHubChipHeading, HUB_CHIP_CAP } from '@/lib/dishGroups';
@@ -32,6 +26,23 @@ function PaidCard({ restaurant, pageSlug, kind, founding }: { restaurant: { id: 
   return (
     <div ref={ref} onClickCapture={() => trackPaidMetric(restaurant.id, pageSlug, 'gerechtpagina', 'klik')}>
       <DatabaseRestaurantCard restaurant={restaurant as any} paidKind={kind} paidFounding={founding} />
+    </div>
+  );
+}
+
+/** Native <details>: the answers stay in the HTML while closed, so crawlers and AI read them. */
+function FaqList({ items }: { items: { question: string; answer: string }[] }) {
+  return (
+    <div className="max-w-3xl">
+      {items.map((faq, index) => (
+        <details key={index} className="group border-b">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-left font-medium hover:underline [&::-webkit-details-marker]:hidden">
+            {faq.question}
+            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+          </summary>
+          <p className="pb-4 text-sm text-muted-foreground">{faq.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }
@@ -96,7 +107,9 @@ export default function DishCityPage() {
   // Base pages, landing (seo_landing_pages) or synthesized on the fly, follow the same ≥3 rule;
   // scripts/generate-sitemap.mjs leaves these pages out too.
   const baseBelowThreshold = !isFacetRoute && restaurants.length < 3;
-  const noindex = resultsLoading || !!error || unknownFacet || belowIndexThreshold || baseBelowThreshold || (isFacetRoute && hasQueryParams);
+  // The count rules only apply once the list is in. While it loads the page stays indexable: a
+  // crawler that takes its snapshot early would otherwise record noindex for a full page.
+  const noindex = !!error || unknownFacet || (!resultsLoading && (belowIndexThreshold || baseBelowThreshold)) || (isFacetRoute && hasQueryParams);
 
   if (redirectTo) {
     return <Navigate to={redirectTo} replace />;
@@ -187,7 +200,9 @@ export default function DishCityPage() {
     : page.meta_title;
   const baseMetaDescription = isHub && page.city && hubDisplayName
     ? `Ontdek de beste restaurants voor ${hubDisplayName.toLowerCase()} in ${page.city.name}. Van klassieke cuts tot moderne bereidingen.`
-    : page.meta_description;
+    // The stored text opens with the count from the night it was written; show today's count.
+    : resultsLoading ? page.meta_description
+      : page.meta_description.replace(/^\d+ restaurants/, `${restaurants.length} restaurants`);
   const facetTitle = activeFacet && page.dish && page.city
     ? `${hubDisplayName || page.dish.name} ${activeFacet.titleModifier} in ${page.city.name}`
     : baseH1;
@@ -504,18 +519,7 @@ export default function DishCityPage() {
             Veelgestelde vragen over {page.dish?.name?.toLowerCase()} in {page.city?.name}
           </h2>
           
-          <Accordion type="single" collapsible className="max-w-3xl">
-            {page.faq_content.map((faq, index) => (
-              <AccordionItem key={index} value={`faq-${index}`}>
-                <AccordionTrigger className="text-left">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={page.faq_content} />
         </section>
       )}
 
@@ -526,18 +530,7 @@ export default function DishCityPage() {
             Veelgestelde vragen over {page.dish?.name?.toLowerCase()} {activeFacet.titleModifier} in {page.city?.name}
           </h2>
 
-          <Accordion type="single" collapsible className="max-w-3xl">
-            {facetFAQ.map((faq, index) => (
-              <AccordionItem key={index} value={`facet-faq-${index}`}>
-                <AccordionTrigger className="text-left">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={facetFAQ} />
         </section>
       )}
 

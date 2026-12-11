@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readAllPages, slugCandidates } from '../src/lib/seoLandingLoader';
+import { readAllPages, readFastThenPaged, slugCandidates } from '../src/lib/seoLandingLoader';
 import { QueryClient } from '@tanstack/react-query';
 
 describe('landing reads', () => {
@@ -7,6 +7,18 @@ describe('landing reads', () => {
     const source = Array.from({ length: 3105 }, (_, i) => i);
     const result = await readAllPages(async (from, to) => ({ data: source.slice(from, to + 1), error: null }));
     expect(result).toEqual(source);
+  });
+  test('a small set is read once, unsorted; a full page is read again sorted and complete', async () => {
+    for (const [size, expectedCalls] of [[532, [false]], [2400, [false, true, true, true]]] as const) {
+      const source = Array.from({ length: size }, (_, i) => i);
+      const calls: boolean[] = [];
+      const result = await readFastThenPaged(async (from, to, ordered) => {
+        calls.push(ordered);
+        return { data: source.slice(from, to + 1), error: null };
+      });
+      expect(result).toEqual(source);
+      expect(calls).toEqual([...expectedCalls]);
+    }
   });
   test('failed reads are not empty results', async () => {
     await expect(readAllPages(async () => ({ data: null, error: new Error('read failed') }))).rejects.toThrow('read failed');
