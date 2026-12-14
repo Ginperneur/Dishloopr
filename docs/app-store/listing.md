@@ -25,7 +25,7 @@ Bron voor App Store Connect. Limieten worden gecontroleerd met
 ## Trefwoorden
 
 ```
-sushi,pizza,burger,ramen,halal,vegan,uiteten,eettent,diner,menukaart,surinaams,kapsalon,shoarma
+dish,dishloop,sushi,pizza,burger,ramen,halal,vegan,uiteten,eettent,diner,menukaart,kapsalon,shoarma
 ```
 
 ## Promotietekst
@@ -66,10 +66,10 @@ Gebruiksvoorwaarden (EULA): https://www.apple.com/legal/internet-services/itunes
 Privacybeleid: https://dishloopr.com/privacy
 ```
 
-## Wat is er nieuw (versie 1.0)
+## Wat is er nieuw (versie 1.0.1)
 
 ```
-De eerste versie van Dishloopr voor iPhone. Zoek restaurants op gerecht, filter op stad, sfeer en prijs, en vind plekken bij jou in de buurt.
+Het scherm zoomt niet meer in als je een gerecht of stad intypt. Verder kleine verbeteringen en nieuwe screenshots.
 ```
 
 ## Leeftijdsclassificatie (vragenlijst)
@@ -122,13 +122,21 @@ Location is only requested when the user taps "Bij mij in de buurt".
 
 App Store Connect vraagt nu één set voor "iPhone with Dynamic Island (medium
 display)" en schaalt die voor alle iPhones. Bestanden in
-`docs/app-store/screenshots/`, staand, zonder cookiebalk, statusbalk 9:41,
-zonder alfakanaal:
+`docs/app-store/screenshots/`, staand, zonder alfakanaal. Elke screenshot is
+een ruwe simulator-opname uit `raw/` (zonder cookiebalk, statusbalk 9:41) in een
+oranje kader met kop; statusbalk, Dynamic Island en home-indicator vallen weg.
+Maak ze opnieuw met `frame.py` (uitleg bovenin het script). De koppen tellen
+mee in de App Store-zoekfunctie.
 
 1. `01-home.png`: homepage met zoekbalk, stadkeuze en gerechtchips
 2. `02-search.png`: zoekresultaten voor ramen
-3. `03-restaurant.png`: restaurantpagina met reserveren
-4. `04-collections.png`: collecties
+3. `03-kaart.png`: kaart met pizza in Amsterdam, gesorteerd op dichtstbij
+4. `04-filters.png`: filterpaneel met Terras aan
+5. `05-restaurant.png`: restaurantpagina met reserveren
+6. `06-finder.png`: Restaurant Finder met Verras me en Food Match
+7. `07-collections.png`: collecties
+8. `08-eigenaren.png`: restaurant claimen (van dishloopr.com/claim op 402x874 @3x,
+   met statusbalkruimte erbij gezet, want er was geen iOS-runtime)
 
 ## App Store Connect
 
