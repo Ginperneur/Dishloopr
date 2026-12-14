@@ -130,8 +130,13 @@ mee in de App Store-zoekfunctie.
 
 1. `01-home.png`: homepage met zoekbalk, stadkeuze en gerechtchips
 2. `02-search.png`: zoekresultaten voor ramen
-3. `03-restaurant.png`: restaurantpagina met reserveren
-4. `04-collections.png`: collecties
+3. `03-kaart.png`: kaart met pizza in Amsterdam, gesorteerd op dichtstbij
+4. `04-filters.png`: filterpaneel met Terras aan
+5. `05-restaurant.png`: restaurantpagina met reserveren
+6. `06-finder.png`: Restaurant Finder met Verras me en Food Match
+7. `07-collections.png`: collecties
+8. `08-eigenaren.png`: restaurant claimen (van dishloopr.com/claim op 402x874 @3x,
+   met statusbalkruimte erbij gezet, want er was geen iOS-runtime)
 
 ## App Store Connect
 

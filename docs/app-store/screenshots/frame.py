@@ -9,8 +9,12 @@ out.mkdir(exist_ok=True)
 shots = [
   ("01-home", "Zoek op gerecht,<br>niet op restaurant", "Van pizza tot ramen, in jouw stad"),
   ("02-search", "Zie meteen wie jouw<br>gerecht serveert", "Filter op stad, prijs en sfeer"),
-  ("03-restaurant", "Bel, reserveer of<br>plan je route", "Alles over het restaurant op één plek"),
-  ("04-collections", "De beste plekken<br>per gerecht", "Gekozen op wat gasten erover zeggen"),
+  ("03-kaart", "Zie wat er om<br>de hoek zit", "Gesorteerd op afstand, op de kaart"),
+  ("04-filters", "Filter op wat<br>jij belangrijk vindt", "Terras, vegan, halal, prijs en sfeer"),
+  ("05-restaurant", "Bel, reserveer of<br>plan je route", "Alles over het restaurant op één plek"),
+  ("06-finder", "Geen idee wat<br>je wilt eten?", "Laat je verrassen of swipe met vrienden"),
+  ("07-collections", "De beste plekken<br>per gerecht", "Gekozen op wat gasten erover zeggen"),
+  ("08-eigenaren", "Heb je zelf<br>een restaurant?", "Claim je pagina gratis"),
 ]
 # Bronbeeld 1206x2622: bovenste 175px (statusbalk + Dynamic Island) en
 # onderste 122px (home-indicator) vallen weg.
