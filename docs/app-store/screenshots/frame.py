@@ -14,7 +14,6 @@ shots = [
   ("05-restaurant", "Bel, reserveer of<br>plan je route", "Alles over het restaurant op één plek"),
   ("06-finder", "Geen idee wat<br>je wilt eten?", "Laat je verrassen of swipe met vrienden"),
   ("07-collections", "De beste plekken<br>per gerecht", "Gekozen op wat gasten erover zeggen"),
-  ("08-eigenaren", "Heb je zelf<br>een restaurant?", "Claim je pagina gratis"),
 ]
 # Bronbeeld 1206x2622: bovenste 175px (statusbalk + Dynamic Island) en
 # onderste 122px (home-indicator) vallen weg.
