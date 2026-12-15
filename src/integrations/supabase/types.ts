@@ -1196,6 +1196,59 @@ export type Database = {
           },
         ]
       }
+      dish_synonym_blocklist: {
+        Row: {
+          created_at: string
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          term?: string
+        }
+        Relationships: []
+      }
+      dish_synonyms_backup: {
+        Row: {
+          created_at: string
+          dish_id: string
+          id: number
+          synonyms: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dish_id: string
+          id?: never
+          synonyms?: string[]
+        }
+        Update: {
+          created_at?: string
+          dish_id?: string
+          id?: never
+          synonyms?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dish_synonyms_backup_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "dishes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_synonyms_backup_dish_id_fkey"
+            columns: ["dish_id"]
+            isOneToOne: false
+            referencedRelation: "seo_page_kandidaten"
+            referencedColumns: ["dish_id"]
+          },
+        ]
+      }
       dishes: {
         Row: {
           canonical_slug: string | null
@@ -9007,6 +9060,7 @@ export type Database = {
         Returns: number
       }
       ambience_labels: { Args: { p_ambience: string }; Returns: string[] }
+      apply_dish_synonym_cleanup: { Args: { p_rows: Json }; Returns: number }
       apply_pending_edit: {
         Args: { p_decision: string; p_id: string; p_note?: string }
         Returns: undefined
@@ -10404,6 +10458,16 @@ export type Database = {
           mine: boolean
           places_left: number
           week_start: string
+        }[]
+      }
+      suspect_synonym_dishes: {
+        Args: { p_after: string; p_limit?: number }
+        Returns: {
+          blocked: string[]
+          candidates: string[]
+          id: string
+          name: string
+          synonyms: string[]
         }[]
       }
       sync_owner_pro_restaurants: {
