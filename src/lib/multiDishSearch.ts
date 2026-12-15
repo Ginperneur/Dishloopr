@@ -122,3 +122,14 @@ export function groupByCoverage<T extends { matchedTerms?: string[] }>(items: T[
 export function capitalizeTerm(term: string): string {
   return term ? term.charAt(0).toUpperCase() + term.slice(1) : term;
 }
+
+/** True when the dish name contains one of the search terms (case-insensitive). */
+export function nameHasTerm(name: string, terms: string[]): boolean {
+  const lower = name.toLowerCase();
+  return terms.some(t => t.trim() && lower.includes(t.trim().toLowerCase()));
+}
+
+/** Dishes named after a search term first, the rest after; the order within both groups is kept. */
+export function termDishesFirst(names: string[], terms: string[]): string[] {
+  return [...names.filter(n => nameHasTerm(n, terms)), ...names.filter(n => !nameHasTerm(n, terms))];
+}

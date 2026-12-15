@@ -18,7 +18,7 @@ import { fetchListingSignals } from '@/lib/listingSignals';
 import { hasOpeningHoursData } from '@/lib/openingHours';
 import { calculateDistance } from '@/hooks/useGeolocation';
 import { getEmptyRestaurantIds } from '@/lib/listableRestaurants';
-import { splitDishQuery, hasDishConnector, isCompoundDishPhrase, groupByCoverage } from '@/lib/multiDishSearch';
+import { splitDishQuery, hasDishConnector, isCompoundDishPhrase, groupByCoverage, nameHasTerm, termDishesFirst } from '@/lib/multiDishSearch';
 import { searchRestaurantsByName } from '@/lib/restaurantNameSearch';
 
 type Restaurant = Database['public']['Tables']['restaurants']['Row'];
@@ -79,8 +79,9 @@ const SEARCH_TERM_SYNONYMS: Record<string, string[]> = {
 /**
  * Adds a menu price to the "Bekend om" line of search cards: the first matched dish that has a price
  * on the restaurant's own menu (approved rows, above 0). search_restaurants returns names only.
+ * Dishes named after a search term win: a "pizza" search never shows a priced Caprese instead.
  */
-async function withMatchedDishPrices(rows: SearchResult[]): Promise<SearchResult[]> {
+async function withMatchedDishPrices(rows: SearchResult[], terms: string[]): Promise<SearchResult[]> {
   const wanted = rows.slice(0, 300).filter(r => r.matchedDishes?.length);
   if (!wanted.length) return rows;
   const prices = new Map<string, number>();
@@ -101,7 +102,9 @@ async function withMatchedDishPrices(rows: SearchResult[]): Promise<SearchResult
     }
   }
   return rows.map(r => {
-    const name = r.matchedDishes?.slice(0, 5).find(n => prices.has(`${r.id}|${n}`));
+    const top = r.matchedDishes?.slice(0, 5) ?? [];
+    const named = top.filter(n => nameHasTerm(n, terms));
+    const name = (named.length ? named : top).find(n => prices.has(`${r.id}|${n}`));
     return name ? { ...r, signatureDish: { name, price: prices.get(`${r.id}|${name}`)! } } : r;
   });
 }
@@ -739,7 +742,7 @@ export function useSearch() {
           cityName: cityMap.get(restaurant.city_id),
           chainName: restaurant.chain_id ? chainNameById.get(restaurant.chain_id) : undefined,
           chainLocationsCount: restaurant.chain_id ? chainCountById.get(restaurant.chain_id) : undefined,
-          matchedDishes: scored.matchedDishes,
+          matchedDishes: termDishesFirst(scored.matchedDishes, queryTerms),
           matchedTerms: isMultiDish
             ? queryTerms.filter(term => termRestaurantIds.get(term)?.has(restaurant.id))
             : undefined,
@@ -803,7 +806,7 @@ export function useSearch() {
     }
 
     // Prices are optional: without them the cards still show the matched dish.
-    try { rebalanced = await withMatchedDishPrices(rebalanced); } catch { /* keep the results without prices */ }
+    try { rebalanced = await withMatchedDishPrices(rebalanced, queryTerms); } catch { /* keep the results without prices */ }
 
     setResults(rebalanced);
     finish(); setLoading(false);

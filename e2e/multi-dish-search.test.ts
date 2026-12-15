@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
   capitalizeTerm,
+  nameHasTerm,
+  termDishesFirst,
   groupByCoverage,
   sortByCoverage,
   splitDishQuery,
@@ -92,5 +94,23 @@ describe('capitalizeTerm', () => {
   test('uppercases the first letter only', () => {
     expect(capitalizeTerm('biefstuk')).toBe('Biefstuk');
     expect(capitalizeTerm('')).toBe('');
+  });
+});
+
+describe('termDishesFirst', () => {
+  test('a pizza search puts the pizza before other matched dishes', () => {
+    expect(termDishesFirst(['Caprese', 'Broodje Shoarma', 'Pizza Margherita'], ['pizza']))
+      .toEqual(['Pizza Margherita', 'Caprese', 'Broodje Shoarma']);
+  });
+  test('case-insensitive, also inside a word, order kept', () => {
+    expect(termDishesFirst(['Maki', 'SUSHI mix', 'Sushibowl'], ['sushi'])).toEqual(['SUSHI mix', 'Sushibowl', 'Maki']);
+  });
+  test('several terms: a dish named after any of them goes first', () => {
+    expect(termDishesFirst(['Carpaccio', 'Garnalen pil pil', 'Biefstuk van de haas'], ['biefstuk', 'garnalen']))
+      .toEqual(['Garnalen pil pil', 'Biefstuk van de haas', 'Carpaccio']);
+  });
+  test('no dish named after the term: unchanged', () => {
+    expect(termDishesFirst(['Margherita', 'Tonno'], ['pizza'])).toEqual(['Margherita', 'Tonno']);
+    expect(nameHasTerm('Margherita', [' '])).toBe(false);
   });
 });
