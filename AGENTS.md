@@ -21,6 +21,8 @@
 - Overture bulk candidate reads order by `discovery_results.discovered_at` then `id`, and extract database error messages explicitly; the discovery table has no `created_at` and plain errors otherwise render as `[object Object]`.
 - Sanitize actual U+0000 recursively at Overture bulk input and external-data write boundaries, including pipeline JSON results, because PostgreSQL text/jsonb rejects NUL even in valid JSON.
 
+- Search matches exactly on `dishes.synonyms`, so a synonym must be another name for the dish or the kind the dish is (margherita: pizza), never an ingredient or another dish. A trigger drops words on `dish_synonym_blocklist` at every write; `clean-dish-synonyms` only removes, backs up to `dish_synonyms_backup` first, and runs for real only after an owner-approved dry run. See `docs/synoniemen-opschonen.md`.
+
 # Restaurant parking
 
 - Gate public opening-status calculations and schedules with hasOpeningHoursData; empty hours must remain unknown rather than imply closure.
