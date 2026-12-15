@@ -1,6 +1,8 @@
 // Admin-only: removes ingredients, side dishes and other dishes from dishes.synonyms.
 // Default is a dry run (one batch, nothing written). With { dryRun: false } it works through the
-// suspect dishes for about 100 seconds per call; call it again until `processed` is 0.
+// suspect dishes one batch at a time for about 40 seconds per call; call it again until `processed` is 0.
+// The first real run (15-12-2026) asked for 200 dishes per round and hit the 150 s gateway limit
+// without writing anything, so rounds stay as small as the dry run and every database step has a deadline.
 // Every judged dish gets a row in dish_synonyms_backup first, so the old lists can be put back.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
@@ -16,8 +18,9 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const BATCH = 50;
-const PARALLEL = 4;
-const TIME_BUDGET_MS = 100_000;
+const TIME_BUDGET_MS = 40_000;
+// 40 s budget + one last round of at most 30 + 40 + 30 s stays under the 150 s gateway limit.
+const STEP_TIMEOUT_MS = 30_000;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -25,7 +28,7 @@ serve(async (req) => {
   const rl = await enforceRateLimit(req, {
     functionName: "clean-dish-synonyms",
     isAi: true,
-    user: { max: 60, window: 1800 },
+    user: { max: 200, window: 1800 },
     anon: { max: 0, window: 3600 },
   });
   if (!rl.allowed && rl.response) return rl.response;
@@ -51,36 +54,38 @@ serve(async (req) => {
     let after = typeof body?.after === "string" ? body.after : "00000000-0000-0000-0000-000000000000";
     const verdicts: SynonymVerdict[] = [];
     let processed = 0, changed = 0, removed = 0, failedBatches = 0;
+    const ms = { select: 0, model: 0, apply: 0 };
+    const timed = async <T>(step: keyof typeof ms, run: () => PromiseLike<T>): Promise<T> => {
+      const t = Date.now();
+      try { return await run(); } finally { ms[step] += Date.now() - t; }
+    };
 
     do {
-      const { data, error } = await supabase.rpc("suspect_synonym_dishes", {
-        p_after: after, p_limit: dryRun ? BATCH : BATCH * PARALLEL,
-      });
-      if (error) throw new Error(error.message);
+      const { data, error } = await timed("select", () => supabase.rpc("suspect_synonym_dishes", { p_after: after, p_limit: BATCH })
+        .abortSignal(AbortSignal.timeout(STEP_TIMEOUT_MS)));
+      if (error) throw new Error(`suspect_synonym_dishes: ${error.message}`);
       const dishes = (data ?? []) as SynonymDish[];
       if (!dishes.length) break;
       after = dishes[dishes.length - 1].id;
 
-      const batches: SynonymDish[][] = [];
-      for (let i = 0; i < dishes.length; i += BATCH) batches.push(dishes.slice(i, i + BATCH));
-      const judged = (await Promise.all(batches.map(b =>
-        judgeSynonyms(ai, b).catch((e) => { failedBatches++; console.error("batch failed:", e); return [] as SynonymVerdict[]; }),
-      ))).flat();
+      const judged = await timed("model", () =>
+        judgeSynonyms(ai, dishes).catch((e) => { failedBatches++; console.error("batch failed:", e); return [] as SynonymVerdict[]; }));
 
       processed += judged.length;
       removed += judged.reduce((n, v) => n + v.remove.length, 0);
       if (dryRun) { verdicts.push(...judged); break; }
 
       // Backup and update in one transaction; the SQL side refuses anything that is not a pure removal.
-      const { data: updated, error: applyError } = await supabase.rpc("apply_dish_synonym_cleanup", {
+      if (!judged.length) continue;
+      const { data: updated, error: applyError } = await timed("apply", () => supabase.rpc("apply_dish_synonym_cleanup", {
         p_rows: judged.map(v => ({ id: v.id, synonyms: v.keep })),
-      });
-      if (applyError) throw new Error(applyError.message);
+      }).abortSignal(AbortSignal.timeout(STEP_TIMEOUT_MS)));
+      if (applyError) throw new Error(`apply_dish_synonym_cleanup: ${applyError.message}`);
       changed += Number(updated) || 0;
     } while (Date.now() - started < TIME_BUDGET_MS);
 
     return json({
-      dryRun, model: ai.model, processed, changed, removed, failedBatches, after,
+      dryRun, model: ai.model, processed, changed, removed, failedBatches, after, ms,
       ...(dryRun ? { report: verdicts.map(v => ({ id: v.id, name: v.name, keep: v.keep, remove: v.remove })) } : {}),
     });
   } catch (e) {
