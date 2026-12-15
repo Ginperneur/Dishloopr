@@ -69,6 +69,10 @@ export async function judgeSynonyms(ai: AiChatTarget, dishes: SynonymDish[]): Pr
       body: JSON.stringify({
         model: ai.model,
         temperature: 0,
+        // Measured 15-12-2026 on 50 dishes: without this the model spends 7,000 to 11,000 thinking tokens
+        // and 45 to 70 s per batch (past our deadline, and billed as output). With "low" it takes 5 s and
+        // only differs by keeping more descriptive variants such as "ciabatta carpaccio".
+        reasoning_effort: "low",
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: SYNONYM_PROMPT }, { role: "user", content: synonymUserMessage(asked) }],
       }),
