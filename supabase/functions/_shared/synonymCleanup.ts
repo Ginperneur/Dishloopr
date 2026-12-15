@@ -65,6 +65,7 @@ export async function judgeSynonyms(ai: AiChatTarget, dishes: SynonymDish[]): Pr
     const response = await fetch(ai.url, {
       method: "POST",
       headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(40_000),
       body: JSON.stringify({
         model: ai.model,
         temperature: 0,
