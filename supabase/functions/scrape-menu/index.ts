@@ -1,4 +1,5 @@
 import { aiChatTarget } from '../_shared/aiChat.ts';
+import { SYNONYM_RULES } from '../_shared/synonymCleanup.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
 
@@ -270,7 +271,7 @@ Regels:
 - Negeer drankjes tenzij het signature cocktails zijn
 - Nederlandse naam als primair, originele naam als het internationaal is
 - Confidence 0.9+ voor duidelijke gerechten
-- Voeg relevante zoektermen toe als synoniemen`
+- ${SYNONYM_RULES}`
           },
           {
             role: 'user',

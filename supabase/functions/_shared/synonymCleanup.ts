@@ -91,3 +91,11 @@ export async function judgeSynonyms(ai: AiChatTarget, dishes: SynonymDish[]): Pr
     return [{ ...d, keep, remove: d.synonyms.filter(s => !keep.includes(s)) }];
   });
 }
+
+/** Prompt rule for every function that lets a model propose synonyms for a dish. */
+export const SYNONYM_RULES =
+  'Synoniemen: alleen andere namen voor precies hetzelfde gerecht, of de soort gerecht die het is ' +
+  '(pizza margherita: "margherita", "pizza"). Nooit losse ingredienten, sauzen, bereidingswijzen, ' +
+  'gangen of een ander gerecht (carpaccio is geen "pizza", ossenhaas is geen "carpaccio"). ' +
+  'Bij twijfel: geen synoniem.';
+

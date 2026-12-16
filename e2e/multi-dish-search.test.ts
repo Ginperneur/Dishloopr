@@ -114,3 +114,11 @@ describe('termDishesFirst', () => {
     expect(nameHasTerm('Margherita', [' '])).toBe(false);
   });
 });
+
+import { strippedSynonyms } from '../src/lib/synonymNotice';
+
+test('strippedSynonyms names what the database refused', () => {
+  expect(strippedSynonyms(['Pizza', 'tomaat'], ['pizza'])).toEqual(['tomaat']);
+  expect(strippedSynonyms(['pizza'], ['pizza'])).toEqual([]);
+  expect(strippedSynonyms(['kaas'], null)).toEqual(['kaas']);
+});
