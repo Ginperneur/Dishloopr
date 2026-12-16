@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
+import { SYNONYM_RULES } from "../_shared/synonymCleanup.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -103,13 +104,13 @@ serve(async (req) => {
             role: 'system',
             content: `Je bent een expert in het analyseren van restaurantmenu's. 
 Extraheer alle gerechtnamen uit de menutekst. 
-Geef voor elk gerecht ook synoniemen waar mensen op zouden kunnen zoeken.
+${SYNONYM_RULES}
 Focus op hoofdgerechten, voorgerechten en populaire items.
 Negeer drankjes, wijnen en bijgerechten tenzij ze heel specifiek zijn.
 
 Retourneer een JSON array met objecten in dit formaat:
 [
-  {"name": "Ossenhaas", "synonyms": ["steak", "biefstuk", "beef"]},
+  {"name": "Ossenhaas", "synonyms": ["tenderloin"]},
   {"name": "Spaghetti Carbonara", "synonyms": ["pasta", "carbonara"]},
   ...
 ]
@@ -251,18 +252,7 @@ Houd de gerechtnamen in het Nederlands waar mogelijk, maar gebruik de originele 
         dishId = existingDish.id;
         existingDishes.push(dishName);
         
-        // Merge synonyms
-        const currentSynonyms = existingDish.synonyms || [];
-        const newSynonyms = dish.synonyms.filter(s => 
-          !currentSynonyms.some((cs: string) => cs.toLowerCase() === s.toLowerCase())
-        );
-        
-        if (newSynonyms.length > 0) {
-          await supabase
-            .from('dishes')
-            .update({ synonyms: [...currentSynonyms, ...newSynonyms] })
-            .eq('id', dishId);
-        }
+        // Model synonyms are not merged into existing shared dishes (an admin curates those).
       } else {
         // Create new dish
         const { data: newDish, error: createError } = await supabase

@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { warnStrippedSynonyms } from '@/lib/synonymNotice';
 import { useActivityLog } from '@/hooks/useActivityLog';
 import { formatDishName } from '@/lib/utils';
 
@@ -238,6 +239,7 @@ export function DishesManager({ onUpdate }: DishesManagerProps) {
     } else {
       await logActivity({ actionType: 'create', entityType: 'dish', entityId: data?.id, entityName: formattedName });
       toast.success('Gerecht toegevoegd');
+      warnStrippedSynonyms(newDishSynonyms, data?.synonyms);
       setNewDishName(''); setNewDishSynonyms([]); setNewDishCuisines([]);
       setIsAddDialogOpen(false);
       fetchDishes(); onUpdate?.();
@@ -246,7 +248,7 @@ export function DishesManager({ onUpdate }: DishesManagerProps) {
 
   const updateDish = async (dish: Dish) => {
     const formattedName = formatDishName(dish.name);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('dishes')
       .update({
         name: formattedName,
@@ -259,12 +261,14 @@ export function DishesManager({ onUpdate }: DishesManagerProps) {
         is_vegan: dish.is_vegan,
         is_gluten_free: dish.is_gluten_free,
       })
-      .eq('id', dish.id);
+      .eq('id', dish.id)
+      .select('synonyms').single();
     if (error) {
       toast.error('Bijwerken mislukt');
     } else {
       await logActivity({ actionType: 'update', entityType: 'dish', entityId: dish.id, entityName: dish.name });
       toast.success('Gerecht bijgewerkt');
+      warnStrippedSynonyms(dish.synonyms, data?.synonyms);
       fetchDishes(); onUpdate?.();
     }
   };

@@ -32,6 +32,7 @@ import { RestaurantImageUpload } from '@/components/admin/RestaurantImageUpload'
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { warnStrippedSynonyms } from '@/lib/synonymNotice';
 import { formatDishName } from '@/lib/utils';
 import { ParkingEditor } from '@/components/restaurant/ParkingEditor';
 import { OwnerProAccess } from '@/components/admin/OwnerProAccess';
@@ -412,17 +413,20 @@ export function RestaurantDetailModal({ restaurant, open, onOpenChange, onUpdate
   };
 
   const updateDishSynonyms = async (dishId: string, synonyms: string[]) => {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('dishes')
       .update({ synonyms })
-      .eq('id', dishId);
+      .eq('id', dishId)
+      .select('synonyms').single();
 
     if (error) {
       toast.error('Synoniemen bijwerken mislukt');
     } else {
-      setDishes(prev => prev.map(d => d.id === dishId ? { ...d, synonyms } : d));
-      setAllDishes(prev => prev.map(d => d.id === dishId ? { ...d, synonyms } : d));
+      const saved = data?.synonyms ?? synonyms;
+      setDishes(prev => prev.map(d => d.id === dishId ? { ...d, synonyms: saved } : d));
+      setAllDishes(prev => prev.map(d => d.id === dishId ? { ...d, synonyms: saved } : d));
       toast.success('Synoniemen bijgewerkt');
+      warnStrippedSynonyms(synonyms, saved);
     }
   };
 

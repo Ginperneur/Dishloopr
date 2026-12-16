@@ -35,3 +35,19 @@ FROM (SELECT DISTINCT ON (dish_id) dish_id, synonyms FROM public.dish_synonyms_b
 WHERE b.dish_id = d.id;
 ALTER TABLE public.dishes ENABLE TRIGGER strip_blocked_dish_synonyms;
 ```
+
+## Nieuwe gerechten
+
+`scrape-menu`, `parse-menu` en `classify-dishes` geven het model dezelfde regel mee
+(`SYNONYM_RULES` in `_shared/synonymCleanup.ts`) en voegen geen modelsynoniemen meer toe
+aan bestaande gedeelde gerechten. De trigger blijft de harde grens voor blokwoorden.
+Draai `clean-dish-synonyms` opnieuw om nieuwe gerechten na te lopen: gerechten die al
+in de backup staan worden overgeslagen.
+
+## Familie-uitbreiding in de zoekfunctie
+
+`search_restaurants` staat alleen in de database, niet in de repo. Een treffer op een
+synoniem haalt de hele `canonical_slug`-familie van dat gerecht binnen. Een synoniem op
+een gerecht uit een andere familie (pizza op Calzone shoarma) lekt daardoor die familie
+in de resultaten. Drie bekende gevallen zijn weggehaald in
+`20261216100000_synonym_family_leaks.sql`. De blijvende oplossing zit in de functie zelf.
