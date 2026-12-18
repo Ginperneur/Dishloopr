@@ -99,7 +99,7 @@ export default function LoginPage() {
     if (user && !loading) {
       const accountType = user.user_metadata?.account_type;
       const back = takeRedirect();
-      const destination = back || (accountType === 'restaurant' ? '/owner-dashboard' : '/my-dashboard');
+      const destination = back || (accountType === 'restaurant' ? '/eigenaar/vandaag' : '/my-dashboard');
       if (!back) toast({
         title: 'Je bent al ingelogd',
         description: 'We sturen je door naar je dashboard.',

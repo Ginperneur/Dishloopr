@@ -2,7 +2,6 @@
 // used to show (onboarding steps, profile completeness, optimization score, visibility).
 // Each task names the dashboard section that fixes it, so the to-do list can link there.
 import { hasOpeningHoursData } from './openingHours.ts';
-import type { OwnerTab } from './ownerTabs.ts';
 
 export interface PageScoreInput {
   isVerified: boolean;
@@ -24,7 +23,7 @@ export interface PageTask {
   label: string;
   hint: string;
   done: boolean;
-  tab: OwnerTab | 'verify';
+  tab: 'verify' | 'menu' | 'profile' | 'reviews';
 }
 
 export function pageTasks(i: PageScoreInput): PageTask[] {

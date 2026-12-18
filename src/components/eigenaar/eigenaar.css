@@ -1,0 +1,2728 @@
+/* Approved owner mockup styles (handover bron/style.css), scoped to .eig by scripts/scope-eigenaar-css.mjs.
+   Regenerate from the handover; the mockup stays the visual reference. */
+.eig {
+  --ink: hsl(220 30% 18%);
+  --muted: #586373;
+  --soft: #f7f4f1;
+  --bg: #f7f4f1;
+  --card: #fff;
+  --line: #e4e0db;
+  --stroke: #827b74;
+  --orange: #f26021;
+  --rust: #a13808;
+  --peach: #ffede1;
+  --green: #12644c;
+  --mint: #e3f5ea;
+  --gold: #80500d;
+  --cream: #fff2cf;
+  --blue: #174e83;
+  --ice: #e5f1ff;
+  --r: 12px;
+  --heading: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+.dark .eig, .eig.dark {
+  color-scheme: dark;
+  --ink: #f5f4f1;
+  --muted: #bec5cf;
+  --soft: #252e3d;
+  --bg: #121924;
+  --card: #1b2431;
+  --line: #384555;
+  --stroke: #a8b0bc;
+  --rust: #ffad7e;
+  --peach: #412b22;
+  --green: #94e5c4;
+  --mint: #153c34;
+  --gold: #ffda8b;
+  --cream: #402e14;
+  --blue: #afd8ff;
+  --ice: #1f3753;
+}
+:where(.eig), :where(.eig) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.eig {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+:where(.eig) button,
+button:where(.eig),
+:where(.eig) input,
+input:where(.eig),
+:where(.eig) textarea,
+textarea:where(.eig),
+:where(.eig) select,
+select:where(.eig) {
+  font: inherit;
+  color: inherit;
+}
+:where(.eig) button,
+button:where(.eig),
+:where(.eig) summary,
+summary:where(.eig),
+:where(.eig) select,
+select:where(.eig) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where(.eig) button:disabled, button:disabled:where(.eig) {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+:where(.eig) button,
+button:where(.eig),
+:where(.eig) summary,
+summary:where(.eig),
+:where(.eig) a,
+a:where(.eig),
+:where(.eig) select,
+select:where(.eig),
+:where(.eig) input,
+input:where(.eig) {
+  min-height: 44px;
+}
+:where(.eig) button, button:where(.eig) {
+  transition: background 0.12s;
+}
+:where(.eig) button:focus-visible,
+button:focus-visible:where(.eig),
+:where(.eig) summary:focus-visible,
+summary:focus-visible:where(.eig),
+:where(.eig) input:focus-visible,
+input:focus-visible:where(.eig),
+:where(.eig) textarea:focus-visible,
+textarea:focus-visible:where(.eig),
+:where(.eig) select:focus-visible,
+select:focus-visible:where(.eig),
+:where(.eig) a:focus-visible,
+a:focus-visible:where(.eig),
+:where(.eig) [tabindex='0']:focus-visible,
+[tabindex='0']:focus-visible:where(.eig) {
+  outline: 3px solid var(--rust) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+:where(.eig) main:focus, main:focus:where(.eig) {
+  outline: none;
+}
+:where(.eig) svg, svg:where(.eig) {
+  flex-shrink: 0;
+  stroke-width: 1.9;
+}
+:where(.eig) img, img:where(.eig) {
+  object-fit: cover;
+}
+:where(.eig) h1,
+h1:where(.eig),
+:where(.eig) h2,
+h2:where(.eig),
+:where(.eig) h3,
+h3:where(.eig),
+:where(.eig) b,
+b:where(.eig),
+:where(.eig) strong,
+strong:where(.eig),
+:where(.eig) .field,
+.field:where(.eig) {
+  color: var(--ink);
+}
+:where(.eig) h1,
+h1:where(.eig),
+:where(.eig) h2,
+h2:where(.eig),
+:where(.eig) h3,
+h3:where(.eig),
+:where(.eig) strong,
+strong:where(.eig),
+:where(.eig) .ptitle,
+.ptitle:where(.eig) {
+  font: 700 22px/1.16 var(--heading);
+  letter-spacing: -0.03em;
+}
+:where(.eig) h1, h1:where(.eig) {
+  font-size: clamp(29px, 3vw, 39px);
+  letter-spacing: -0.04em;
+}
+:where(.eig) h2, h2:where(.eig) {
+  font-size: 22px;
+}
+:where(.eig) h3, h3:where(.eig) {
+  font-size: 18px;
+}
+:where(.eig) b, b:where(.eig) {
+  font-weight: 700;
+}
+:where(.eig) p,
+p:where(.eig),
+:where(.eig) small,
+small:where(.eig),
+:where(.eig) footer,
+footer:where(.eig) {
+  color: var(--muted);
+}
+:where(.eig) p,
+p:where(.eig),
+:where(.eig) b,
+b:where(.eig),
+:where(.eig) small,
+small:where(.eig),
+:where(.eig) span,
+span:where(.eig),
+:where(.eig) h1,
+h1:where(.eig),
+:where(.eig) h2,
+h2:where(.eig),
+:where(.eig) h3,
+h3:where(.eig) {
+  overflow-wrap: anywhere;
+}
+:where(.eig) small, small:where(.eig) {
+  display: block;
+  font: 500 13px/1.42 var(--body);
+}
+:where(.eig) hr, hr:where(.eig) {
+  border-color: var(--line);
+}
+:where(.eig) em, em:where(.eig) {
+  color: var(--rust);
+  font-style: normal;
+}
+:where(.eig) summary, summary:where(.eig) {
+  font-weight: 700;
+  padding: 14px 0;
+}
+:where(.eig) details, details:where(.eig) {
+  border-top: 1px solid var(--line);
+}
+:where(.eig) details p, details:where(.eig) p {
+  padding: 0 0 16px;
+}
+:where(.eig) .b,
+.b:where(.eig),
+:where(.eig) .link,
+.link:where(.eig),
+:where(.eig) .ico,
+.ico:where(.eig),
+:where(.eig) .actions,
+.actions:where(.eig),
+:where(.eig) .inlineTitle,
+.inlineTitle:where(.eig),
+:where(.eig) .split,
+.split:where(.eig),
+:where(.eig) .kicker,
+.kicker:where(.eig),
+:where(.eig) .heading,
+.heading:where(.eig),
+:where(.eig) .boxtop,
+.boxtop:where(.eig),
+:where(.eig) .paidLabel,
+.paidLabel:where(.eig),
+:where(.eig) .tag,
+.tag:where(.eig),
+:where(.eig) .proofline,
+.proofline:where(.eig),
+:where(.eig) .who,
+.who:where(.eig),
+:where(.eig) .howgrid button,
+.howgrid:where(.eig) button,
+:where(.eig) .chooser,
+.chooser:where(.eig),
+:where(.eig) .user,
+.user:where(.eig),
+:where(.eig) .major button,
+.major:where(.eig) button,
+:where(.eig) .quick,
+.quick:where(.eig),
+:where(.eig) .searchfield,
+.searchfield:where(.eig),
+:where(.eig) .selectVenue,
+.selectVenue:where(.eig),
+:where(.eig) .venue,
+.venue:where(.eig),
+:where(.eig) .row,
+.row:where(.eig),
+:where(.eig) .dish,
+.dish:where(.eig),
+:where(.eig) .check,
+.check:where(.eig),
+:where(.eig) .steps,
+.steps:where(.eig),
+:where(.eig) .steps span,
+.steps:where(.eig) span,
+:where(.eig) .checks > div,
+.checks:where(.eig) > div,
+:where(.eig) .timeline li,
+.timeline:where(.eig) li,
+:where(.eig) .publicbar,
+.publicbar:where(.eig),
+:where(.eig) .publicbar nav,
+.publicbar:where(.eig) nav,
+:where(.eig) .publichead nav,
+.publichead:where(.eig) nav,
+:where(.eig) .publichead .actions,
+.publichead:where(.eig) .actions,
+:where(.eig) .logo,
+.logo:where(.eig),
+:where(.eig) .floating,
+.floating:where(.eig),
+:where(.eig) .bottomPublic,
+.bottomPublic:where(.eig),
+:where(.eig) .bidnote,
+.bidnote:where(.eig),
+:where(.eig) .founding,
+.founding:where(.eig),
+:where(.eig) .noteinfo,
+.noteinfo:where(.eig),
+:where(.eig) .stars,
+.stars:where(.eig),
+:where(.eig) footer,
+footer:where(.eig),
+:where(.eig) footer > div,
+footer:where(.eig) > div,
+:where(.eig) .dashhead,
+.dashhead:where(.eig),
+:where(.eig) .or,
+.or:where(.eig),
+:where(.eig) .positions > div,
+.positions:where(.eig) > div,
+:where(.eig) .lines > div,
+.lines:where(.eig) > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:where(.eig) .split,
+.split:where(.eig),
+:where(.eig) .heading,
+.heading:where(.eig),
+:where(.eig) .boxtop,
+.boxtop:where(.eig),
+:where(.eig) .publicbar,
+.publicbar:where(.eig),
+:where(.eig) .publichead,
+.publichead:where(.eig),
+:where(.eig) .bottomPublic,
+.bottomPublic:where(.eig),
+:where(.eig) .dashhead,
+.dashhead:where(.eig),
+:where(.eig) .positions > div,
+.positions:where(.eig) > div,
+:where(.eig) .lines > div,
+.lines:where(.eig) > div,
+:where(.eig) footer,
+footer:where(.eig),
+:where(.eig) .bidnote,
+.bidnote:where(.eig),
+:where(.eig) .selectVenue,
+.selectVenue:where(.eig) {
+  justify-content: space-between;
+}
+:where(.eig) .heading,
+.heading:where(.eig),
+:where(.eig) .split,
+.split:where(.eig),
+:where(.eig) .actions,
+.actions:where(.eig),
+:where(.eig) footer,
+footer:where(.eig),
+:where(.eig) footer > div,
+footer:where(.eig) > div {
+  flex-wrap: wrap;
+}
+:where(.eig) .b,
+.b:where(.eig),
+:where(.eig) .ico,
+.ico:where(.eig),
+:where(.eig) .link,
+.link:where(.eig),
+:where(.eig) .tag,
+.tag:where(.eig),
+:where(.eig) .steps span b,
+.steps:where(.eig) span b,
+:where(.eig) .logo,
+.logo:where(.eig),
+:where(.eig) .quick,
+.quick:where(.eig),
+:where(.eig) .kicker,
+.kicker:where(.eig),
+:where(.eig) .paidLabel,
+.paidLabel:where(.eig),
+:where(.eig) .stars,
+.stars:where(.eig) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+:where(.eig) .b,
+.b:where(.eig),
+:where(.eig) .ico,
+.ico:where(.eig) {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: 700 14px/1.35 var(--body);
+  letter-spacing: -0.012em;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  gap: 8px;
+  box-shadow: 0 1px 2px #17243307;
+}
+:where(.eig) .b svg, .b:where(.eig) svg {
+  width: 18px;
+  height: 18px;
+}
+:where(.eig) .b:hover,
+.b:hover:where(.eig),
+:where(.eig) .ico:hover,
+.ico:hover:where(.eig),
+:where(.eig) .row:hover,
+.row:hover:where(.eig),
+:where(.eig) .selectVenue:hover,
+.selectVenue:hover:where(.eig),
+:where(.eig) .chooser:hover,
+.chooser:hover:where(.eig),
+:where(.eig) .quick:hover,
+.quick:hover:where(.eig),
+:where(.eig) .user:hover,
+.user:hover:where(.eig),
+:where(.eig) .major button:hover,
+.major:where(.eig) button:hover,
+:where(.eig) .dish:hover,
+.dish:hover:where(.eig) {
+  background: var(--soft);
+}
+:where(.eig) .b.outline, .b.outline:where(.eig) {
+  border-color: var(--stroke);
+}
+:where(.eig) .b.primary, .b.primary:where(.eig) {
+  background: var(--orange);
+  color: #191812;
+  border-color: transparent;
+}
+:where(.eig) .b.primary:hover, .b.primary:hover:where(.eig) {
+  background: #ff7435;
+}
+:where(.eig) .ico,
+.ico:where(.eig),
+:where(.eig) .b.plain,
+.b.plain:where(.eig) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0 9px;
+}
+:where(.eig) .ico, .ico:where(.eig) {
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+}
+:where(.eig) .b.plain:hover, .b.plain:hover:where(.eig) {
+  background: var(--soft);
+}
+:where(.eig) .picked,
+.picked:where(.eig),
+:where(.eig) .b.picked:hover,
+.b.picked:hover:where(.eig),
+:where(.eig) .active,
+.active:where(.eig),
+:where(.eig) .chosen,
+.chosen:where(.eig),
+:where(.eig) .tag.warm,
+.tag.warm:where(.eig),
+:where(.eig) .major button[aria-current='page'],
+.major:where(.eig) button[aria-current='page'] {
+  background: var(--peach);
+  color: var(--rust);
+}
+:where(.eig) .link,
+.link:where(.eig),
+:where(.eig) .miniLink,
+.miniLink:where(.eig) {
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 700;
+  gap: 6px;
+  line-height: 1.35;
+  text-align: left;
+}
+:where(.eig) .link:hover,
+.link:hover:where(.eig),
+:where(.eig) .miniLink:hover,
+.miniLink:hover:where(.eig) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(.eig) .tag, .tag:where(.eig) {
+  border: 0;
+  border-radius: 7px;
+  min-height: 24px;
+  padding: 4px 8px;
+  gap: 5px;
+  font: 700 12px/1.3 var(--body);
+  letter-spacing: 0;
+  background: var(--soft);
+  color: var(--muted);
+  white-space: nowrap;
+  box-shadow: none;
+}
+:where(.eig) .tag svg, .tag:where(.eig) svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+:where(.eig) .tag.green, .tag.green:where(.eig) {
+  color: var(--green);
+  background: var(--mint);
+}
+:where(.eig) .tag.ochre, .tag.ochre:where(.eig) {
+  background: var(--cream);
+  color: var(--gold);
+}
+:where(.eig) .tag.blue, .tag.blue:where(.eig) {
+  background: var(--ice);
+  color: var(--blue);
+}
+:where(.eig) .tag:hover, .tag:hover:where(.eig) {
+  background-color: revert-layer;
+}
+:where(.eig) .paidLabel, .paidLabel:where(.eig) {
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+:where(.eig) .paidLabel .link, .paidLabel:where(.eig) .link {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(.eig) .kicker, .kicker:where(.eig) {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rust);
+  justify-content: flex-start;
+  gap: 7px;
+}
+:where(.eig) .box,
+.box:where(.eig),
+:where(.eig) .brief,
+.brief:where(.eig),
+:where(.eig) .answerblock,
+.answerblock:where(.eig),
+:where(.eig) .inviteTop,
+.inviteTop:where(.eig),
+:where(.eig) .bottomPublic,
+.bottomPublic:where(.eig),
+:where(.eig) .product,
+.product:where(.eig),
+:where(.eig) .floating,
+.floating:where(.eig) {
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 3px #20140703;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+}
+:where(.eig) .pad, .pad:where(.eig) {
+  padding: 23px;
+}
+:where(.eig) .inner, .inner:where(.eig) {
+  padding: 0 22px 15px;
+}
+:where(.eig) .boxtop, .boxtop:where(.eig) {
+  padding: 19px 22px 14px;
+}
+:where(.eig) .boxtop h2, .boxtop:where(.eig) h2 {
+  font-size: 20px;
+}
+:where(.eig) .boxtop .link, .boxtop:where(.eig) .link {
+  min-height: 44px;
+  margin: -8px 0;
+}
+:where(.eig) .stack, .stack:where(.eig) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+}
+:where(.eig) .stack > hr, .stack:where(.eig) > hr {
+  margin: 1px 0;
+}
+:where(.eig) .stack > .link, .stack:where(.eig) > .link {
+  align-self: flex-start;
+}
+:where(.eig) .mt, .mt:where(.eig) {
+  margin-top: 20px;
+}
+:where(.eig) .topalign, .topalign:where(.eig) {
+  align-items: flex-start;
+}
+:where(.eig) .grow, .grow:where(.eig) {
+  flex: 1;
+}
+:where(.eig) .narrow, .narrow:where(.eig) {
+  max-width: 510px;
+  margin-inline: auto;
+}
+:where(.eig) .narrow.medium, .narrow.medium:where(.eig) {
+  max-width: 630px;
+}
+:where(.eig) .wideInvite, .wideInvite:where(.eig) {
+  max-width: 900px;
+}
+:where(.eig) .heading, .heading:where(.eig) {
+  margin: 0 0 22px;
+}
+:where(.eig) .heading p, .heading:where(.eig) p {
+  margin: 5px 0 0;
+}
+:where(.eig) .gridtwo,
+.gridtwo:where(.eig),
+:where(.eig) .todaygrid,
+.todaygrid:where(.eig),
+:where(.eig) .splitgrid,
+.splitgrid:where(.eig),
+:where(.eig) .cols,
+.cols:where(.eig),
+:where(.eig) .productGrid,
+.productGrid:where(.eig),
+:where(.eig) .howgrid,
+.howgrid:where(.eig) {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: 1.5fr 1fr;
+}
+:where(.eig) .cols, .cols:where(.eig) {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+:where(.eig) .todaygrid, .todaygrid:where(.eig) {
+  grid-template-columns: 1.65fr 1fr;
+}
+:where(.eig) .todaygrid .stack, .todaygrid:where(.eig) .stack {
+  gap: 20px;
+}
+:where(.eig) .splitgrid,
+.splitgrid:where(.eig),
+:where(.eig) .visibility,
+.visibility:where(.eig) {
+  grid-template-columns: 1fr 1fr;
+}
+:where(.eig) .productGrid,
+.productGrid:where(.eig),
+:where(.eig) .howgrid,
+.howgrid:where(.eig) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+:where(.eig) .productGrid.four, .productGrid.four:where(.eig) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:where(.eig) .field, .field:where(.eig) {
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  gap: 7px;
+}
+:where(.eig) .field input,
+.field:where(.eig) input,
+:where(.eig) .field select,
+.field:where(.eig) select,
+:where(.eig) textarea,
+textarea:where(.eig),
+:where(.eig) input[type='file'],
+input[type='file']:where(.eig),
+:where(.eig) .searchfield,
+.searchfield:where(.eig) {
+  font: 400 16px/1.45 var(--body);
+  width: 100%;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 11px 12px;
+  min-height: 46px;
+  color: var(--ink);
+}
+:where(.eig) .field input.digits, .field:where(.eig) input.digits {
+  letter-spacing: 0.35em;
+  font-size: 24px;
+  font-weight: 700;
+}
+:where(.eig) textarea, textarea:where(.eig) {
+  resize: vertical;
+}
+:where(.eig) .field select, .field:where(.eig) select {
+  padding-right: 25px;
+}
+:where(.eig) input::placeholder,
+input:where(.eig)::placeholder,
+:where(.eig) textarea::placeholder,
+textarea:where(.eig)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:where(.eig) .searchfield input,
+.searchfield:where(.eig) input,
+:where(.eig) .claimsearch input,
+.claimsearch:where(.eig) input,
+:where(.eig) .command input,
+.command:where(.eig) input {
+  flex: 1;
+  background: transparent;
+  outline: 0 !important;
+  min-height: 44px;
+  border: 0;
+  font: 400 16px/1.35 var(--body);
+}
+:where(.eig) .searchfield, .searchfield:where(.eig) {
+  padding: 2px 12px;
+}
+:where(.eig) .searchfield:focus-within,
+.searchfield:focus-within:where(.eig),
+:where(.eig) .claimsearch:focus-within,
+.claimsearch:focus-within:where(.eig),
+:where(.eig) [cmdk-input-wrapper]:focus-within,
+[cmdk-input-wrapper]:focus-within:where(.eig) {
+  box-shadow: 0 0 0 2px var(--rust);
+}
+:where(.eig) .check, .check:where(.eig) {
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:where(.eig) .check input, .check:where(.eig) input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--rust);
+}
+:where(.eig) .lines > div,
+.lines:where(.eig) > div,
+:where(.eig) .positions > div,
+.positions:where(.eig) > div {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+:where(.eig) .lines > div > span, .lines:where(.eig) > div > span {
+  color: var(--muted);
+}
+:where(.eig) .lines > div:last-child,
+.lines:where(.eig) > div:last-child,
+:where(.eig) .positions > div:last-child,
+.positions:where(.eig) > div:last-child,
+:where(.eig) .row:last-child,
+.row:last-child:where(.eig) {
+  border-bottom: 0;
+}
+:where(.eig) .lines b, .lines:where(.eig) b {
+  text-align: right;
+}
+:where(.eig) .row,
+.row:where(.eig),
+:where(.eig) .selectVenue,
+.selectVenue:where(.eig),
+:where(.eig) .dish,
+.dish:where(.eig) {
+  width: 100%;
+  text-align: left;
+  min-height: 54px;
+  padding: 12px 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+:where(.eig) .row b, .row:where(.eig) b {
+  font-weight: 600;
+}
+:where(.eig) .row small, .row:where(.eig) small {
+  margin-top: 3px;
+}
+:where(.eig) .row > svg:last-child,
+.row:where(.eig) > svg:last-child,
+:where(.eig) .selectVenue > svg,
+.selectVenue:where(.eig) > svg {
+  color: var(--muted);
+  width: 18px;
+}
+:where(.eig) .row > svg:first-child, .row:where(.eig) > svg:first-child {
+  color: var(--rust);
+}
+:where(.eig) .row .price, .row:where(.eig) .price {
+  min-width: 102px;
+}
+:where(.eig) .row .price strong, .row:where(.eig) .price strong {
+  font-size: 18px;
+}
+:where(.eig) .row .price small,
+.row:where(.eig) .price small,
+:where(.eig) .row .price span,
+.row:where(.eig) .price span {
+  font-size: 11px;
+}
+:where(.eig) .tabs, .tabs:where(.eig) {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  justify-content: flex-start;
+  gap: 17px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 0;
+  height: auto;
+  margin-bottom: 21px;
+  color: var(--muted);
+}
+:where(.eig) .tab,
+.tab:where(.eig),
+:where(.eig) .tab[data-state='active'],
+.tab[data-state='active']:where(.eig) {
+  flex-shrink: 0;
+  height: 46px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font: 600 14px/1 var(--body);
+  padding: 0 5px;
+  border-bottom: 3px solid transparent;
+}
+:where(.eig) .tab[data-state='active'], .tab[data-state='active']:where(.eig) {
+  border-color: var(--orange);
+  color: var(--rust);
+  font-weight: 700;
+}
+:where(.eig) .tab:focus-visible, .tab:focus-visible:where(.eig) {
+  outline-offset: -3px !important;
+}
+:where(.eig) .mobile,
+.mobile:where(.eig),
+:where(.eig) .bottomnav,
+.bottomnav:where(.eig) {
+  display: none;
+}
+:where(.eig) .publichead,
+.publichead:where(.eig),
+:where(.eig) .dashhead,
+.dashhead:where(.eig) {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+:where(.eig) .publicbar,
+.publicbar:where(.eig),
+:where(.eig) .public,
+.public:where(.eig),
+:where(.eig) footer,
+footer:where(.eig) {
+  width: min(1190px, 100% - 88px);
+  margin: auto;
+}
+:where(.eig) .publicbar, .publicbar:where(.eig) {
+  height: 78px;
+}
+:where(.eig) .publichead nav, .publichead:where(.eig) nav {
+  gap: 27px;
+}
+:where(.eig) .publichead nav .link,
+.publichead:where(.eig) nav .link,
+:where(.eig) .publichead .b,
+.publichead:where(.eig) .b {
+  color: var(--ink);
+  font-weight: 600;
+}
+:where(.eig) .publichead nav .link svg,
+.publichead:where(.eig) nav .link svg,
+:where(.eig) footer .link svg,
+footer:where(.eig) .link svg {
+  display: none;
+}
+:where(.eig) .publichead nav .link:hover, .publichead:where(.eig) nav .link:hover {
+  color: var(--rust);
+}
+:where(.eig) .publichead .actions, .publichead:where(.eig) .actions {
+  gap: 8px;
+}
+:where(.eig) .logo, .logo:where(.eig) {
+  padding: 0;
+}
+:where(.eig) .logo img, .logo:where(.eig) img {
+  object-fit: contain;
+  display: block;
+  width: 151px;
+  height: 45px;
+}
+:where(.eig) .public, .public:where(.eig) {
+  padding: 45px 0 60px;
+}
+:where(.eig) .hero, .hero:where(.eig) {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 60px;
+  align-items: center;
+  padding: 6px 0 10px;
+}
+:where(.eig) .hero .copy, .hero:where(.eig) .copy {
+  padding: 16px 0;
+}
+:where(.eig) .hero .kicker, .hero:where(.eig) .kicker {
+  background: var(--peach);
+  border-radius: 7px;
+  padding: 7px 12px;
+}
+:where(.eig) .hero h1, .hero:where(.eig) h1 {
+  font-size: clamp(52px, 5.5vw, 81px);
+  line-height: 1.015;
+  letter-spacing: -0.052em;
+  margin: 19px 0 20px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+:where(.eig) .hero em, .hero:where(.eig) em {
+  display: block;
+  color: var(--rust);
+}
+:where(.eig) .hero .copy > p, .hero:where(.eig) .copy > p {
+  font-size: 19px;
+  line-height: 1.57;
+  max-width: 495px;
+}
+:where(.eig) .claimsearch, .claimsearch:where(.eig) {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 6px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--r);
+  margin: 29px 0 12px;
+  background: var(--card);
+  box-shadow: 0 3px 4px #28120005;
+}
+:where(.eig) .claimsearch label, .claimsearch:where(.eig) label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 0 0 0 11px;
+  color: var(--muted);
+}
+:where(.eig) .claimsearch input, .claimsearch:where(.eig) input {
+  color: var(--ink);
+}
+:where(.eig) .claimsearch .b, .claimsearch:where(.eig) .b {
+  min-height: 48px;
+  font-size: 16px;
+}
+:where(.eig) .proofline, .proofline:where(.eig) {
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+:where(.eig) .proofline span, .proofline:where(.eig) span {
+  width: 7px;
+}
+:where(.eig) .proofline svg,
+.proofline:where(.eig) svg,
+:where(.eig) .checks svg,
+.checks:where(.eig) svg,
+:where(.eig) .timeline svg,
+.timeline:where(.eig) svg {
+  color: var(--green);
+}
+:where(.eig) .art, .art:where(.eig) {
+  height: clamp(420px, 35vw, 512px);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r);
+  background: #402715;
+}
+:where(.eig) .art > img, .art:where(.eig) > img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+:where(.eig) .art:after, .art:after:where(.eig) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(170deg, #08080840, transparent 30%, transparent 55%, #14080554);
+  pointer-events: none;
+}
+:where(.eig) .queryphoto,
+.queryphoto:where(.eig),
+:where(.eig) .floating,
+.floating:where(.eig) {
+  position: absolute;
+  z-index: 1;
+  box-shadow: 0 5px 20px #0001;
+}
+:where(.eig) .queryphoto, .queryphoto:where(.eig) {
+  top: 22px;
+  left: 22px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--card);
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 14px;
+}
+:where(.eig) .floating, .floating:where(.eig) {
+  bottom: 22px;
+  left: 22px;
+  padding: 11px 14px 11px 11px;
+  text-align: left;
+  gap: 14px;
+}
+:where(.eig) .floating img, .floating:where(.eig) img {
+  width: 73px;
+  height: 73px;
+  border-radius: 8px;
+}
+:where(.eig) .floating b, .floating:where(.eig) b {
+  font-size: 17px;
+}
+:where(.eig) .floating small, .floating:where(.eig) small {
+  margin: 1px 0 5px;
+}
+:where(.eig) .miniLink, .miniLink:where(.eig) {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+:where(.eig) .how, .how:where(.eig) {
+  margin: 45px 0 36px;
+}
+:where(.eig) .how h2, .how:where(.eig) h2 {
+  font-size: 31px;
+  margin-bottom: 19px;
+}
+:where(.eig) .howgrid button, .howgrid:where(.eig) button {
+  background: var(--card);
+  text-align: left;
+  padding: 22px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  align-items: flex-start;
+  gap: 14px;
+}
+:where(.eig) .howgrid button:hover,
+.howgrid:where(.eig) button:hover,
+:where(.eig) .floating:hover,
+.floating:hover:where(.eig) {
+  border-color: var(--rust);
+}
+:where(.eig) .howgrid button > svg:first-child, .howgrid:where(.eig) button > svg:first-child {
+  color: var(--rust);
+}
+:where(.eig) .howgrid button > svg:last-child, .howgrid:where(.eig) button > svg:last-child {
+  margin-left: auto;
+}
+:where(.eig) .howgrid p, .howgrid:where(.eig) p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+:where(.eig) .bottomPublic, .bottomPublic:where(.eig) {
+  padding: 24px;
+  background: var(--peach);
+  border: 0;
+}
+:where(.eig) .bottomPublic p, .bottomPublic:where(.eig) p {
+  margin-top: 6px;
+}
+:where(.eig) .faq, .faq:where(.eig) {
+  margin-top: 32px;
+}
+:where(.eig) footer, footer:where(.eig) {
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+  gap: 22px;
+  font-size: 13px;
+}
+:where(.eig) footer > div, footer:where(.eig) > div {
+  gap: 20px;
+}
+:where(.eig) footer .logo img, footer:where(.eig) .logo img {
+  width: 111px;
+}
+:where(.eig) .inviteTop, .inviteTop:where(.eig) {
+  display: grid;
+  grid-template-columns: 38% auto;
+}
+:where(.eig) .inviteImg, .inviteImg:where(.eig) {
+  height: 100%;
+  max-height: 300px;
+  width: 100%;
+}
+:where(.eig) .inviteTop h1, .inviteTop:where(.eig) h1 {
+  margin: 9px 0;
+}
+:where(.eig) .inviteTop .pad, .inviteTop:where(.eig) .pad {
+  padding: 30px;
+}
+:where(.eig) .positions,
+.positions:where(.eig),
+:where(.eig) .checks,
+.checks:where(.eig),
+:where(.eig) .timeline,
+.timeline:where(.eig) {
+  padding: 0 22px;
+}
+:where(.eig) .positions span, .positions:where(.eig) span {
+  color: var(--green);
+  font-weight: 700;
+}
+:where(.eig) .note, .note:where(.eig) {
+  display: block;
+  padding-top: 10px;
+}
+:where(.eig) .pad.slim, .pad.slim:where(.eig) {
+  padding: 0 22px 10px;
+}
+:where(.eig) .checks,
+.checks:where(.eig),
+:where(.eig) .timeline,
+.timeline:where(.eig) {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0;
+}
+:where(.eig) .box .pad.checks, .box:where(.eig) .pad.checks {
+  padding: 2px 22px 22px;
+}
+:where(.eig) .checks svg,
+.checks:where(.eig) svg,
+:where(.eig) .timeline svg,
+.timeline:where(.eig) svg {
+  width: 18px;
+}
+:where(.eig) .timeline li, .timeline:where(.eig) li {
+  min-height: 28px;
+}
+:where(.eig) .wideImage, .wideImage:where(.eig) {
+  width: 100%;
+  height: 190px;
+  border-radius: 10px;
+}
+:where(.eig) .venue img,
+.venue:where(.eig) img,
+:where(.eig) .chooser img,
+.chooser:where(.eig) img {
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
+}
+:where(.eig) .venue.mini img, .venue.mini:where(.eig) img {
+  width: 44px;
+  height: 44px;
+}
+:where(.eig) .venue b, .venue:where(.eig) b {
+  display: block;
+  font-size: 16px;
+}
+:where(.eig) .venue small, .venue:where(.eig) small {
+  margin-top: 2px;
+}
+:where(.eig) .steps, .steps:where(.eig) {
+  justify-content: space-between;
+  margin: 10px 0 22px;
+}
+:where(.eig) .steps span, .steps:where(.eig) span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  gap: 7px;
+}
+:where(.eig) .steps span b, .steps:where(.eig) span b {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  font-size: 13px;
+}
+:where(.eig) .steps .current, .steps:where(.eig) .current {
+  color: var(--rust);
+}
+:where(.eig) .steps .current b, .steps:where(.eig) .current b {
+  background: var(--orange);
+  color: #191812;
+  border: 0;
+}
+:where(.eig) .claim h1,
+.claim:where(.eig) h1,
+:where(.eig) .narrow.medium h1,
+.narrow.medium:where(.eig) h1 {
+  font-size: 28px;
+}
+:where(.eig) .or:before,
+.or:before:where(.eig),
+:where(.eig) .or:after,
+.or:after:where(.eig) {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+:where(.eig) .or, .or:where(.eig) {
+  color: var(--muted);
+  font-size: 13px;
+}
+:where(.eig) .warning,
+.warning:where(.eig),
+:where(.eig) .error,
+.error:where(.eig),
+:where(.eig) .exampleCode,
+.exampleCode:where(.eig),
+:where(.eig) .answer,
+.answer:where(.eig),
+:where(.eig) .bidnote,
+.bidnote:where(.eig),
+:where(.eig) .rpanel,
+.rpanel:where(.eig) {
+  background: var(--soft);
+  padding: 13px 15px;
+  border-radius: 10px;
+}
+:where(.eig) .warning,
+.warning:where(.eig),
+:where(.eig) .error,
+.error:where(.eig) {
+  background: var(--cream);
+  color: var(--gold);
+  margin-top: 12px;
+}
+:where(.eig) .exampleCode b, .exampleCode:where(.eig) b {
+  letter-spacing: 0.12em;
+  margin-left: 12px;
+}
+:where(.eig) .pending,
+.pending:where(.eig),
+:where(.eig) .locked,
+.locked:where(.eig),
+:where(.eig) .empty,
+.empty:where(.eig) {
+  max-width: 610px;
+}
+:where(.eig) .pending h2,
+.pending:where(.eig) h2,
+:where(.eig) .empty h2,
+.empty:where(.eig) h2,
+:where(.eig) .locked h2,
+.locked:where(.eig) h2 {
+  font-size: 26px;
+}
+:where(.eig) .locked .pad > svg,
+.locked:where(.eig) .pad > svg,
+:where(.eig) .empty .pad > svg,
+.empty:where(.eig) .pad > svg {
+  color: var(--rust);
+}
+
+:where(.eig) .dashboard, .dashboard:where(.eig) {
+  --side: 245px;
+}
+:where(.eig) aside, aside:where(.eig) {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 17px 15px;
+  overflow: auto;
+  gap: 23px;
+}
+:where(.eig) aside .logo, aside:where(.eig) .logo {
+  align-self: flex-start;
+  margin-left: 12px;
+}
+:where(.eig) aside .logo img, aside:where(.eig) .logo img {
+  width: 149px;
+}
+:where(.eig) .chooser,
+.chooser:where(.eig),
+:where(.eig) .user,
+.user:where(.eig) {
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  gap: 9px;
+  min-height: 44px;
+}
+:where(.eig) .chooser span,
+.chooser:where(.eig) span,
+:where(.eig) .user span,
+.user:where(.eig) span {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.eig) .chooser small,
+.chooser:where(.eig) small,
+:where(.eig) .user small,
+.user:where(.eig) small {
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+:where(.eig) .chooser img, .chooser:where(.eig) img {
+  width: 37px;
+  height: 37px;
+  border-radius: 7px;
+}
+:where(.eig) .major, .major:where(.eig) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+:where(.eig) .major button, .major:where(.eig) button {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  padding: 11px 15px;
+  gap: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 10px;
+  min-height: 48px;
+}
+:where(.eig) .major button[aria-current='page'], .major:where(.eig) button[aria-current='page'] {
+  font-weight: 700;
+}
+:where(.eig) .major button b,
+.major:where(.eig) button b,
+:where(.eig) .grade,
+.grade:where(.eig) {
+  font-weight: 700;
+  line-height: 1;
+}
+:where(.eig) .major button b, .major:where(.eig) button b {
+  margin-left: auto;
+  background: var(--peach);
+  color: var(--rust);
+  border-radius: 6px;
+  min-width: 21px;
+  padding: 4px;
+  text-align: center;
+  font-size: 12px;
+}
+:where(.eig) .sidetail, .sidetail:where(.eig) {
+  margin-top: auto;
+}
+:where(.eig) .sidetail .row, .sidetail:where(.eig) .row {
+  padding-inline: 13px;
+  border: 0;
+  border-radius: 10px;
+  min-height: 46px;
+}
+:where(.eig) .sidetail .row svg, .sidetail:where(.eig) .row svg {
+  color: var(--muted);
+}
+:where(.eig) .sidetail .row svg:last-child, .sidetail:where(.eig) .row svg:last-child {
+  display: none;
+}
+:where(.eig) .user, .user:where(.eig) {
+  margin-top: 14px;
+  padding-top: 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:where(.eig) .user b,
+.user:where(.eig) b,
+:where(.eig) .who > span,
+.who:where(.eig) > span {
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+  color: var(--rust);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+}
+:where(.eig) .work, .work:where(.eig) {
+  margin-left: var(--side);
+}
+:where(.eig) .dashhead, .dashhead:where(.eig) {
+  height: 74px;
+  padding: 0 clamp(22px, 3vw, 54px);
+  gap: 10px;
+}
+:where(.eig) .dashhead .actions, .dashhead:where(.eig) .actions {
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+:where(.eig) .quick, .quick:where(.eig) {
+  width: 285px;
+  justify-content: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 13px;
+  color: var(--muted);
+  font-size: 14px;
+}
+:where(.eig) .quick kbd, .quick:where(.eig) kbd {
+  margin-left: auto;
+  font: 600 12px var(--body);
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+:where(.eig) .innerwork, .innerwork:where(.eig) {
+  max-width: 1240px;
+  padding: 30px clamp(22px, 3vw, 54px) 65px;
+  margin: auto;
+}
+:where(.eig) .innerwork > .narrow, .innerwork:where(.eig) > .narrow {
+  margin-top: 16px;
+}
+:where(.eig) .brief, .brief:where(.eig) {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  background: var(--card);
+  min-height: 227px;
+}
+:where(.eig) .brief > .stack, .brief:where(.eig) > .stack {
+  padding: 25px;
+  align-items: flex-start;
+  gap: 12px;
+}
+:where(.eig) .brief h2,
+.brief:where(.eig) h2,
+:where(.eig) .answerblock h2,
+.answerblock:where(.eig) h2 {
+  font-size: clamp(26px, 2.1vw, 33px);
+}
+:where(.eig) .brief img, .brief:where(.eig) img {
+  height: 100%;
+  width: 100%;
+  max-height: 300px;
+  object-position: 55% center;
+}
+:where(.eig) .brief .b, .brief:where(.eig) .b {
+  margin-top: auto;
+}
+:where(.eig) .track, .track:where(.eig) {
+  height: 8px;
+  background: var(--soft);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+:where(.eig) .track span, .track:where(.eig) span {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+  border-radius: 8px;
+}
+:where(.eig) .grade, .grade:where(.eig) {
+  font-size: 19px;
+  color: var(--rust);
+}
+:where(.eig) .track + p,
+.track:where(.eig) + p,
+:where(.eig) .inner > p,
+.inner:where(.eig) > p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+:where(.eig) .inner > .link, .inner:where(.eig) > .link {
+  margin: 4px 0 -3px;
+}
+:where(.eig) .report, .report:where(.eig) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 7px 0 12px;
+  gap: 5px;
+}
+:where(.eig) .report > div + div, .report:where(.eig) > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+:where(.eig) .report strong,
+.report:where(.eig) strong,
+:where(.eig) .big,
+.big:where(.eig) {
+  font-size: 31px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+:where(.eig) .report small, .report:where(.eig) small {
+  margin-top: 4px;
+}
+:where(.eig) .review, .review:where(.eig) {
+  border-top: 1px solid var(--line);
+  padding: 18px 22px;
+}
+:where(.eig) .review > p, .review:where(.eig) > p {
+  margin: 13px 0;
+  color: var(--ink);
+}
+:where(.eig) .who small, .who:where(.eig) small {
+  font-size: 12px;
+}
+:where(.eig) .stars, .stars:where(.eig) {
+  color: var(--rust);
+  gap: 2px;
+}
+:where(.eig) .answer p, .answer:where(.eig) p {
+  font-size: 14px;
+  margin-top: 3px;
+}
+:where(.eig) .dish, .dish:where(.eig) {
+  padding: 14px 8px;
+  gap: 14px;
+}
+:where(.eig) .dish svg, .dish:where(.eig) svg {
+  width: 22px;
+  color: var(--rust);
+}
+:where(.eig) .dish .tag, .dish:where(.eig) .tag {
+  margin-left: auto;
+}
+:where(.eig) .dish.chosen, .dish.chosen:where(.eig) {
+  border-radius: 8px;
+}
+:where(.eig) .answerblock, .answerblock:where(.eig) {
+  display: flex;
+  padding: 26px;
+  gap: 25px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+:where(.eig) .answerblock > div:first-child, .answerblock:where(.eig) > div:first-child {
+  flex: 1;
+}
+:where(.eig) .answerblock h2, .answerblock:where(.eig) h2 {
+  margin: 11px 0;
+}
+:where(.eig) .noteinfo, .noteinfo:where(.eig) {
+  background: var(--soft);
+  max-width: 285px;
+  padding: 16px;
+  font-size: 14px;
+  align-items: flex-start;
+  border-radius: 10px;
+}
+:where(.eig) .noteinfo svg, .noteinfo:where(.eig) svg {
+  width: 18px;
+  color: var(--rust);
+}
+:where(.eig) .procard, .procard:where(.eig) {
+  background: var(--peach);
+  border-color: transparent;
+}
+:where(.eig) .procard .tag, .procard:where(.eig) .tag {
+  background: var(--card);
+}
+:where(.eig) .photos, .photos:where(.eig) {
+  display: flex;
+  gap: 10px;
+}
+:where(.eig) .photos img, .photos:where(.eig) img {
+  flex: 1;
+  height: 132px;
+  width: 30%;
+  border-radius: 10px;
+}
+:where(.eig) .product, .product:where(.eig) {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+:where(.eig) .product h3, .product:where(.eig) h3 {
+  font-size: 21px;
+}
+:where(.eig) .productName, .productName:where(.eig) {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 6px;
+}
+:where(.eig) .product p, .product:where(.eig) p {
+  font-size: 14px;
+  flex: 1;
+}
+:where(.eig) .product > .b, .product:where(.eig) > .b {
+  padding-inline: 9px;
+}
+:where(.eig) .price, .price:where(.eig) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+:where(.eig) .price strong, .price:where(.eig) strong {
+  font-size: 23px;
+}
+:where(.eig) .price span, .price:where(.eig) span {
+  font-size: 13px;
+  font-weight: 600;
+}
+:where(.eig) .price small, .price:where(.eig) small {
+  font-size: 12px;
+}
+:where(.eig) .price span,
+.price:where(.eig) span,
+:where(.eig) .price small,
+.price:where(.eig) small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.35;
+}
+:where(.eig) .split > .price,
+.split:where(.eig) > .price,
+:where(.eig) .bidnote .price,
+.bidnote:where(.eig) .price,
+:where(.eig) .row .price,
+.row:where(.eig) .price {
+  text-align: right;
+  flex-shrink: 0;
+}
+:where(.eig) .founding, .founding:where(.eig) {
+  border-radius: var(--r);
+  background: var(--mint);
+  padding: 18px;
+  gap: 12px;
+  align-items: flex-start;
+}
+:where(.eig) .founding b,
+.founding:where(.eig) b,
+:where(.eig) .founding svg,
+.founding:where(.eig) svg,
+:where(.eig) .founding p,
+.founding:where(.eig) p {
+  color: var(--green);
+}
+:where(.eig) .founding p, .founding:where(.eig) p {
+  font-size: 14px;
+  margin-top: 3px;
+}
+:where(.eig) .founding b, .founding:where(.eig) b {
+  font-size: 16px;
+}
+:where(.eig) .currentbox .inner > .split, .currentbox:where(.eig) .inner > .split {
+  gap: 2px 8px;
+}
+:where(.eig) .currentbox h3,
+.currentbox:where(.eig) h3,
+:where(.eig) .place h3,
+.place:where(.eig) h3 {
+  font-size: 18px;
+}
+:where(.eig) .currentbox h3, .currentbox:where(.eig) h3 {
+  margin-bottom: 5px;
+}
+:where(.eig) .currentbox .topalign, .currentbox:where(.eig) .topalign {
+  margin-top: 4px;
+}
+:where(.eig) .currentbox .inner > .row, .currentbox:where(.eig) .inner > .row {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+}
+:where(.eig) .rpanel, .rpanel:where(.eig) {
+  margin-top: 15px;
+}
+:where(.eig) .report.compact, .report.compact:where(.eig) {
+  margin: 9px 0 1px;
+}
+:where(.eig) .report.compact strong, .report.compact:where(.eig) strong {
+  font-size: 24px;
+}
+:where(.eig) .report.compact small, .report.compact:where(.eig) small {
+  font-size: 12px;
+}
+:where(.eig) .place, .place:where(.eig) {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 18px;
+}
+:where(.eig) .place:last-child, .place:last-child:where(.eig) {
+  padding-bottom: 5px;
+}
+:where(.eig) .place > .split:nth-child(2), .place:where(.eig) > .split:nth-child(2) {
+  padding: 12px 0;
+}
+:where(.eig) .place .paidLabel, .place:where(.eig) .paidLabel {
+  display: flex;
+}
+:where(.eig) .place .price strong, .place:where(.eig) .price strong {
+  font-size: 21px;
+}
+:where(.eig) .place .actions, .place:where(.eig) .actions {
+  gap: 5px;
+}
+:where(.eig) .place .b, .place:where(.eig) .b {
+  padding-inline: 12px;
+}
+:where(.eig) .sk, .sk:where(.eig) {
+  height: 55px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+:where(.eig) [data-radix-portal], [data-radix-portal]:where(.eig) {
+  isolation: isolate;
+}
+:where(.eig) .panel, .panel:where(.eig) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 22px;
+  border: 1px solid var(--line);
+  width: min(500px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 92dvh;
+  border-radius: var(--r);
+  overflow-y: auto;
+  box-shadow: 0 20px 80px #130a0022;
+  overscroll-behavior: contain;
+}
+:where(.eig) .panel > *, .panel:where(.eig) > * {
+  flex-shrink: 0;
+}
+:where(.eig) .panel.sheet, .panel.sheet:where(.eig) {
+  width: min(420px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+}
+:where(.eig) .ptitle, .ptitle:where(.eig) {
+  font: 700 23px/1.18 var(--heading);
+  padding-right: 35px;
+  letter-spacing: -0.025em;
+}
+:where(.eig) .panel > button.absolute, .panel:where(.eig) > button.absolute {
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 1;
+}
+:where(.eig) .panel > button.absolute:hover, .panel:where(.eig) > button.absolute:hover {
+  background: var(--soft);
+}
+:where(.eig) .panel > button.absolute svg, .panel:where(.eig) > button.absolute svg {
+  width: 20px;
+  height: 20px;
+}
+:where(.eig) .panel.mobiel, .panel.mobiel:where(.eig) {
+  width: 414px;
+  padding: 10px 11px 11px;
+  border-radius: 17px;
+  max-height: 98dvh;
+  gap: 9px;
+}
+:where(.eig) .mobiel .ptitle, .mobiel:where(.eig) .ptitle {
+  font-size: 16px;
+  padding: 7px;
+}
+:where(.eig) .mobiel > button.absolute, .mobiel:where(.eig) > button.absolute {
+  top: 3px;
+}
+:where(.eig) .phoneFrame, .phoneFrame:where(.eig) {
+  display: block;
+  width: 390px;
+  height: min(844px, 100dvh - 82px);
+  border: 0;
+  background: var(--bg);
+  border-radius: 9px;
+}
+:where(.eig) .chips, .chips:where(.eig) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+:where(.eig) .chips .b, .chips:where(.eig) .b {
+  padding-inline: 12px;
+}
+:where(.eig) .panel .row, .panel:where(.eig) .row {
+  padding-block: 10px;
+  min-height: 46px;
+}
+:where(.eig) .panel .tabs, .panel:where(.eig) .tabs {
+  margin: 0;
+}
+:where(.eig) .panel .tabs .tab, .panel:where(.eig) .tabs .tab {
+  flex: 1;
+}
+:where(.eig) .command, .command:where(.eig) {
+  height: auto;
+  overflow: visible;
+}
+:where(.eig) .command [cmdk-input-wrapper], .command:where(.eig) [cmdk-input-wrapper] {
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+}
+:where(.eig) .command [cmdk-list], .command:where(.eig) [cmdk-list] {
+  max-height: 56dvh;
+  overscroll-behavior: contain;
+}
+:where(.eig) .command [cmdk-group-heading], .command:where(.eig) [cmdk-group-heading] {
+  padding: 14px 10px 5px;
+  color: var(--muted);
+  font: 700 13px var(--body);
+}
+:where(.eig) .command [cmdk-item], .command:where(.eig) [cmdk-item] {
+  cursor: pointer;
+  min-height: 46px;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+:where(.eig) .command [cmdk-item][data-selected='true'], .command:where(.eig) [cmdk-item][data-selected='true'] {
+  background: var(--peach);
+  color: var(--rust);
+}
+:where(.eig) .notice, .notice:where(.eig) {
+  position: fixed;
+  z-index: 100;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--card);
+  padding: 12px 19px;
+  font-weight: 600;
+  box-shadow: 0 4px 24px #0001;
+  max-width: 90vw;
+  width: max-content;
+  text-align: center;
+}
+@media (min-width: 1200px) {
+  :where(.eig) .hero .copy, .hero:where(.eig) .copy {
+    padding-right: 12px;
+  }
+  :where(.eig) .visibility .currentbox, .visibility:where(.eig) .currentbox {
+    position: relative;
+  }
+  :where(.eig) .public > .stack > .heading h1, .public:where(.eig) > .stack > .heading h1 {
+    font-size: 48px;
+  }
+  :where(.eig) .public .how, .public:where(.eig) .how {
+    margin-top: 56px;
+  }
+}
+@media (max-width: 1140px) {
+  :where(.eig) .publicbar,
+  .publicbar:where(.eig),
+  :where(.eig) .public,
+  .public:where(.eig),
+  :where(.eig) footer,
+  footer:where(.eig) {
+    width: calc(100% - 56px);
+  }
+  :where(.eig) .publicbar nav, .publicbar:where(.eig) nav {
+    gap: 14px;
+  }
+  :where(.eig) .hero, .hero:where(.eig) {
+    gap: 32px;
+  }
+  :where(.eig) .dashboard, .dashboard:where(.eig) {
+    --side: 212px;
+  }
+  :where(.eig) aside, aside:where(.eig) {
+    padding-inline: 10px;
+  }
+  :where(.eig) .chooser, .chooser:where(.eig) {
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  :where(.eig) .chooser span, .chooser:where(.eig) span {
+    font-size: 13px;
+  }
+  :where(.eig) .todaygrid,
+  .todaygrid:where(.eig),
+  :where(.eig) .gridtwo,
+  .gridtwo:where(.eig) {
+    grid-template-columns: 1.28fr 1fr;
+  }
+  :where(.eig) .visibility, .visibility:where(.eig) {
+    grid-template-columns: 1fr 1fr;
+  }
+  :where(.eig) .work .productGrid,
+  .work:where(.eig) .productGrid,
+  :where(.eig) .productGrid.four,
+  .productGrid.four:where(.eig) {
+    grid-template-columns: 1fr 1fr;
+  }
+  :where(.eig) .dashhead .b.plain, .dashhead:where(.eig) .b.plain {
+    font-size: 13px;
+  }
+  :where(.eig) .quick, .quick:where(.eig) {
+    width: auto;
+  }
+  :where(.eig) .brief, .brief:where(.eig) {
+    grid-template-columns: 1fr 24%;
+  }
+  :where(.eig) .brief .stack, .brief:where(.eig) .stack {
+    padding: 20px;
+  }
+  :where(.eig) .howgrid button, .howgrid:where(.eig) button {
+    padding: 18px 15px;
+    gap: 8px;
+  }
+  :where(.eig) .report > div + div, .report:where(.eig) > div + div {
+    padding-left: 10px;
+  }
+  :where(.eig) .boxtop, .boxtop:where(.eig) {
+    padding: 17px 17px 14px;
+  }
+  :where(.eig) .inner, .inner:where(.eig) {
+    padding: 0 17px 14px;
+  }
+}
+@media (max-width: 970px) {
+  :where(.eig) .publichead .desktop,
+  .publichead:where(.eig) .desktop,
+  :where(.eig) .dashhead .desktop,
+  .dashhead:where(.eig) .desktop {
+    display: none;
+  }
+  :where(.eig) .dashhead .mobile, .dashhead:where(.eig) .mobile {
+    display: block;
+  }
+  :where(.eig) .dashhead .chooser, .dashhead:where(.eig) .chooser {
+    display: none;
+  }
+  :where(.eig) .hero, .hero:where(.eig) {
+    gap: 22px;
+  }
+  :where(.eig) .hero .copy > p, .hero:where(.eig) .copy > p {
+    font-size: 17px;
+  }
+  :where(.eig) .hero h1, .hero:where(.eig) h1 {
+    font-size: 48px;
+  }
+  :where(.eig) .hero .claimsearch, .hero:where(.eig) .claimsearch {
+    flex-direction: column;
+  }
+  :where(.eig) .art, .art:where(.eig) {
+    height: 410px;
+  }
+  :where(.eig) .gridtwo,
+  .gridtwo:where(.eig),
+  :where(.eig) .todaygrid,
+  .todaygrid:where(.eig) {
+    grid-template-columns: 1fr;
+  }
+  :where(.eig) .howgrid,
+  .howgrid:where(.eig),
+  :where(.eig) .productGrid,
+  .productGrid:where(.eig) {
+    grid-template-columns: 1fr 1fr;
+  }
+  :where(.eig) .dashboard, .dashboard:where(.eig) {
+    --side: 202px;
+  }
+  :where(.eig) .answerblock, .answerblock:where(.eig) {
+    display: grid;
+  }
+  :where(.eig) .noteinfo, .noteinfo:where(.eig) {
+    max-width: none;
+  }
+  :where(.eig) .dashhead, .dashhead:where(.eig) {
+    height: 64px;
+  }
+  :where(.eig) .dashhead .demobtn, .dashhead:where(.eig) .demobtn {
+    display: inline-flex;
+  }
+  :where(.eig) .brief, .brief:where(.eig) {
+    grid-template-columns: 1fr 35%;
+  }
+  :where(.eig) .visibility > .stack:first-child, .visibility:where(.eig) > .stack:first-child {
+    display: contents;
+  }
+  :where(.eig) .visibility > .stack:first-child > .box:nth-child(2), .visibility:where(.eig) > .stack:first-child > .box:nth-child(2) {
+    order: 3;
+  }
+  :where(.eig) .visibility > .stack:last-child, .visibility:where(.eig) > .stack:last-child {
+    order: 2;
+  }
+  :where(.eig) .visibility .currentbox, .visibility:where(.eig) .currentbox {
+    order: 1;
+  }
+  :where(.eig) .howgrid > button:last-child, .howgrid:where(.eig) > button:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  :where(.eig) .publicbar,
+  .publicbar:where(.eig),
+  :where(.eig) .public,
+  .public:where(.eig),
+  :where(.eig) footer,
+  footer:where(.eig) {
+    width: calc(100% - 36px);
+  }
+  :where(.eig) .publicbar, .publicbar:where(.eig) {
+    height: 65px;
+  }
+  :where(.eig) .public, .public:where(.eig) {
+    padding: 24px 0 40px;
+  }
+  :where(.eig) .logo img, .logo:where(.eig) img {
+    width: 125px;
+    height: 39px;
+  }
+  :where(.eig) .publichead .actions, .publichead:where(.eig) .actions {
+    gap: 1px;
+  }
+  :where(.eig) .b.demobtn, .b.demobtn:where(.eig) {
+    font-size: 13px;
+    padding: 0 6px;
+    gap: 6px;
+    font-weight: 600;
+  }
+  :where(.eig) .hero, .hero:where(.eig) {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    padding: 6px 0;
+  }
+  :where(.eig) .hero .copy, .hero:where(.eig) .copy {
+    padding: 0;
+    width: 100%;
+  }
+  :where(.eig) .hero .copy > p, .hero:where(.eig) .copy > p {
+    line-height: 1.45;
+    font-size: 16px;
+    max-width: none;
+  }
+  :where(.eig) .hero h1, .hero:where(.eig) h1 {
+    font-size: clamp(38px, 11.5vw, 57px);
+    margin: 14px 0;
+  }
+  :where(.eig) .hero .kicker, .hero:where(.eig) .kicker {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  :where(.eig) .hero .claimsearch, .hero:where(.eig) .claimsearch {
+    padding: 0;
+    gap: 9px;
+    margin: 20px 0 9px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  :where(.eig) .claimsearch:focus-within, .claimsearch:focus-within:where(.eig) {
+    box-shadow: none;
+  }
+  :where(.eig) .claimsearch label, .claimsearch:where(.eig) label {
+    background: var(--card);
+    border: 1px solid var(--stroke);
+    border-radius: 10px;
+    min-height: 50px;
+    padding: 0 12px;
+  }
+  :where(.eig) .claimsearch label:focus-within, .claimsearch:where(.eig) label:focus-within {
+    box-shadow: 0 0 0 2px var(--rust);
+  }
+  :where(.eig) .claimsearch .b, .claimsearch:where(.eig) .b {
+    height: 50px;
+  }
+  :where(.eig) .proofline, .proofline:where(.eig) {
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 4px;
+  }
+  :where(.eig) .proofline svg, .proofline:where(.eig) svg {
+    width: 14px;
+  }
+  :where(.eig) .art, .art:where(.eig) {
+    width: 100%;
+    height: clamp(245px, 70vw, 336px);
+  }
+  :where(.eig) .queryphoto, .queryphoto:where(.eig) {
+    top: 14px;
+    left: 14px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  :where(.eig) .floating, .floating:where(.eig) {
+    bottom: 14px;
+    left: 14px;
+    padding: 9px;
+    right: 14px;
+    gap: 12px;
+  }
+  :where(.eig) .floating img, .floating:where(.eig) img {
+    width: 62px;
+    height: 62px;
+  }
+  :where(.eig) .floating > svg, .floating:where(.eig) > svg {
+    margin-left: auto;
+  }
+  :where(.eig) .floating b, .floating:where(.eig) b {
+    font-size: 16px;
+  }
+  :where(.eig) .floating small, .floating:where(.eig) small {
+    margin: 0 0 3px;
+  }
+  :where(.eig) .how, .how:where(.eig) {
+    margin: 28px 0;
+  }
+  :where(.eig) .how h2, .how:where(.eig) h2 {
+    font-size: 27px;
+    margin-bottom: 15px;
+  }
+  :where(.eig) .howgrid,
+  .howgrid:where(.eig),
+  :where(.eig) .splitgrid,
+  .splitgrid:where(.eig),
+  :where(.eig) .productGrid,
+  .productGrid:where(.eig),
+  :where(.eig) .productGrid.four,
+  .productGrid.four:where(.eig),
+  :where(.eig) .work .productGrid,
+  .work:where(.eig) .productGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  :where(.eig) .howgrid button, .howgrid:where(.eig) button {
+    padding: 19px;
+    gap: 12px;
+  }
+  :where(.eig) .bottomPublic, .bottomPublic:where(.eig) {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+    gap: 15px;
+  }
+  :where(.eig) .bottomPublic .b, .bottomPublic:where(.eig) .b {
+    width: 100%;
+  }
+  :where(.eig) footer, footer:where(.eig) {
+    gap: 10px;
+  }
+  :where(.eig) footer > div, footer:where(.eig) > div {
+    gap: 10px;
+    font-size: 11px;
+  }
+  :where(.eig) footer .link, footer:where(.eig) .link {
+    font-size: 13px;
+  }
+  :where(.eig) .inviteTop, .inviteTop:where(.eig) {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.eig) .inviteImg, .inviteImg:where(.eig) {
+    height: 148px;
+  }
+  :where(.eig) .inviteTop .pad,
+  .inviteTop:where(.eig) .pad,
+  :where(.eig) .pad,
+  .pad:where(.eig) {
+    padding: 18px;
+  }
+  :where(.eig) .inviteTop .b, .inviteTop:where(.eig) .b {
+    width: 100%;
+  }
+  :where(.eig) .inviteTop .mt, .inviteTop:where(.eig) .mt {
+    margin-top: 14px;
+  }
+  :where(.eig) .claim .pad, .claim:where(.eig) .pad {
+    padding: 17px;
+  }
+  :where(.eig) .positions,
+  .positions:where(.eig),
+  :where(.eig) .box .pad.checks,
+  .box:where(.eig) .pad.checks {
+    padding-inline: 16px;
+  }
+  :where(.eig) .positions, .positions:where(.eig) {
+    font-size: 14px;
+  }
+  :where(.eig) .claim h1,
+  .claim:where(.eig) h1,
+  :where(.eig) .narrow.medium h1,
+  .narrow.medium:where(.eig) h1 {
+    font-size: 26px;
+  }
+  :where(.eig) .narrow.claim, .narrow.claim:where(.eig) {
+    margin-top: -17px;
+  }
+  :where(.eig) .steps, .steps:where(.eig) {
+    margin: 7px 0 14px;
+    gap: 5px;
+  }
+  :where(.eig) .steps span, .steps:where(.eig) span {
+    font-size: 12px;
+    gap: 5px;
+  }
+  :where(.eig) .claim .cols, .claim:where(.eig) .cols {
+    grid-template-columns: 1fr;
+  }
+  :where(.eig) .public .productName, .public:where(.eig) .productName {
+    align-items: center;
+  }
+  :where(.eig) .dashboard, .dashboard:where(.eig) {
+    --side: 0px;
+  }
+  :where(.eig) .dashboard aside, .dashboard:where(.eig) aside {
+    display: none;
+  }
+  :where(.eig) .dashhead, .dashhead:where(.eig) {
+    padding: 0 9px 0 13px;
+    height: 67px;
+    gap: 0;
+  }
+  :where(.eig) .dashhead .chooser, .dashhead:where(.eig) .chooser {
+    display: flex;
+    border: 0;
+    padding: 0;
+    gap: 7px;
+  }
+  :where(.eig) .dashhead .chooser img, .dashhead:where(.eig) .chooser img {
+    width: 34px;
+    height: 34px;
+  }
+  :where(.eig) .dashhead .chooser > span, .dashhead:where(.eig) .chooser > span {
+    max-width: 36vw;
+  }
+  :where(.eig) .dashhead .chooser small, .dashhead:where(.eig) .chooser small {
+    font-size: 11px;
+  }
+  :where(.eig) .dashhead .actions, .dashhead:where(.eig) .actions {
+    gap: 0;
+  }
+  :where(.eig) .dashhead .demobtn, .dashhead:where(.eig) .demobtn {
+    font-size: 0;
+    gap: 0;
+    height: 44px;
+    width: 44px;
+  }
+  :where(.eig) .dashhead .demobtn svg, .dashhead:where(.eig) .demobtn svg {
+    height: 19px;
+    width: 19px;
+  }
+  :where(.eig) .innerwork, .innerwork:where(.eig) {
+    padding: 20px 15px calc(110px + env(safe-area-inset-bottom));
+  }
+  :where(.eig) .innerwork > .narrow, .innerwork:where(.eig) > .narrow {
+    margin-top: 0;
+  }
+  :where(.eig) .heading, .heading:where(.eig) {
+    margin-bottom: 16px;
+    gap: 5px;
+  }
+  :where(.eig) .heading p, .heading:where(.eig) p {
+    font-size: 13px;
+  }
+  :where(.eig) .heading h1, .heading:where(.eig) h1 {
+    font-size: 30px;
+  }
+  :where(.eig) .bottomnav, .bottomnav:where(.eig) {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    z-index: 12;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 20px #00000005;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  :where(.eig) .bottomnav .major, .bottomnav:where(.eig) .major {
+    display: grid;
+    grid-template-columns: 0.94fr 1.08fr 0.8fr 0.98fr 1.2fr;
+    gap: 0;
+  }
+  :where(.eig) .major button, .major:where(.eig) button {
+    padding: 10px 1px 9px;
+    gap: 5px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 65px;
+    text-align: center;
+    font-size: clamp(10px, 2.82vw, 13px);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    border-radius: 0;
+  }
+  :where(.eig) .major button[aria-current='page'], .major:where(.eig) button[aria-current='page'] {
+    background: transparent;
+    box-shadow: inset 0 3px var(--orange);
+  }
+  :where(.eig) .major button b, .major:where(.eig) button b {
+    position: absolute;
+    top: 4px;
+    right: 12%;
+    border-radius: 50%;
+    min-width: 16px;
+    font-size: 10px;
+    padding: 2px 4px;
+    background: var(--rust);
+    color: var(--card);
+  }
+  :where(.eig) .todaygrid,
+  .todaygrid:where(.eig),
+  :where(.eig) .todaygrid .stack,
+  .todaygrid:where(.eig) .stack,
+  :where(.eig) .gridtwo,
+  .gridtwo:where(.eig) {
+    gap: 14px;
+  }
+  :where(.eig) .todaygrid > .stack, .todaygrid:where(.eig) > .stack {
+    display: contents;
+  }
+  :where(.eig) .todaygrid .brief, .todaygrid:where(.eig) .brief {
+    order: 1;
+  }
+  :where(.eig) .todaygrid > .stack:nth-child(2) > .box:first-child, .todaygrid:where(.eig) > .stack:nth-child(2) > .box:first-child {
+    order: 2;
+  }
+  :where(.eig) .todaygrid .box, .todaygrid:where(.eig) .box {
+    order: 3;
+  }
+  :where(.eig) .brief, .brief:where(.eig) {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  :where(.eig) .brief img, .brief:where(.eig) img {
+    position: absolute;
+    right: 16px;
+    top: 15px;
+    height: 55px;
+    width: 55px;
+    border-radius: 10px;
+  }
+  :where(.eig) .brief .stack, .brief:where(.eig) .stack {
+    padding: 18px;
+    gap: 11px;
+  }
+  :where(.eig) .brief h2, .brief:where(.eig) h2 {
+    font-size: 25px;
+    padding-right: 59px;
+    text-wrap: balance;
+  }
+  :where(.eig) .brief .b,
+  .brief:where(.eig) .b,
+  :where(.eig) .empty .b,
+  .empty:where(.eig) .b {
+    width: 100%;
+  }
+  :where(.eig) .report, .report:where(.eig) {
+    gap: 4px;
+  }
+  :where(.eig) .report strong, .report:where(.eig) strong {
+    font-size: 25px;
+  }
+  :where(.eig) .report small,
+  .report:where(.eig) small,
+  :where(.eig) .report.compact small,
+  .report.compact:where(.eig) small {
+    font-size: 11.5px;
+  }
+  :where(.eig) .report > div + div, .report:where(.eig) > div + div {
+    padding-left: 8px;
+  }
+  :where(.eig) .boxtop, .boxtop:where(.eig) {
+    padding: 16px 16px 12px;
+  }
+  :where(.eig) .boxtop h2, .boxtop:where(.eig) h2 {
+    font-size: 19px;
+  }
+  :where(.eig) .boxtop small, .boxtop:where(.eig) small {
+    font-size: 12px;
+  }
+  :where(.eig) .inner, .inner:where(.eig) {
+    padding: 0 16px 12px;
+  }
+  :where(.eig) .tab,
+  .tab:where(.eig),
+  :where(.eig) .tab[data-state='active'],
+  .tab[data-state='active']:where(.eig) {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  :where(.eig) .tabs, .tabs:where(.eig) {
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  :where(.eig) .answerblock, .answerblock:where(.eig) {
+    padding: 19px;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  :where(.eig) .noteinfo, .noteinfo:where(.eig) {
+    font-size: 13px;
+    padding: 12px;
+  }
+  :where(.eig) .review, .review:where(.eig) {
+    padding: 16px;
+  }
+  :where(.eig) .review > .b, .review:where(.eig) > .b {
+    width: 100%;
+  }
+  :where(.eig) .place, .place:where(.eig) {
+    padding: 14px 0;
+  }
+  :where(.eig) .place .b, .place:where(.eig) .b {
+    padding-inline: 9px;
+    font-size: 13px;
+    flex: 1;
+  }
+  :where(.eig) .place .split, .place:where(.eig) .split {
+    gap: 4px;
+  }
+  :where(.eig) .currentbox .price strong,
+  .currentbox:where(.eig) .price strong,
+  :where(.eig) .place .price strong,
+  .place:where(.eig) .price strong {
+    font-size: 19px;
+  }
+  :where(.eig) .currentbox .price small,
+  .currentbox:where(.eig) .price small,
+  :where(.eig) .place .price small,
+  .place:where(.eig) .price small,
+  :where(.eig) .bidnote .price small,
+  .bidnote:where(.eig) .price small {
+    font-size: 11px;
+  }
+  :where(.eig) .currentbox .inner > .split, .currentbox:where(.eig) .inner > .split {
+    gap: 2px 5px;
+  }
+  :where(.eig) .currentbox .tag, .currentbox:where(.eig) .tag {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  :where(.eig) .currentbox .paidLabel .link, .currentbox:where(.eig) .paidLabel .link {
+    font-size: 11px;
+  }
+  :where(.eig) .rpanel, .rpanel:where(.eig) {
+    margin-top: 10px;
+    padding: 11px;
+  }
+  :where(.eig) .innerwork .narrow > .heading, .innerwork:where(.eig) .narrow > .heading {
+    margin-top: 0;
+  }
+  :where(.eig) .innerwork .narrow.medium > .link, .innerwork:where(.eig) .narrow.medium > .link {
+    margin-bottom: -7px;
+  }
+  :where(.eig) .panel, .panel:where(.eig) {
+    padding: 18px;
+    gap: 12px;
+  }
+  :where(.eig) .panel .actions, .panel:where(.eig) .actions {
+    gap: 4px;
+  }
+  :where(.eig) .panel .actions .b, .panel:where(.eig) .actions .b {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  :where(.eig) .panel .ptitle, .panel:where(.eig) .ptitle {
+    font-size: 21px;
+  }
+  :where(.eig) .panel.mobiel, .panel.mobiel:where(.eig) {
+    max-width: 100vw;
+  }
+  :where(.eig) .phoneFrame, .phoneFrame:where(.eig) {
+    max-width: 100%;
+  }
+  :where(.eig) .panel.sheet, .panel.sheet:where(.eig) {
+    padding: 20px 17px 34px;
+  }
+  :where(.eig) .notice, .notice:where(.eig) {
+    bottom: calc(81px + env(safe-area-inset-bottom));
+    font-size: 14px;
+  }
+  :where(.eig) .bidnote, .bidnote:where(.eig) {
+    gap: 6px;
+    padding: 12px;
+  }
+  :where(.eig) .bidnote .price strong, .bidnote:where(.eig) .price strong {
+    font-size: 20px;
+  }
+  :where(.eig) .founding, .founding:where(.eig) {
+    padding: 14px;
+  }
+  :where(.eig) .product, .product:where(.eig) {
+    padding: 17px;
+  }
+  :where(.eig) .pending .pad, .pending:where(.eig) .pad {
+    gap: 13px;
+  }
+  :where(.eig) .chips, .chips:where(.eig) {
+    gap: 8px;
+  }
+  :where(.eig) .panel.demo .b, .panel.demo:where(.eig) .b {
+    flex: 1 0 auto;
+  }
+}
+@media (max-width: 365px) {
+  :where(.eig) .publicbar,
+  .publicbar:where(.eig),
+  :where(.eig) .public,
+  .public:where(.eig),
+  :where(.eig) footer,
+  footer:where(.eig) {
+    width: calc(100% - 28px);
+  }
+  :where(.eig) .logo img, .logo:where(.eig) img {
+    width: 100px;
+  }
+  :where(.eig) .hero h1, .hero:where(.eig) h1 {
+    font-size: 36px;
+  }
+  :where(.eig) .proofline, .proofline:where(.eig) {
+    font-size: 11px;
+  }
+  :where(.eig) .tag, .tag:where(.eig) {
+    font-size: 11px;
+  }
+  :where(.eig) .innerwork, .innerwork:where(.eig) {
+    padding-inline: 10px;
+  }
+  :where(.eig) .heading h1, .heading:where(.eig) h1 {
+    font-size: 26px;
+  }
+  :where(.eig) .tabs, .tabs:where(.eig) {
+    gap: 7px;
+  }
+  :where(.eig) .tab,
+  .tab:where(.eig),
+  :where(.eig) .tab[data-state='active'],
+  .tab[data-state='active']:where(.eig) {
+    font-size: 12px;
+  }
+  :where(.eig) .report.compact small,
+  .report.compact:where(.eig) small,
+  :where(.eig) .report small,
+  .report:where(.eig) small {
+    font-size: 10.5px;
+  }
+  :where(.eig) .major button, .major:where(.eig) button {
+    font-size: 9.5px;
+  }
+  :where(.eig) .currentbox .inner > .split, .currentbox:where(.eig) .inner > .split {
+    gap: 2px;
+  }
+  :where(.eig) .currentbox .inner, .currentbox:where(.eig) .inner {
+    padding-inline: 12px;
+  }
+  :where(.eig) .place .b, .place:where(.eig) .b {
+    font-size: 12px;
+  }
+  :where(.eig) .dashhead .chooser img, .dashhead:where(.eig) .chooser img {
+    display: none;
+  }
+  :where(.eig) .hero .copy > p, .hero:where(.eig) .copy > p {
+    font-size: 15px;
+  }
+  :where(.eig) .floating img, .floating:where(.eig) img {
+    width: 48px;
+    height: 55px;
+  }
+  :where(.eig) .panel .actions .b, .panel:where(.eig) .actions .b {
+    padding-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.eig),
+  :where(.eig) *,
+  :where(.eig) *::before,
+  *:where(.eig)::before,
+  :where(.eig) *::after,
+  *:where(.eig)::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:where(.eig) .publicProof, .publicProof:where(.eig) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 32px;
+}
+:where(.eig) .publicProof p, .publicProof:where(.eig) p {
+  max-width: 475px;
+  margin-top: 8px;
+}
+:where(.eig) .priceTable th,
+.priceTable:where(.eig) th,
+:where(.eig) .priceTable td,
+.priceTable:where(.eig) td {
+  vertical-align: middle;
+  text-align: left;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+:where(.eig) .priceTable tr:last-child td,
+.priceTable:where(.eig) tr:last-child td,
+:where(.eig) .priceTable tbody tr:last-child th,
+.priceTable:where(.eig) tbody tr:last-child th {
+  border-bottom: none;
+}
+:where(.eig) .priceTable thead th, .priceTable:where(.eig) thead th {
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-block: 11px;
+}
+:where(.eig) .priceTable tbody th, .priceTable:where(.eig) tbody th {
+  width: 24%;
+}
+:where(.eig) .priceTable td:nth-child(3), .priceTable:where(.eig) td:nth-child(3) {
+  width: 22%;
+}
+:where(.eig) .priceTable td:last-child, .priceTable:where(.eig) td:last-child {
+  width: 140px;
+}
+:where(.eig) .priceTable .price strong, .priceTable:where(.eig) .price strong {
+  font-size: 20px;
+}
+:where(.eig) .priceTable td:last-child .b, .priceTable:where(.eig) td:last-child .b {
+  width: 100%;
+}
+:where(.eig) .priceTable .b, .priceTable:where(.eig) .b {
+  white-space: nowrap;
+}
+:where(.eig) .priceTable .paidLabel, .priceTable:where(.eig) .paidLabel {
+  margin-bottom: -7px;
+}
+:where(.eig) .priceTable .link, .priceTable:where(.eig) .link {
+  min-width: 44px;
+}
+:where(.eig) .tag:hover, .tag:hover:where(.eig) {
+  background: var(--soft);
+}
+:where(.eig) .tag.green:hover, .tag.green:hover:where(.eig) {
+  background: var(--mint);
+}
+:where(.eig) .tag.warm:hover, .tag.warm:hover:where(.eig) {
+  background: var(--peach);
+}
+:where(.eig) .tag.ochre:hover, .tag.ochre:hover:where(.eig) {
+  background: var(--cream);
+}
+:where(.eig) .tag.blue:hover, .tag.blue:hover:where(.eig) {
+  background: var(--ice);
+}
+@media (max-width: 970px) {
+  :where(.eig) .publicProof, .publicProof:where(.eig) {
+    gap: 20px;
+  }
+  :where(.eig) .priceTable table,
+  .priceTable:where(.eig) table,
+  :where(.eig) .priceTable tbody,
+  .priceTable:where(.eig) tbody {
+    display: block;
+  }
+  :where(.eig) .priceTable thead, .priceTable:where(.eig) thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :where(.eig) .priceTable tbody tr, .priceTable:where(.eig) tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  :where(.eig) .priceTable tr:last-child, .priceTable:where(.eig) tr:last-child {
+    border: 0;
+  }
+  :where(.eig) .priceTable tbody tr th,
+  .priceTable:where(.eig) tbody tr th,
+  :where(.eig) .priceTable tbody tr td,
+  .priceTable:where(.eig) tbody tr td,
+  :where(.eig) .priceTable td:nth-child(3),
+  .priceTable:where(.eig) td:nth-child(3),
+  :where(.eig) .priceTable td:last-child,
+  .priceTable:where(.eig) td:last-child {
+    width: auto;
+    border: 0;
+    padding: 0;
+  }
+  :where(.eig) .priceTable th,
+  .priceTable:where(.eig) th,
+  :where(.eig) .priceTable td:nth-child(2),
+  .priceTable:where(.eig) td:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  :where(.eig) .priceTable h3, .priceTable:where(.eig) h3 {
+    margin-right: 12px;
+    display: inline;
+  }
+  :where(.eig) .priceTable .paidLabel, .priceTable:where(.eig) .paidLabel {
+    margin: 0;
+  }
+  :where(.eig) .priceTable .b, .priceTable:where(.eig) .b {
+    padding-inline: 10px;
+  }
+  :where(.eig) .priceTable .price strong, .priceTable:where(.eig) .price strong {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px) {
+  :where(.eig) .publicProof, .publicProof:where(.eig) {
+    grid-template-columns: 1fr;
+  }
+  :where(.eig) .priceTable tbody tr, .priceTable:where(.eig) tbody tr {
+    padding: 16px;
+  }
+  :where(.eig) .public .productName, .public:where(.eig) .productName {
+    align-items: flex-start;
+  }
+}
+:where(.eig) .statusline, .statusline:where(.eig) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 3px 14px;
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  gap: 10px;
+}

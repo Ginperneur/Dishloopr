@@ -1,76 +1,53 @@
-import { useState, useEffect, type ReactNode } from 'react';
-import { Navigate, Link, useSearchParams } from 'react-router-dom';
+// Owner dashboard in the approved mockup layout (handover Dishloopr-Eigenaren): five places with their
+// own URL under /eigenaar, a sidebar on desktop, a bottom bar on mobile and one searchable function list
+// (hamburger and Cmd+K). Every function of the previous dashboard is reachable from here; data, rights
+// and payments go through the same components and server functions as before.
+import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { Navigate, Link, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import {
-  Eye,
-  MousePointer,
-  Globe,
-  Phone,
-  MapPin,
-  Star,
-  MessageSquare,
-  Trophy,
-  Store,
-  ExternalLink,
-  Sparkles,
-  Crown,
-  Zap,
-  Gauge,
-  UtensilsCrossed,
-  Shield,
-  AlertTriangle,
-  Check,
-  Image,
-  Clock,
-  TrendingUp,
-  BarChart3,
-  Megaphone,
-  FileText,
-  Rocket,
-  PartyPopper,
-  Instagram,
-  ChevronsUpDown,
-  Plug,
-  HelpCircle,
-  Search,
-  Settings,
-  CalendarCheck,
-  Languages,
-  Link2,
-  QrCode,
-  Tag,
-  Ticket,
-  Wand2,
+  ArrowRight, Bell, Bookmark, BookOpen, CalendarDays, Camera, ChartNoAxesColumn, ChartSpline, CheckCircle2,
+  ChevronRight, ChevronsUpDown, Circle, Info, MousePointerClick, CircleCheck, Clock3, Eye, HelpCircle, House, Layers3,
+  LockKeyhole, Megaphone, Menu, MessageSquareText, Moon, QrCode, ReceiptText, Search, Settings,
+  RefreshCw, ShieldCheck, Store, Sun, Tag as TagIcon, UserRound, Users, Utensils, BadgeCheck,
 } from 'lucide-react';
-import { MyPackagesCard } from '@/components/owner/MyPackagesCard';
-import { OwnerCollectionStatus } from '@/components/owner/OwnerCollectionStatus';
-import { UitgelichtOffers } from '@/components/owner/UitgelichtOffers';
-import { ProGrowthInsights } from '@/components/owner/ProGrowthInsights';
-import { Layout } from '@/components/layout/Layout';
+import { toast } from 'sonner';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { OwnerSidebar } from '@/components/owner/OwnerSidebar';
-import { OwnerCommandPalette } from '@/components/owner/OwnerCommandPalette';
-import { OwnerDashboardSkeleton } from '@/components/owner/OwnerDashboardSkeleton';
-import { OwnerTabHeader } from '@/components/owner/OwnerTabHeader';
-import { OwnerHelpDialog } from '@/components/owner/OwnerHelpDialog';
-import { cn } from '@/lib/utils';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { useAuth } from '@/contexts/AuthContext';
-import { useOwnerDashboard } from '@/hooks/useOwnerDashboard';
+import { useOwnerDashboard, type ReviewWithProfile } from '@/hooks/useOwnerDashboard';
 import { useRestaurantClaims } from '@/hooks/useRestaurantClaims';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
-import { toast } from 'sonner';
+import { useOwnerTier } from '@/hooks/useOwnerTier';
+import { useMarketInsights } from '@/hooks/useMarketInsights';
+import { useRestaurantDishes } from '@/hooks/useRestaurantDishes';
 import { supabase } from '@/integrations/supabase/client';
-import { StatCard } from '@/components/owner/StatCard';
-import { ReviewCard } from '@/components/owner/ReviewCard';
+import { pageTasks, type PageTask } from '@/lib/pageScore';
+import { ownerFirstName, safePercent } from '@/lib/ownerFormat';
+import { sellsWebPackages } from '@/lib/native';
+import { sellsProInApp } from '@/lib/storePro';
+import { optimizedImage } from '@/lib/imageUrl';
+import {
+  ANALYTICS, CONTENT, KEYWORDS, KNOWN, OTHER, PAGES, SUBNAV, areaOf, needsWeb, pathOf, resolveKey, titleOf, type Area,
+} from '@/lib/eigenaarNav';
+import { type ClaimPermissions, isClaimInReview } from '@/types/claims';
+import { B, Box, EmptyState, Heading, Icon, Lines, Photo, Row, Tag, TabsBar, To } from '@/components/eigenaar/ui';
+import { ReplyDialog, ReviewItem } from '@/components/eigenaar/Reviews';
+import { BekendOm } from '@/components/eigenaar/BekendOm';
+import '@/components/eigenaar/eigenaar.css';
+import '@/components/eigenaar/eigenaar-app.css';
+import logoLight from '@/assets/dishloopr-logo-wordmark.png';
+import logoDark from '@/assets/dishloopr-logo-wordmark-dark.png';
+
+import { OwnerDashboardSkeleton } from '@/components/owner/OwnerDashboardSkeleton';
+import { OwnerContactCard } from '@/components/owner/OwnerContactCard';
+import { NotificationBell } from '@/components/owner/NotificationBell';
+import { QuickShareMenu } from '@/components/owner/QuickShareMenu';
+import { PagePreviewCard } from '@/components/owner/PagePreviewCard';
+import { PackagesSummary, usePackageLines } from '@/components/owner/PackagesSummary';
 import { AnalyticsTab } from '@/components/owner/AnalyticsTab';
 import { SpotlightBooking } from '@/components/owner/SpotlightBooking';
 import { PaidPlacementReport } from '@/components/owner/PaidPlacementReport';
@@ -80,22 +57,18 @@ import { OptimizationDashboard } from '@/components/optimization/OptimizationDas
 import { SimulationMode } from '@/components/optimization/SimulationMode';
 import { DishAnalytics } from '@/components/owner/DishAnalytics';
 import { SearchRanking } from '@/components/owner/SearchRanking';
-import { ClaimStatusBadge } from '@/components/claims/ClaimStatusBadge';
 import { MenuItemsManager } from '@/components/admin/MenuItemsManager';
 import { OwnerMenuUpload } from '@/components/owner/OwnerMenuUpload';
-import { OwnerHiddenNotice } from '@/components/owner/OwnerHiddenNotice';
-import { LockedFeatureOverlay } from '@/components/claims/LockedFeatureOverlay';
-import { VerificationRequiredDialog } from '@/components/claims/VerificationRequiredDialog';
 import { DishConfirmation } from '@/components/owner/DishConfirmation';
 import { TagRequestForm } from '@/components/owner/TagRequestForm';
 import { TagManager } from '@/components/owner/TagManager';
 import { RestaurantImageUpload } from '@/components/admin/RestaurantImageUpload';
-import { DailyBriefing } from '@/components/owner/DailyBriefing';
 import { ReviewIntelligence } from '@/components/owner/ReviewIntelligence';
 import { NeighborhoodAnalysis } from '@/components/owner/NeighborhoodAnalysis';
 import { PeakHoursInsight } from '@/components/owner/PeakHoursInsight';
 import { PromotionROI } from '@/components/owner/PromotionROI';
 import { OwnerEventsManager } from '@/components/owner/OwnerEventsManager';
+import { EventsCalendarView } from '@/components/owner/EventsCalendarView';
 import { SocialLinksManager } from '@/components/owner/SocialLinksManager';
 import { ReservationLinkManager } from '@/components/owner/ReservationLinkManager';
 import { ReservationIntegrations } from '@/components/owner/ReservationIntegrations';
@@ -105,8 +78,6 @@ import { InvoicesTab } from '@/components/owner/InvoicesTab';
 import { QRCodeGenerator } from '@/components/owner/QRCodeGenerator';
 import { CompetitorBenchmark } from '@/components/owner/CompetitorBenchmark';
 import { DealsManager } from '@/components/owner/DealsManager';
-import { NotificationBell } from '@/components/owner/NotificationBell';
-import { QuickShareMenu } from '@/components/owner/QuickShareMenu';
 import { WeeklyReportToggle } from '@/components/owner/WeeklyReportToggle';
 import { AnomalyAlertToggle } from '@/components/owner/AnomalyAlertToggle';
 import { EventReportToggle } from '@/components/owner/EventReportToggle';
@@ -125,88 +96,84 @@ import { PromoCodesManager } from '@/components/owner/PromoCodesManager';
 import { LoyaltyProgramManager } from '@/components/owner/LoyaltyProgramManager';
 import { SocialPostGenerator } from '@/components/owner/SocialPostGenerator';
 import { UpgradeToProCard } from '@/components/owner/UpgradeToProCard';
-import { ProPaywall } from '@/components/owner/ProPaywall';
-import { ProUpsellBanner } from '@/components/owner/ProUpsellBanner';
-import { OwnerTour } from '@/components/owner/OwnerTour';
-import { useOwnerTier } from '@/hooks/useOwnerTier';
+import { ProSubscriptionCard } from '@/components/owner/ProSubscriptionCard';
+import { ProGrowthInsights } from '@/components/owner/ProGrowthInsights';
 import { OpeningHoursExceptions } from '@/components/owner/OpeningHoursExceptions';
-import { OwnerContactCard } from '@/components/owner/OwnerContactCard';
 import { MultiLanguageProfile } from '@/components/owner/MultiLanguageProfile';
 import { BasicInfoEditor } from '@/components/owner/BasicInfoEditor';
 import { ParkingEditor } from '@/components/restaurant/ParkingEditor';
 import { CrossPromotionManager } from '@/components/owner/CrossPromotionManager';
 import { BestTimeToPost } from '@/components/owner/BestTimeToPost';
 import { LostToCompetitor } from '@/components/owner/LostToCompetitor';
-import { EventsCalendarView } from '@/components/owner/EventsCalendarView';
 import { ContactDetailsEditor } from '@/components/owner/ContactDetailsEditor';
-import { PagePreviewCard } from '@/components/owner/PagePreviewCard';
-import { PageScoreCard } from '@/components/owner/PageScoreCard';
-import { PackagesSummary } from '@/components/owner/PackagesSummary';
 import { AccountSettings } from '@/components/owner/AccountSettings';
-import { useMarketInsights } from '@/hooks/useMarketInsights';
-import { useRestaurantDishes } from '@/hooks/useRestaurantDishes';
-import { type ClaimPermissions, isClaimInReview } from '@/types/claims';
+import { MyPackagesCard } from '@/components/owner/MyPackagesCard';
+import { OwnerCollectionStatus } from '@/components/owner/OwnerCollectionStatus';
+import { UitgelichtOffers } from '@/components/owner/UitgelichtOffers';
 import { PendingClaimCodes } from '@/components/claims/PendingClaimCodes';
-import { OWNER_TABS, resolveOwnerTab, type OwnerTab } from '@/lib/ownerTabs';
-import { pageTasks, type PageTask } from '@/lib/pageScore';
-import { ownerFirstName, safePercent } from '@/lib/ownerFormat';
-import { sellsWebPackages } from '@/lib/native';
+import { OwnerTour } from '@/components/owner/OwnerTour';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the screens read many optional restaurant columns
+type AnyRestaurant = Record<string, any>;
+type Act = [string, string, () => void];
+const NAV_ICONS: Record<Area, typeof House> = {
+  vandaag: House, pagina: Store, gasten: MessageSquareText, resultaat: ChartNoAxesColumn, zichtbaarheid: Megaphone, instellingen: Settings,
+};
+// Page-score tasks open the screen where they are done.
+const TASK_KEY: Record<string, string> = {
+  dishes: 'upload', suggested: 'pagina', photos: 'fotos', hours: 'tijden', contact: 'profiel', description: 'profiel', social: 'sociaal', reviews: 'gasten',
+};
+// Query parameters that Stripe, mails and native returns add; they are handled once and then dropped.
+const RETURN_PARAMS = ['verification', 'claimId', 'newsletter', 'placementId', 'pro_checkout', 'featured', 'listing', 'sponsored',
+  'event_checkout', 'simulation', 'promo', 'tag_added', 'payment', 'package_checkout', 'spotlight', 'section', 'tab'];
+
+const today = () => {
+  const s = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return s[0].toUpperCase() + s.slice(1);
+};
+const num = (x: number | null | undefined) => (x == null ? '—' : x.toLocaleString('nl-NL'));
 
 export default function OwnerDashboard() {
   const { user, loading: authLoading } = useAuth();
+  const params = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { refreshStatus: refreshProStatus } = useOwnerProCheckout();
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === 'dark';
+  const { refreshStatus: refreshProStatus, restore } = useOwnerProCheckout();
   const web = sellsWebPackages();
-  const {
-    restaurants,
-    selectedRestaurant,
-    setSelectedRestaurant,
-    reviews,
-    analytics,
-    loading,
-    respondToReview,
-    cityName
-  } = useOwnerDashboard();
-
+  const { restaurants, selectedRestaurant, setSelectedRestaurant, reviews, analytics, loading, failed, reload, respondToReview, cityName } = useOwnerDashboard();
   const { getPermissions, userClaims, refetch: refreshClaims } = useRestaurantClaims();
   const [permissions, setPermissions] = useState<ClaimPermissions | null>(null);
-  const [verificationDialogOpen, setVerificationDialogOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<string | null>(null);
-  const initial = resolveOwnerTab(searchParams.get('tab'));
-  const [activeTab, setActiveTab] = useState<OwnerTab>(initial.tab);
-  const [insightsTab, setInsightsTab] = useState<string>(initial.tab === 'insights' && initial.sub ? initial.sub : 'visitors');
-  const [settingsTab, setSettingsTab] = useState<string>(initial.tab === 'settings' && initial.sub ? initial.sub : 'account');
-  const [contactOpen, setContactOpen] = useState(false);
+  const [dlg, setDlg] = useState<null | 'zoek' | 'restaurants' | 'pagina' | 'hulp' | 'contact'>(null);
+  const [replyTo, setReplyTo] = useState<ReviewWithProfile | null>(null);
   const [reviewLimit, setReviewLimit] = useState(10);
-  const [ownerName, setOwnerName] = useState<string | null>(null);
-  // Opens a section; old ids (content, market, invoices, ...) still work for mails and Stripe returns.
-  const go = (id: string) => {
-    const t = resolveOwnerTab(id);
-    setActiveTab(t.tab);
-    if (t.tab === 'insights') setInsightsTab(t.sub ?? 'visitors');
-    if (t.tab === 'settings' && t.sub) setSettingsTab(t.sub);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const [ownerFull, setOwnerFull] = useState<string | null>(null);
+
+  // The URL is the state: /eigenaar/<key>. Old entry points (/owner, /dashboard, /owner-dashboard, ?tab=, ?section=) resolve here.
+  const key = resolveKey(params.key ?? searchParams.get('tab') ?? searchParams.get('section'));
+  const area = areaOf(key);
+  const go = (k: string, replace = false) => {
+    navigate(pathOf(k), { replace });
+    setDlg(null);
+    window.scrollTo(0, 0);
   };
-  const [restaurantPickerOpen, setRestaurantPickerOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
 
   const { dishes: restaurantDishes } = useRestaurantDishes({ restaurantId: selectedRestaurant?.id || '', enabled: !!selectedRestaurant?.id });
   const { competitors, peakHours, peakDays, promotionROI } = useMarketInsights(
-    selectedRestaurant?.id,
-    selectedRestaurant?.city_id,
-    selectedRestaurant?.cuisines || []
+    selectedRestaurant?.id, selectedRestaurant?.city_id, selectedRestaurant?.cuisines || [],
   );
-
   const { data: ownerTier } = useOwnerTier(selectedRestaurant?.id);
   const isPro = ownerTier === 'pro';
+  const patchR = (p: Record<string, unknown>) => selectedRestaurant && setSelectedRestaurant({ ...selectedRestaurant, ...p } as typeof selectedRestaurant);
+  const { data: packageLines = [] } = usePackageLines(selectedRestaurant?.id, isPro);
 
-  // Owner's first name for the greeting (was the first word of the restaurant name).
   useEffect(() => {
     if (!user) return;
     (async () => {
       const { data } = await supabase.from('profiles').select('name').eq('id', user.id).maybeSingle();
-      setOwnerName(ownerFirstName({ profileName: data?.name, metaName: user.user_metadata?.name, email: user.email }));
+      setOwnerFull(data?.name?.trim() || user.user_metadata?.name || ownerFirstName({ email: user.email }) || null);
     })();
   }, [user]);
 
@@ -226,213 +193,94 @@ export default function OwnerDashboard() {
 
   const unansweredReviews = reviews.filter(r => !r.owner_response).length;
   const suggestedDishCount = restaurantDishes.filter(d => d.status === 'suggested').length;
-
-  const activeClaim = selectedRestaurant 
+  const activeClaim = selectedRestaurant
     ? userClaims.find(c => c.restaurant_id === selectedRestaurant.id && !['superseded', 'rejected'].includes(c.status))
     : undefined;
-  const activeClaimId = activeClaim?.id;
-  const isPendingAdminReview = activeClaim ? isClaimInReview(activeClaim) : false;
+  const pending = activeClaim ? isClaimInReview(activeClaim) : false;
 
   useEffect(() => {
-    document.title = 'Owner dashboard | Dishloopr';
-  }, []);
-
-  // Handle verification redirect from Stripe
-  useEffect(() => {
-    const verification = searchParams.get('verification');
-    const claimId = searchParams.get('claimId');
-    
-    if (verification === 'success' && claimId) {
-      refreshClaims?.();
-      setTimeout(() => {
-        loadPermissions();
-        refreshClaims?.();
-      }, 2000);
-      toast.success('Verificatie betaald ✓', {
-        description: `Je verificatie is geactiveerd op ${new Date().toLocaleDateString('nl-NL')}. Een admin reviewt je aanvraag — meestal binnen 1 werkdag.`,
-        duration: 10000,
-        action: {
-          label: 'Bekijk status',
-          onClick: () => go('overview'),
-        },
-      });
-      window.history.replaceState({}, '', '/owner-dashboard');
-    } else if (verification === 'cancelled') {
-      toast.error('Verificatie betaling geannuleerd.');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Handle newsletter redirect from Stripe
-    const newsletter = searchParams.get('newsletter');
-    if (newsletter === 'success') {
-      toast.success('Nieuwsbrief plaatsing geactiveerd ✓', {
-        description: `Je plaatsing is besteld op ${new Date().toLocaleDateString('nl-NL')} en wordt voor verzending door ons team gecheckt.`,
-        duration: 10000,
-        action: {
-          label: 'Naar Promoties',
-          onClick: () => go('promotions'),
-        },
-      });
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    } else if (newsletter === 'cancelled') {
-      toast.info('Nieuwsbrief betaling geannuleerd.');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Handle Owner Pro checkout redirect from Stripe
-    const proCheckout = searchParams.get('pro_checkout');
-    if (proCheckout === 'success') {
-      toast.success('Welkom bij Owner Pro 🎉', {
-        description: `Je abonnement is actief vanaf ${new Date().toLocaleDateString('nl-NL')}. Inzichten, Markt en onbeperkte tags staan nu voor je open.`,
-        duration: 12000,
-        action: {
-          label: 'Bekijk Inzichten',
-          onClick: () => go('insights'),
-        },
-      });
-      refreshProStatus();
-      setTimeout(() => refreshProStatus(), 3000);
-      window.history.replaceState({}, '', '/owner-dashboard');
-    } else if (proCheckout === 'cancelled') {
-      toast.info('Pro upgrade geannuleerd.');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Handle Featured marketplace checkout
-    const featured = searchParams.get('featured');
-    if (featured === 'success') {
-      toast.success('Premium plek geactiveerd ✓', {
-        description: `Je staat per ${new Date().toLocaleDateString('nl-NL')} bovenaan in zoekresultaten. Bekijk de looptijd in je promoties.`,
-        duration: 12000,
-        action: {
-          label: 'Bekijk looptijd',
-          onClick: () => go('promotions'),
-        },
-      });
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    } else if (featured === 'cancelled') {
-      toast.info('Premium plek niet afgerond.');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Handle Listing boost checkout
-    const listing = searchParams.get('listing');
-    if (listing === 'success') {
-      toast.success('Listing boost geactiveerd ✓', {
-        description: `Je boost is actief vanaf ${new Date().toLocaleDateString('nl-NL')} en loopt 30 dagen.`,
-        duration: 10000,
-        action: { label: 'Bekijk looptijd', onClick: () => go('promotions') },
-      });
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Handle Sponsored dish checkout
-    const sponsored = searchParams.get('sponsored');
-    if (sponsored === 'success') {
-      toast.success('Gesponsord gerecht geactiveerd ✓', {
-        description: `Je gerecht wordt uitgelicht vanaf ${new Date().toLocaleDateString('nl-NL')}.`,
-        duration: 10000,
-        action: { label: 'Bekijk looptijd', onClick: () => go('promotions') },
-      });
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Checkout return and links in the monthly event report open Promoties, where events now live.
-    const eventCheckout = searchParams.get('event_checkout');
-    if (eventCheckout || searchParams.get('section') === 'evenementen') {
-      if (eventCheckout === 'success') {
-        toast.success('Betaling ontvangen', { description: 'Je evenement staat binnen een paar minuten online.', duration: 10000 });
-      }
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Bought simulations return here.
-    if (searchParams.get('simulation') === 'success') {
-      toast.success('Simulaties gekocht', { description: 'Je tegoed staat klaar onder Menu, bij Wat als?', duration: 10000 });
-      go('menu');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Vraag doorsturen checkout returns here.
-    if (searchParams.get('promo') === 'success') {
-      toast.success('Je plek is betaald', { description: 'Binnen een paar minuten sta je bovenaan bij Vraag doorsturen voor dit gerecht.', duration: 10000 });
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Extra tag, featured and listing checkouts return here; their status lives under Promoties.
-    const tagAdded = searchParams.get('tag_added');
-    const payment = searchParams.get('payment');
-    if (tagAdded || payment) {
-      if (tagAdded) toast.success(`Tag ${tagAdded} toegevoegd`, { description: 'Je tag staat binnen een paar minuten op je pagina.', duration: 10000 });
-      else if (payment === 'success') toast.success('Betaling ontvangen', { description: 'Je promotie staat hieronder bij Promoties.', duration: 10000 });
-      else toast.info('Betaling niet afgerond.');
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-
-    // Founding Partner / Menuservice checkout return and the monthly Founding Partner report.
-    const packageCheckout = searchParams.get('package_checkout');
-    if (packageCheckout || searchParams.get('section') === 'promotions') {
-      if (packageCheckout === 'success') {
-        toast.success('Betaling geregeld', { description: 'Je pakket staat hieronder bij Promoties en je plek is direct live.', duration: 10000 });
-      }
-      go('promotions');
-      window.history.replaceState({}, '', '/owner-dashboard');
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (selectedRestaurant) {
-      loadPermissions();
-    }
-  }, [selectedRestaurant]);
+    document.title = titleOf(key) + ' | Dishloopr';
+  }, [key]);
 
   const loadPermissions = async () => {
     if (!selectedRestaurant) return;
-    const perms = await getPermissions(selectedRestaurant.id);
-    setPermissions(perms);
+    setPermissions(await getPermissions(selectedRestaurant.id));
   };
 
-  if (authLoading || loading) {
-    return <OwnerDashboardSkeleton />;
-  }
+  // Returns from Stripe, the app stores and mails. A success parameter is only a message: status itself
+  // always comes from the server (claims, check-owner-pro-status, package_orders).
+  useEffect(() => {
+    const has = (k: string) => searchParams.has(k);
+    const v = (k: string) => searchParams.get(k);
+    let dest: string | null = null;
+    if (v('verification') === 'success' && v('claimId')) {
+      refreshClaims?.();
+      setTimeout(() => { loadPermissions(); refreshClaims?.(); }, 2000);
+      toast.info('We controleren je betaling', { description: 'Daarna controleren we je aanvraag binnen 2 werkdagen.', duration: 10000 });
+      dest = 'vandaag';
+    } else if (v('verification') === 'cancelled') { toast.error('Betaling geannuleerd.'); dest = 'vandaag'; }
+    if (v('newsletter') === 'success') { toast.info('We controleren je betaling', { description: 'Je plaatsing staat bij Aanbod zodra Stripe de betaling bevestigt. Ons team controleert hem voor verzending.', duration: 10000 }); dest = 'aanbod'; }
+    else if (v('newsletter') === 'cancelled') { toast.info('Nieuwsbrief betaling geannuleerd.'); dest = 'aanbod'; }
+    if (v('pro_checkout') === 'success') {
+      toast.info('We controleren je betaling', { description: 'Owner Pro staat aan zodra Stripe de betaling bevestigt. Dat duurt meestal een paar seconden.', duration: 12000 });
+      refreshProStatus();
+      setTimeout(() => refreshProStatus(), 3000);
+      dest = 'resultaat';
+    } else if (v('pro_checkout') === 'cancelled') { toast.info('Pro upgrade geannuleerd.'); dest = 'pro'; }
+    if (v('featured') === 'success' || v('listing') === 'success' || v('sponsored') === 'success') {
+      toast.info('We controleren je betaling', { description: 'Je plek staat bij Zichtbaarheid zodra de betaling is bevestigd.', duration: 10000 });
+      dest = 'zichtbaarheid';
+    } else if (v('featured') === 'cancelled') { toast.info('Premium plek niet afgerond.'); dest = 'zichtbaarheid'; }
+    if (has('event_checkout')) {
+      if (v('event_checkout') === 'success') toast.info('We controleren je betaling', { description: 'Je evenement gaat online zodra de betaling is bevestigd.', duration: 10000 });
+      dest = 'kalender';
+    }
+    if (v('section') === 'evenementen') dest = 'kalender';
+    if (v('simulation') === 'success') { toast.info('We controleren je betaling', { description: 'Je tegoed staat bij Wat als? zodra de betaling is bevestigd.', duration: 10000 }); dest = 'simulatie'; }
+    if (v('promo') === 'success') { toast.info('We controleren je betaling', { description: 'Je plek bij Vraag doorsturen verschijnt zodra de betaling is bevestigd.', duration: 10000 }); dest = 'aanbod'; }
+    if (v('spotlight') === 'success') { toast.info('We controleren je betaling', { description: 'Je Stadsspotlight staat bij Aanbod zodra de betaling is bevestigd.', duration: 10000 }); dest = 'aanbod'; }
+    if (has('tag_added') || has('payment')) {
+      if (has('tag_added')) toast.info(`Tag ${v('tag_added')} wordt verwerkt`, { description: 'Je tag staat op je pagina zodra hij is verwerkt.', duration: 10000 });
+      else if (v('payment') === 'success') toast.info('We controleren je betaling', { description: 'Je promotie staat bij Zichtbaarheid zodra de betaling is bevestigd.', duration: 10000 });
+      else toast.info('Betaling niet afgerond.');
+      dest = has('tag_added') ? 'aanbod' : 'zichtbaarheid';
+    }
+    if (has('package_checkout')) {
+      if (v('package_checkout') === 'success') toast.info('We controleren je betaling', { description: 'Je pakket staat bij Zichtbaarheid zodra de betaling is bevestigd.', duration: 10000 });
+      dest = 'zichtbaarheid';
+    }
+    const legacyPath = !location.pathname.startsWith('/eigenaar/') || !params.key || !KNOWN.has(params.key);
+    if (dest || legacyPath || RETURN_PARAMS.some(has)) {
+      const keep = v('welcome') === '1' ? '?welcome=1' : '';
+      navigate(pathOf(dest ?? key) + keep, { replace: true });
+    }
+  }, [searchParams, location.pathname]);
 
-  if (!user) return <Navigate to="/login" replace />;
+  useEffect(() => {
+    // Clear the previous restaurant's rights first, so no screen shows them for the new one.
+    setPermissions(null);
+    if (selectedRestaurant) loadPermissions();
+  }, [selectedRestaurant?.id]);
 
-  if (restaurants.length === 0) {
-    return (
-      <Layout>
-        <SEOHead
-          title="Owner dashboard | Dishloopr"
-          description="Beheer je restaurantprofiel, foto's, gerechten en reviews in het Dishloopr Owner dashboard."
-          noindex
-        />
-        <div className="container py-16 text-center">
-          <PendingClaimCodes fallback={<>
-            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-            <h1 className="text-2xl font-bold mb-2">Geen restaurants gevonden</h1>
-            <p className="text-muted-foreground mb-6">
-              Je hebt nog geen restaurants geclaimd. Claim je restaurant om toegang te krijgen tot het dashboard.
-            </p>
-            <Button asChild>
-              <Link to="/claim">Claim je restaurant</Link>
-            </Button>
-          </>} />
-        </div>
-      </Layout>
-    );
-  }
+  // Cmd+K / Ctrl+K opens the function list, ? the shortcuts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setDlg(d => (d === 'zoek' ? null : 'zoek'));
+      } else if (e.key === '?' && !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')) {
+        setDlg(d => d ?? 'hulp');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const isVerified = permissions?.isVerifiedOwner ?? false;
-  const r = selectedRestaurant as (typeof selectedRestaurant & Record<string, any>) | null;
-
-  const tasks = pageTasks({
+  const permsLoading = !!selectedRestaurant && permissions === null;
+  const r = selectedRestaurant as AnyRestaurant | null;
+  const hidden = !!r && !r.is_active;
+  const tasks = useMemo(() => pageTasks({
     isVerified,
     description: r?.description,
     images: r?.images,
@@ -445,671 +293,798 @@ export default function OwnerDashboard() {
     suggestedDishes: suggestedDishCount,
     menuMinimum: menuProgress?.minimum ?? 5,
     unansweredReviews,
-  });
-  const openTask = (t: PageTask) => (t.tab === 'verify' ? setVerificationDialogOpen(true) : go(t.tab));
+  }), [isVerified, r, menuProgress, restaurantDishes, suggestedDishCount, unansweredReviews]);
 
+  if (authLoading || loading) return <OwnerDashboardSkeleton />;
+  if (!user) return <Navigate to={'/login?redirect=' + encodeURIComponent(location.pathname)} replace />;
+
+  const logo = (
+    <Link className="logo" to={pathOf('vandaag')}>
+      <img src={dark ? logoDark : logoLight} alt="Dishloopr" />
+    </Link>
+  );
+
+  if (failed) {
+    return (
+      <div className="eig">
+        <SEOHead title="Je restaurant | Dishloopr" description="Beheer je restaurant op Dishloopr." noindex />
+        <main className="innerwork solo" id="owner-main" tabIndex={-1}>
+          {logo}
+          <div role="alert">
+            <EmptyState i={RefreshCw} h="Je restaurants laden niet" t="Controleer je verbinding en probeer het opnieuw."
+              b="Opnieuw proberen" fn={reload} />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (restaurants.length === 0) {
+    return (
+      <div className="eig">
+        <SEOHead title="Je restaurant | Dishloopr" description="Beheer je restaurant op Dishloopr." noindex />
+        <main className="innerwork solo" id="owner-main" tabIndex={-1}>
+          {logo}
+          <PendingClaimCodes fallback={
+            <EmptyState i={Store} h="Nog geen restaurant" t="Zoek de pagina van je restaurant om te beginnen."
+              b="Zoek je restaurant" fn={() => navigate('/claim')} />
+          } />
+        </main>
+      </div>
+    );
+  }
+
+  // Verification runs on the claim page of the mockup: domain code or proof. Paid, Google, DNS and HTML
+  // routes are no longer offered for new claims; claims already paid are still settled by the webhook.
+  const verify = () => r && navigate('/claim/' + r.slug);
+  const openTask = (t: PageTask) => (t.tab === 'verify' ? verify() : go(TASK_KEY[t.id] ?? 'vandaag'));
+  const proOpen = () => go('pro');
   const saveToggle = async (column: string, value: boolean, labels: [string, string], extra?: () => Promise<unknown>) => {
     if (!r) return;
     const { error } = await supabase.from('restaurants').update({ [column]: value } as never).eq('id', r.id);
     if (error) { toast.error('Kon instelling niet opslaan'); return; }
     if (value && extra) await extra();
     toast.success(value ? labels[0] : labels[1]);
-    setSelectedRestaurant({ ...r, [column]: value } as any);
+    patchR({ [column]: value });
   };
   const markDishes = (patch: Record<string, boolean>) => async () => {
     await supabase.from('restaurant_dishes').update(patch as never).eq('restaurant_id', r!.id).neq('status', 'rejected');
   };
 
-  const locked = (featureName: string, description: string) => (
-    <LockedFeatureOverlay featureName={featureName} description={description} onRequestVerification={() => setVerificationDialogOpen(true)} />
+  // ---------- shared pieces ----------
+  const status = () =>
+    permsLoading ? null
+      : pending ? <Tag t="ochre"><Clock3 /> In controle</Tag>
+      : !isVerified ? <Tag><LockKeyhole />Beperkte toegang</Tag>
+      : hidden ? <Tag t="ochre"><Eye />Verborgen</Tag>
+      : <Tag t="green"><BadgeCheck />Geverifieerd</Tag>;
+  const gated = () => (
+    <Box cls="locked">
+      <div className="pad stack">
+        <LockKeyhole size={28} />
+        <h2>{pending ? 'Je aanvraag is in controle' : 'Bevestig eerst je toegang'}</h2>
+        <p>{pending ? 'Na goedkeuring kun je hier verder.' : 'Alleen geverifieerde eigenaren en hun team kunnen deze gegevens bekijken of wijzigen.'}</p>
+        {!pending && <B kind="primary" onClick={verify}>Verifieer je restaurant</B>}
+      </div>
+    </Box>
   );
-  const section = (title: string, icon: typeof Store, children: ReactNode, id?: string) => {
-    const Icon = icon;
+  const statusClaim = () => (
+    <Box cls="locked">
+      <div className="pad stack">
+        <Clock3 size={28} />
+        <h2>Je aanvraag is in controle</h2>
+        <p>We controleren je aanvraag binnen 2 werkdagen. Je krijgt de uitslag per e-mail.</p>
+        <B onClick={() => setDlg('contact')}>Contact</B>
+      </div>
+    </Box>
+  );
+  const noMenu = () => (
+    <EmptyState i={BookOpen} h="Je pagina is verborgen"
+      t={`Je menu ontbreekt. Voeg minstens ${menuProgress?.minimum ?? 5} gerechten toe zodat gasten je kunnen vinden${menuProgress ? ` (nu ${menuProgress.count})` : ''}.`}
+      b="Menu toevoegen" fn={() => go('upload')} />
+  );
+  const upgrade = () => (
+    <Box cls="procard">
+      <div className="pad stack">
+        <div className="split"><h2>Owner Pro</h2><Tag t="warm">Pro</Tag></div>
+        <p>Zie waar gasten op zoeken en vergelijk je positie met die van andere restaurants.</p>
+        <B onClick={proOpen}>Bekijk Owner Pro<ArrowRight /></B>
+      </div>
+    </Box>
+  );
+  const pro = (node: ReactNode) => (r ? <ProGate restaurantId={r.id} enforced>{node}</ProGate> : null);
+  const verified = (node: ReactNode) => (isVerified ? node : gated());
+  const serviceOf = (k: string) => CONTENT.find(c => c[0] === k) ?? [k, titleOf(k), ''];
+  const linkRow = (k: string, I?: typeof House) => {
+    const x = serviceOf(k);
+    return <Row key={k} i={I} label={x[1]} action={() => go(k)} tail={x[3] && !isPro ? <Tag>Pro</Tag> : undefined} />;
+  };
+  const tabs = (list: [string, string][]) => <TabsBar list={list} value={key} set={(k) => go(k)} />;
+  const grade = (all = false) => {
+    const done = tasks.filter(t => t.done).length;
+    const score = Math.round((done * 100) / tasks.length);
     return (
-      <section id={id} className="space-y-4 border-t pt-8 first:border-t-0 first:pt-0">
-        <h3 className="flex items-center gap-2 text-lg font-semibold"><Icon className="h-5 w-5 text-primary" />{title}</h3>
-        {children}
-      </section>
+      <Box title="Paginascore" extra={<b className="grade">{score}%</b>}>
+        <div className="inner">
+          <div className="track"><span style={{ width: score + '%' }} /></div>
+          <p>{done} van {tasks.length} taken afgerond</p>
+          {tasks.filter(t => all || !t.done).slice(0, all ? undefined : 3).map(t => (
+            <Row key={t.id} i={t.done ? CircleCheck : Circle} label={t.label} desc={t.done ? 'Afgerond' : null} action={() => openTask(t)} />
+          ))}
+          {!all && <To onClick={() => go('score')}>Alle taken bekijken</To>}
+        </div>
+      </Box>
+    );
+  };
+  const image = (w: number) => (r?.images?.[0] ? optimizedImage(r.images[0], { width: w }) : null);
+
+  // ---------- Vandaag ----------
+  const firstUnanswered = reviews.find(x => !x.owner_response);
+  const next: [string, string, string, () => void] = firstUnanswered
+    ? [unansweredReviews === 1 ? 'Je hebt één nieuwe review' : `Je hebt ${unansweredReviews} nieuwe reviews`,
+      `${firstUnanswered.profile?.name?.split(' ')[0] || 'Een gast'} wacht op je antwoord.`, 'Beantwoord review',
+      () => setReplyTo(firstUnanswered)]
+    : suggestedDishCount > 0
+      ? ['Klopt dit gerecht nog?', `${suggestedDishCount === 1 ? 'Eén gerecht staat' : suggestedDishCount + ' gerechten staan'} klaar om te bevestigen.`, 'Bekijk gerecht', () => go('pagina')]
+      : (r?.images?.length ?? 0) < 3
+        ? ['Laat je restaurant zien', 'Voeg een foto toe aan je pagina.', 'Voeg foto toe', () => go('fotos')]
+        : ['Je bent bij', 'Bekijk hoe gasten je restaurant hebben gevonden.', 'Bekijk resultaat', () => go('resultaat')];
+  const uitgelicht = packageLines.find(l => l.title.startsWith('Uitgelicht') && l.status !== 'mislukt');
+  const paidLabel = () => (
+    <div className="paidLabel">
+      <Tag t="warm">Betaald</Tag>
+      <Link className="link" to="/betaalde-plekken">Waarom zie ik dit?</Link>
+    </div>
+  );
+  const todayScreen = () => {
+    if (key === 'score') return <div className="narrow"><h1 className="sr-only">Paginascore</h1><To onClick={() => go('vandaag')}>Vandaag</To>{grade(true)}</div>;
+    return (
+      <>
+        <Heading title="Vandaag" sub={today()}>{status()}</Heading>
+        {searchParams.get('welcome') === '1' && r && (
+          <Box><div className="pad stack"><h2>Welkom, je beheert nu {r.name}.</h2><p>Loop de taken hieronder na, dan zien gasten meteen de juiste informatie.</p></div></Box>
+        )}
+        {pending ? statusClaim() : !isVerified ? gated() : hidden ? noMenu() : (
+          <div className="todaygrid">
+            <div className="stack">
+              <div className="brief">
+                <div className="stack">
+                  <div className="kicker"><CheckCircle2 size={17} />Je volgende stap</div>
+                  <h2>{next[0]}</h2>
+                  <p>{next[1]}</p>
+                  <B kind="primary" onClick={next[3]}>{next[2]}<ArrowRight /></B>
+                </div>
+                {image(480) && <img src={image(480)!} alt="" width={240} height={240} />}
+              </div>
+              <Box title="Je bereik" extra={<small>Afgelopen 30 dagen</small>}>
+                <div className="inner">
+                  <div className="report">
+                    {([['Vertoningen', analytics?.impressions], ['Klikken naar je site', analytics?.websiteClicks], ['Klikken op Reserveren', analytics?.reservationClicks]] as [string, number | undefined][]).map(([l, n]) => (
+                      <div key={l}><strong>{num(n)}</strong><small>{l}</small></div>
+                    ))}
+                  </div>
+                  <To onClick={() => go('resultaat')}>Alle cijfers bekijken</To>
+                </div>
+              </Box>
+              <Box title="Laatste reviews" extra={<To onClick={() => go('gasten')}>Bekijk alle</To>}>
+                {reviews.length === 0
+                  ? <div className="inner"><p>Nog geen reviews. Deel je pagina met gasten, reviews helpen je hoger in de resultaten.</p></div>
+                  : reviews.slice(0, 3).map(rv => <ReviewItem key={rv.id} review={rv} canRespond={isVerified} onReply={setReplyTo} />)}
+              </Box>
+            </div>
+            <div className="stack">
+              {grade()}
+              <Box title="Je zichtbaarheid">
+                <div className="inner">
+                  <Row i={Layers3} label={isPro ? 'Owner Pro' : 'Gratis'}
+                    desc={uitgelicht ? 'Ook actief · ' + uitgelicht.title : 'Bekijk je pakket en functies'} action={() => go('zichtbaarheid')} />
+                  {uitgelicht && paidLabel()}
+                  {!isPro && <To onClick={proOpen}>Ontdek Owner Pro</To>}
+                </div>
+              </Box>
+              <Box title="Je restaurant">
+                <div className="inner">
+                  {r && <Photo src={image(160)} name={r.name} line={`${r.address ?? ''}${cityName ? ' · ' + cityName : ''}`} />}
+                  <button className="link" type="button" onClick={() => setDlg('pagina')}>Bekijk je pagina</button>
+                </div>
+              </Box>
+            </div>
+          </div>
+        )}
+      </>
     );
   };
 
-  return (
-    <Layout showFooter={false}>
-      <SEOHead
-        title="Owner dashboard | Dishloopr"
-        description="Beheer je restaurantprofiel, foto's, gerechten en reviews in het Dishloopr Owner dashboard."
-        noindex
-      />
-      <SidebarProvider defaultOpen={true}>
-        <div className="owner-shell flex w-full min-h-[calc(100svh-4rem)] animate-in fade-in duration-300">
-          <a href="#owner-main" className="skip-link">Direct naar inhoud</a>
-          <OwnerSidebar
-            activeTab={activeTab}
-            onChange={go}
-            isVerified={isVerified}
-            unansweredReviews={unansweredReviews}
-            onOpenHelp={() => setContactOpen(true)}
-          />
-          <OwnerCommandPalette
-            open={paletteOpen}
-            onOpenChange={setPaletteOpen}
-            activeTab={activeTab}
-            onChangeTab={go}
-            restaurants={restaurants.map((x) => ({ id: x.id, name: x.name, slug: x.slug }))}
-            selectedRestaurantId={selectedRestaurant?.id}
-            onSelectRestaurant={(id) => {
-              const x = restaurants.find((y) => y.id === id);
-              if (x) setSelectedRestaurant(x);
-            }}
-          />
-          <OwnerHelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
-          <Dialog open={contactOpen} onOpenChange={setContactOpen}>
-            <DialogContent className="max-h-[90svh] max-w-2xl overflow-y-auto p-0">
-              <DialogTitle className="sr-only">Hulp en contact</DialogTitle>
-              <OwnerContactCard restaurantId={selectedRestaurant?.id} restaurantName={selectedRestaurant?.name} />
-            </DialogContent>
-          </Dialog>
-          <div className="flex-1 flex flex-col min-w-0">
-            {/* Sticky inner header */}
-            <div className="sticky top-14 md:top-16 z-30 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b">
-              <div className="w-full px-4 md:px-6 py-3 flex items-center gap-2 md:gap-3">
-                <SidebarTrigger className="shrink-0" />
-                <div className="hidden sm:block h-6 w-px bg-border" />
-                {restaurants.length > 1 ? (
-                  <Popover open={restaurantPickerOpen} onOpenChange={setRestaurantPickerOpen}>
-                    <PopoverTrigger asChild>
-                      <Button variant="ghost" role="combobox" aria-expanded={restaurantPickerOpen}
-                        className="max-w-[220px] md:max-w-[320px] justify-between px-2 font-medium">
-                        <span className="truncate">{selectedRestaurant?.name || 'Selecteer restaurant'}</span>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[320px] p-0" align="start">
-                      <Command filter={(value, search) => (value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0)}>
-                        <CommandInput placeholder="Zoek restaurant..." />
-                        <CommandList>
-                          <CommandEmpty>Geen restaurant gevonden.</CommandEmpty>
-                          <CommandGroup>
-                            {restaurants.map(restaurant => (
-                              <CommandItem key={restaurant.id} value={restaurant.name}
-                                onSelect={() => { setSelectedRestaurant(restaurant); setRestaurantPickerOpen(false); }}>
-                                <Check className={cn('mr-2 h-4 w-4', selectedRestaurant?.id === restaurant.id ? 'opacity-100' : 'opacity-0')} />
-                                <span className="truncate">{restaurant.name}</span>
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                ) : (
-                  <span className="font-medium truncate max-w-[220px] md:max-w-none">{selectedRestaurant?.name || 'Dashboard'}</span>
-                )}
-                <span className="hidden sm:inline-flex"><ClaimStatusBadge status={selectedRestaurant?.claim_status || 'unclaimed'} size="sm" /></span>
-                <div className="flex-1" />
-                <Button variant="outline" size="sm" onClick={() => setPaletteOpen(true)}
-                  className="hidden lg:inline-flex h-9 gap-2 text-muted-foreground" aria-label="Snel zoeken">
-                  <span className="text-xs">Snel zoeken</span>
-                  <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">⌘K</kbd>
-                </Button>
-                {selectedRestaurant && (
-                  <Button variant="outline" size="sm" className="h-9" asChild>
-                    <Link to={`/restaurant/${selectedRestaurant.slug}`} target="_blank" rel="noopener">
-                      <Eye className="h-4 w-4 sm:mr-1.5" /><span className="hidden sm:inline">Bekijk je pagina</span>
-                    </Link>
-                  </Button>
-                )}
-                {selectedRestaurant && (
-                  <QuickShareMenu restaurantSlug={selectedRestaurant.slug} restaurantName={selectedRestaurant.name} address={r?.address} />
-                )}
-                <Button variant="ghost" size="icon" className="h-9 w-9 hidden sm:inline-flex" aria-label="Toon sneltoetsen" onClick={() => setHelpOpen(true)}>
-                  <HelpCircle className="h-4 w-4" />
-                </Button>
-                <NotificationBell />
+  // ---------- Mijn pagina ----------
+  const toggles = r && (
+    <Box title="Faciliteiten">
+      <div className="inner">
+        {([
+          ['is_fully_halal', 'Volledig halal', 'Alle gerechten zijn halal', ['Restaurant als halal gemarkeerd, alle gerechten bijgewerkt', 'Halal-markering verwijderd'], markDishes({ is_halal: true })],
+          ['is_fully_vegetarian', 'Volledig vegetarisch', 'Alle gerechten zijn vegetarisch', ['Restaurant als vegetarisch gemarkeerd', 'Vegetarisch-markering verwijderd'], markDishes({ is_vegetarian: true })],
+          ['is_fully_vegan', 'Volledig veganistisch', 'Alle gerechten zijn veganistisch', ['Restaurant als veganistisch gemarkeerd', 'Veganistisch-markering verwijderd'], markDishes({ is_vegan: true, is_vegetarian: true })],
+          ['has_terrace', 'Terras', 'Gasten kunnen buiten zitten', ['Terras aangezet', 'Terras uitgezet']],
+          ['has_delivery', 'Bezorgen', 'Je bezorgt aan huis', ['Bezorgen aangezet', 'Bezorgen uitgezet']],
+          ['has_takeaway', 'Afhalen', 'Gasten kunnen bestellen om mee te nemen', ['Afhalen aangezet', 'Afhalen uitgezet']],
+        ] as [string, string, string, [string, string], (() => Promise<unknown>)?][]).map(([col, t, d, labels, extra]) => (
+          <label key={col} className="check" title={d}>
+            <input type="checkbox" checked={!!r[col]} onChange={e => saveToggle(col, e.target.checked, labels, extra)} />
+            {t}
+          </label>
+        ))}
+      </div>
+    </Box>
+  );
+  const pageService = (k: string): ReactNode => {
+    if (!r) return null;
+    switch (k) {
+      case 'profiel':
+        return verified(<>
+          <ContactDetailsEditor restaurantId={r.id} restaurantName={r.name} phone={r.phone ?? null} websiteUrl={r.website_url ?? null} address={r.address ?? null}
+            onSaved={(n) => patchR({ ...n })} onAddressSaved={(address) => patchR({ address })} />
+          <BasicInfoEditor restaurantId={r.id} currentName={r.name} currentOpeningHours={r.opening_hours}
+            onHoursSaved={(opening_hours) => patchR({ opening_hours })} />
+        </>);
+      case 'tijden':
+        return <>
+          {isVerified && <BasicInfoEditor restaurantId={r.id} currentName={r.name} currentOpeningHours={r.opening_hours}
+            onHoursSaved={(opening_hours) => patchR({ opening_hours })} />}
+          <Box title="Afwijkende dagen"><div className="inner"><OpeningHoursExceptions restaurantId={r.id} /></div></Box>
+        </>;
+      case 'fotos':
+        return verified(<Box title="Foto’s"><div className="inner">
+          <p>{r.images?.length ? 'Vervang of vul je foto’s aan. Met 3 of meer foto’s word je vaker aangeklikt.' : 'Je pagina heeft nog geen foto. Restaurants met een foto staan hoger in de lijst van je stad.'}</p>
+          <RestaurantImageUpload restaurantId={r.id} restaurantName={r.name} existingImages={r.images || []} onImagesUpdate={() => toast.success('Foto’s opgeslagen')} />
+        </div></Box>);
+      case 'sociaal':
+        return verified(<SocialLinksManager restaurantId={r.id} instagramUrl={r.instagram_url || ''} tiktokUrl={r.tiktok_url || ''}
+          onUpdate={(ig, tk) => patchR({ instagram_url: ig, tiktok_url: tk })} />);
+      case 'faciliteiten': return toggles;
+      case 'parkeren': return <ParkingEditor restaurantId={r.id} />;
+      case 'talen': return verified(pro(<MultiLanguageProfile restaurantId={r.id} defaultName={r.name} />));
+      case 'upload': return <OwnerMenuUpload restaurantId={r.id} restaurantName={r.name} />;
+      case 'simulatie': return verified(<SimulationMode restaurantId={r.id} priceLevel={r.price_level ?? null} tags={[...(r.ambience_tags ?? []), ...(r.cuisines ?? [])]} />);
+      case 'gerechten': return <><DishConfirmation restaurantId={r.id} restaurantName={r.name} /><MenuItemsManager restaurantId={r.id} restaurantName={r.name} /></>;
+    }
+    return null;
+  };
+  const myPage = () => (
+    <>
+      <Heading title="Mijn pagina">
+        <button className="link" type="button" onClick={() => setDlg('pagina')}>Voorbeeld bekijken</button>
+      </Heading>
+      {tabs(SUBNAV.pagina)}
+      {!r ? null : key === 'pagina' ? (
+        <div className="gridtwo">
+          <div className="stack">
+            {hidden && noMenu()}
+            <BekendOm restaurantId={r.id} isPro={isPro} onMore={proOpen} />
+          </div>
+          <Box title="Menu beheren">
+              <div className="inner">
+                {linkRow('gerechten', Utensils)}
+                {linkRow('upload', BookOpen)}
+                {linkRow('simulatie', ChartSpline)}
+                {web && <Row i={BookOpen} label="Menuservice" action={() => navigate('/voor-restaurants/pakketten?slug=' + encodeURIComponent(r.slug))} />}
               </div>
-            </div>
-
-            <div id="owner-main" tabIndex={-1} role="main"
-              className="w-full px-4 md:px-6 py-6 md:py-8 max-w-[1280px] mx-auto focus:outline-none">
-              <PendingClaimCodes />
-
-              {/* Verification status */}
-              {!isVerified && (
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-                  <Card className={isPendingAdminReview ? 'border-primary/30 bg-primary/5' : 'border-accent/30 bg-accent/5'}>
-                    <CardContent className="flex items-center gap-3 p-4">
-                      {isPendingAdminReview ? <Clock className="h-5 w-5 shrink-0 text-primary" /> : <AlertTriangle className="h-5 w-5 shrink-0 text-accent-foreground" />}
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{isPendingAdminReview ? 'In afwachting van controle' : 'Beperkte toegang'}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {isPendingAdminReview
-                            ? 'We hebben je aanvraag ontvangen en controleren hem binnen 2 werkdagen.'
-                            : 'Verifieer dat je de eigenaar bent, dan kun je alles op je pagina zelf aanpassen.'}
-                        </p>
-                      </div>
-                      {isPendingAdminReview ? (
-                        <Button size="sm" variant="outline" onClick={() => setContactOpen(true)}>Contact</Button>
-                      ) : (
-                        <Button size="sm" onClick={() => setVerificationDialogOpen(true)}><Shield className="mr-1 h-3 w-3" />Verifieer</Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )}
-
-              <Tabs value={activeTab} onValueChange={(v) => go(v)} className="space-y-6">
-                <TabsList className="sr-only" aria-hidden="true">
-                  {OWNER_TABS.map(t => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
-                </TabsList>
-
-                {/* ===== OVERZICHT ===== */}
-                <TabsContent value="overview" className="space-y-6">
-                  {searchParams.get('welcome') === '1' && selectedRestaurant && (
-                    <Card className="border-primary/30 bg-primary/5">
-                      <CardContent className="p-5">
-                        <p className="mb-1 text-lg font-semibold">Welkom, je bent nu de eigenaar van {selectedRestaurant.name}!</p>
-                        <p className="text-sm text-muted-foreground">Loop de takenlijst hieronder na, dan zien gasten meteen de juiste informatie.</p>
-                      </CardContent>
-                    </Card>
-                  )}
-                  {selectedRestaurant && (
-                    <DailyBriefing
-                      restaurantName={selectedRestaurant.name}
-                      ownerFirstName={ownerName}
-                      totalViews={analytics?.totalViews || 0}
-                      viewsByDay={analytics?.viewsByDay || []}
-                      unansweredReviews={unansweredReviews}
-                      suggestedDishes={suggestedDishCount}
-                      isVerified={isVerified}
-                      primaryActionLabel={!isVerified ? 'Verifieer nu' : unansweredReviews > 0 ? 'Beantwoord reviews' : suggestedDishCount > 0 ? 'Bevestig gerechten' : 'Bekijk inzichten'}
-                      primaryActionHint={!isVerified ? 'Ontgrendel alle data en functies' : unansweredReviews > 0 ? 'Reageren verhoogt vertrouwen' : suggestedDishCount > 0 ? 'Word beter vindbaar' : 'Zie hoe gasten je vinden'}
-                      onPrimaryAction={() => {
-                        if (!isVerified) setVerificationDialogOpen(true);
-                        else if (unansweredReviews > 0) go('reviews');
-                        else if (suggestedDishCount > 0) go('menu');
-                        else go('insights');
-                      }}
-                    />
-                  )}
-                  {selectedRestaurant && !selectedRestaurant.is_active && (
-                    <OwnerHiddenNotice slug={selectedRestaurant.slug} onAddMenu={() => go('menu')} />
-                  )}
-
-                  <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-                    <PageScoreCard tasks={tasks} onOpen={openTask} />
-                    {selectedRestaurant && (
-                      <PackagesSummary restaurantId={selectedRestaurant.id} isPro={isPro}
-                        onManage={() => go('invoices')} onExplore={() => go('promotions')} />
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-                    <StatCard variant="primary" title="Paginaweergaven (30d)" value={analytics?.totalViews ?? '—'} icon={Eye}
-                      sparkline={(analytics?.viewsByDay || []).map(d => d.count)} />
-                    <StatCard title="Vertoningen in resultaten" value={analytics?.impressions ?? '—'} icon={Search} />
-                    <StatCard title="Route" value={analytics?.routeClicks ?? '—'} icon={MapPin} />
-                    <StatCard title="Reserveren" value={analytics?.reservationClicks ?? '—'} icon={MousePointer} />
-                    <StatCard title="Website" value={analytics?.websiteClicks ?? '—'} icon={Globe} />
-                    <StatCard title="Telefoon" value={analytics?.phoneClicks ?? '—'} icon={Phone} />
-                    <StatCard title="Totale kliks" value={analytics?.totalClicks ?? '—'} icon={MousePointer} />
-                    <StatCard title="Kliks per weergave" icon={Gauge}
-                      value={(() => { const p = safePercent(analytics?.totalClicks ?? 0, analytics?.totalViews ?? 0); return p === null ? '—' : `${p.toLocaleString('nl-NL')}%`; })()} />
-                  </div>
-
-                  <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-                    <Card>
-                      <CardContent className="space-y-3 p-5">
-                        <div className="flex items-center justify-between">
-                          <h2 className="flex items-center gap-2 font-semibold"><MessageSquare className="h-4 w-4 text-primary" />Laatste reviews
-                            {unansweredReviews > 0 && <Badge variant="destructive" className="text-xs">{unansweredReviews} onbeantwoord</Badge>}
-                          </h2>
-                          <Button variant="link" size="sm" className="h-auto p-0" onClick={() => go('reviews')}>Alle reviews</Button>
-                        </div>
-                        {reviews.length === 0 ? (
-                          <p className="text-sm text-muted-foreground">Nog geen reviews. Deel je pagina met gasten, reviews helpen je hoger in de resultaten.</p>
-                        ) : (
-                          <ul className="divide-y">
-                            {reviews.slice(0, 3).map(rv => (
-                              <li key={rv.id} className="flex items-start gap-3 py-3">
-                                <Star className="mt-0.5 h-4 w-4 shrink-0 fill-rating text-rating" />
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-medium">{rv.rating} van 5{rv.profile?.name ? `, ${rv.profile.name}` : ''}</p>
-                                  {(rv.title || rv.body) && <p className="line-clamp-2 text-sm text-muted-foreground">{rv.title || rv.body}</p>}
-                                </div>
-                                {!rv.owner_response && <Badge variant="outline" className="shrink-0 text-xs">Nog geen reactie</Badge>}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardContent className="space-y-3 p-5">
-                        <h2 className="flex items-center gap-2 font-semibold"><Rocket className="h-4 w-4 text-primary" />Promoties</h2>
-                        <p className="text-sm text-muted-foreground">
-                          Uitgelicht zet je bovenaan bij je gerechten. Daarnaast kun je extra tags, evenementen en een plek in de nieuwsbrief kiezen.
-                        </p>
-                        <Button variant="outline" size="sm" onClick={() => go('promotions')}>Bekijk promoties</Button>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {!isPro && selectedRestaurant && <ProUpsellBanner onSeeMore={() => go('insights')} />}
-                </TabsContent>
-
-                {/* ===== PROFIEL ===== */}
-                <TabsContent value="profile" className="space-y-6">
-                  <OwnerTabHeader icon={Store} title="Profiel" description="Alles wat gasten op je pagina zien. Rechts zie je hoe het eruitziet." />
-                  {r && (
-                    <div className="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
-                      <div className="min-w-0 space-y-8">
-                        {isVerified ? (
-                          <>
-                            <ContactDetailsEditor restaurantId={r.id} restaurantName={r.name} phone={r.phone ?? null}
-                              websiteUrl={r.website_url ?? null} address={r.address ?? null}
-                              onSaved={(next) => setSelectedRestaurant({ ...r, ...next } as any)}
-                              onAddressSaved={(address) => setSelectedRestaurant({ ...r, address } as any)} />
-                            {section('Naam, beschrijving en openingstijden', Clock, (
-                              <>
-                                <BasicInfoEditor restaurantId={r.id} currentName={r.name} currentOpeningHours={r.opening_hours}
-                                  onHoursSaved={(opening_hours) => setSelectedRestaurant({ ...r, opening_hours } as any)} />
-                                <div className="space-y-3">
-                                  <h4 className="text-base font-semibold">Afwijkende dagen</h4>
-                                  <OpeningHoursExceptions restaurantId={r.id} />
-                                </div>
-                              </>
-                            ))}
-                          </>
-                        ) : (
-                          <>
-                            {locked('Gegevens bewerken', 'Verifieer dat je de eigenaar bent om contactgegevens, naam, beschrijving en openingstijden te bewerken.')}
-                            {section('Afwijkende dagen', Clock, <OpeningHoursExceptions restaurantId={r.id} />)}
-                          </>
-                        )}
-
-                        {section("Foto's", Image, isVerified ? (
-                          <>
-                            {r.images?.length ? (
-                              <p className="text-sm text-muted-foreground">Hier kun je je foto's vervangen of aanvullen. Met 3 of meer foto's word je vaker aangeklikt.</p>
-                            ) : (
-                              <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
-                                <span className="font-semibold">Je pagina heeft nog geen foto.</span> Restaurants met een foto staan hoger in de lijst van je stad; zonder foto tonen we alleen een paar gerechten. Voeg je mooiste gerecht, je interieur of je terras toe. Met 3 of meer foto's word je vaker aangeklikt.
-                              </p>
-                            )}
-                            <RestaurantImageUpload restaurantId={r.id} restaurantName={r.name} existingImages={r.images || []}
-                              onImagesUpdate={() => toast.success("Foto's opgeslagen")} />
-                          </>
-                        ) : locked("Foto's beheren", "Vervang of voeg foto's toe aan je pagina."))}
-
-                        {section('Faciliteiten en parkeren', Sparkles, (
-                          <>
-                            <Card>
-                              <CardContent className="divide-y divide-border p-4">
-                                <ToggleRow emoji="✓" emojiClass="text-green-600 font-bold" title="Volledig halal" description="Alle gerechten zijn halal"
-                                  checked={r.is_fully_halal ?? false}
-                                  onChange={(v) => saveToggle('is_fully_halal', v, ['Restaurant als halal gemarkeerd, alle gerechten bijgewerkt', 'Halal-markering verwijderd'], markDishes({ is_halal: true }))} />
-                                <ToggleRow emoji="🥬" title="Volledig vegetarisch" description="Alle gerechten zijn vegetarisch"
-                                  checked={r.is_fully_vegetarian ?? false}
-                                  onChange={(v) => saveToggle('is_fully_vegetarian', v, ['Restaurant als vegetarisch gemarkeerd', 'Vegetarisch-markering verwijderd'], markDishes({ is_vegetarian: true }))} />
-                                <ToggleRow emoji="🌱" title="Volledig veganistisch" description="Alle gerechten zijn veganistisch"
-                                  checked={r.is_fully_vegan ?? false}
-                                  onChange={(v) => saveToggle('is_fully_vegan', v, ['Restaurant als veganistisch gemarkeerd', 'Veganistisch-markering verwijderd'], markDishes({ is_vegan: true, is_vegetarian: true }))} />
-                                <ToggleRow emoji="☀️" title="Terras" description="Gasten kunnen buiten zitten"
-                                  checked={r.has_terrace ?? false} onChange={(v) => saveToggle('has_terrace', v, ['Terras aangezet', 'Terras uitgezet'])} />
-                                <ToggleRow emoji="🚗" title="Bezorgen" description="Je bezorgt aan huis"
-                                  checked={r.has_delivery ?? false} onChange={(v) => saveToggle('has_delivery', v, ['Bezorgen aangezet', 'Bezorgen uitgezet'])} />
-                                <ToggleRow emoji="🥡" title="Afhalen" description="Gasten kunnen bestellen om mee te nemen"
-                                  checked={r.has_takeaway ?? false} onChange={(v) => saveToggle('has_takeaway', v, ['Afhalen aangezet', 'Afhalen uitgezet'])} />
-                              </CardContent>
-                            </Card>
-                            <ParkingEditor restaurantId={r.id} />
-                          </>
-                        ))}
-
-                        {section('Social media', Instagram, isVerified ? (
-                          <SocialLinksManager restaurantId={r.id} instagramUrl={r.instagram_url || ''} tiktokUrl={r.tiktok_url || ''}
-                            onUpdate={(ig, tk) => setSelectedRestaurant({ ...r, instagram_url: ig, tiktok_url: tk } as any)} />
-                        ) : locked('Social media koppelen', 'Koppel Instagram en TikTok zodat gasten je direct vanaf je pagina volgen.'))}
-
-                        {isVerified && section('Meertalig profiel', Languages, (
-                          <ProGate restaurantId={r.id} enforced>
-                            <MultiLanguageProfile restaurantId={r.id} defaultName={r.name} />
-                          </ProGate>
-                        ))}
-
-                        <p className="border-t pt-6 text-sm text-muted-foreground">
-                          Tags zoals Vegan of Romantisch beheer je onder{' '}
-                          <button type="button" className="font-medium text-primary underline" onClick={() => go('promotions')}>Promoties</button>.
-                          Je reserveringsknop stel je in onder{' '}
-                          <button type="button" className="font-medium text-primary underline" onClick={() => go('reservations')}>Reserveringen</button>.
-                        </p>
-                      </div>
-                      <aside className="lg:sticky lg:top-[9.5rem]">
-                        <PagePreviewCard slug={r.slug} name={r.name} cityName={cityName} cuisines={r.cuisines} tags={r.ambience_tags}
-                          images={r.images} rating={Number(r.rating)} reviewCount={r.review_count} openingHours={r.opening_hours}
-                          phone={r.phone} reservationUrl={r.reservation_url} isActive={!!r.is_active} />
-                      </aside>
-                    </div>
-                  )}
-                </TabsContent>
-
-                {/* ===== MENU ===== */}
-                <TabsContent value="menu" className="space-y-8">
-                  <OwnerTabHeader icon={UtensilsCrossed} title="Menu"
-                    description={`Gasten vinden je via je gerechten. Vanaf ${menuProgress?.minimum ?? 5} gerechten sta je volledig zichtbaar${menuProgress ? ` (nu ${menuProgress.count})` : ''}.`} />
-                  {r ? (
-                    <>
-                      {section('Je gerechten', UtensilsCrossed, (
-                        <>
-                          {suggestedDishCount > 0 && <Badge variant="secondary" className="text-xs">{suggestedDishCount} voorgesteld, bevestig of wijs af</Badge>}
-                          <DishConfirmation restaurantId={r.id} restaurantName={r.name} />
-                        </>
-                      ))}
-                      {isVerified && section('Wat als?', Wand2, (
-                        <SimulationMode restaurantId={r.id} priceLevel={r.price_level ?? null}
-                          tags={[...(r.ambience_tags ?? []), ...(r.cuisines ?? [])]} />
-                      ))}
-                      {section('Menukaart en prijzen', FileText, (
-                        <>
-                          <p className="max-w-3xl text-sm text-muted-foreground">
-                            Het snelst gaat het met <span className="font-medium text-foreground">Menu importeren</span>: upload je kaart als pdf of csv, wij herkennen de gerechten
-                            en zetten ze bij je gerechten. Per gerecht houd je hieronder naam, categorie, prijs en dieetopties bij.
-                          </p>
-                          <OwnerMenuUpload restaurantId={r.id} restaurantName={r.name} />
-                          <MenuItemsManager restaurantId={r.id} restaurantName={r.name} />
-                        </>
-                      ))}
-                    </>
-                  ) : null}
-                </TabsContent>
-
-                {/* ===== REVIEWS EN FEEDBACK ===== */}
-                <TabsContent value="reviews" className="space-y-8">
-                  <OwnerTabHeader icon={MessageSquare} title="Reviews en feedback"
-                    description="Wat gasten over je zeggen. Een snel antwoord laat zien dat je luistert." />
-                  {r && section('Mijn collecties', Trophy, isVerified
-                    ? <OwnerCollectionStatus restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} onGo={go} />
-                    : locked('Mijn collecties', 'Verifieer dat je de eigenaar bent om te zien hoe je ervoor staat in de collecties van je stad.'), 'collecties')}
-                  {section(unansweredReviews > 0 ? `Reviews (${unansweredReviews} onbeantwoord)` : 'Reviews', Star, reviews.length > 0 ? (
-                    <div className="space-y-6">
-                      <ReviewIntelligence reviews={reviews} onApplyTemplate={(reviewId, text) => respondToReview(reviewId, text)} />
-                      <div className="space-y-3">
-                        {[...reviews].sort((a, b) => Number(!!a.owner_response) - Number(!!b.owner_response)).slice(0, reviewLimit).map(review => (
-                          <ReviewCard key={review.id} review={review} onRespond={respondToReview} canRespond={isVerified}
-                            restaurantId={selectedRestaurant?.id} restaurantName={selectedRestaurant?.name} />
-                        ))}
-                        {reviews.length > reviewLimit && (
-                          <Button variant="outline" className="w-full" onClick={() => setReviewLimit(n => n + 10)}>
-                            Toon meer ({reviews.length - reviewLimit})
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <Card className="border-dashed">
-                      <CardContent className="mx-auto max-w-md py-10 text-center">
-                        <p className="mb-1 text-sm font-medium">Nog geen reviews</p>
-                        <p className="mb-4 text-xs text-muted-foreground">Deel je pagina met gasten. Reviews helpen je hoger in de zoekresultaten.</p>
-                        {selectedRestaurant && (
-                          <Button size="sm" variant="outline" asChild>
-                            <Link to={`/restaurant/${selectedRestaurant.slug}`}><ExternalLink className="mr-1.5 h-3.5 w-3.5" />Bekijk je pagina</Link>
-                          </Button>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {r && isVerified && section('Antwoorden met AI en vaste teksten', Sparkles, (
-                    <ProGate restaurantId={r.id} enforced><ResponseTemplatesManager restaurantId={r.id} /></ProGate>
-                  ))}
-                  {r && isVerified && section('Feedback van gasten aan tafel', QrCode, (
-                    <>
-                      <p className="text-sm text-muted-foreground">
-                        Met een QR-code op tafel of de rekening geven gasten direct feedback. Positieve gasten sturen we door naar je pagina, kritiek komt alleen bij jou binnen.
-                      </p>
-                      <ProGate restaurantId={r.id} enforced><QRCodeGenerator restaurantSlug={r.slug} restaurantName={r.name} /></ProGate>
-                      <ProGate restaurantId={r.id} showBadge={false}><InternalFeedbackInbox restaurantId={r.id} /></ProGate>
-                    </>
-                  ))}
-                </TabsContent>
-
-                {/* ===== RESERVERINGEN ===== */}
-                <TabsContent value="reservations" className="space-y-8">
-                  <OwnerTabHeader icon={CalendarCheck} title="Reserveringen"
-                    description="Kies hoe gasten bij je reserveren. De Reserveren-knop op je pagina gebruikt wat je hier instelt." />
-                  {r && (
-                    <>
-                      <Card>
-                        <CardContent className="p-4">
-                          <ToggleRow emoji="📅" title="Je neemt reserveringen aan" description="Uit: de Reserveren-knop verdwijnt van je pagina"
-                            checked={r.accepts_reservations ?? false}
-                            onChange={(v) => saveToggle('accepts_reservations', v, ['Reserveringen aangezet', 'Reserveringen uitgezet'])} />
-                        </CardContent>
-                      </Card>
-                      {section('Reserveringslink', Link2, (
-                        <ReservationLinkManager restaurantId={r.id} reservationUrl={r.reservation_url || ''} hasWebsite={!!r.website_url}
-                          onUpdate={(url) => setSelectedRestaurant({ ...r, reservation_url: url, accepts_reservations: !!url } as any)}
-                          onOpenIntegrations={() => document.getElementById('reservation-systems')?.scrollIntoView({ behavior: 'smooth' })} />
-                      ))}
-                      {section('Reserveringssysteem koppelen', Plug, isVerified ? (
-                        <>
-                          <ReservationIntegrations restaurantId={r.id} />
-                          <ReservationStatsCard restaurantId={r.id} />
-                        </>
-                      ) : locked('Reserveringssysteem koppelen', 'Koppel bijvoorbeeld Zenchef, zodat gasten direct vanaf je Dishloopr-pagina reserveren.'), 'reservation-systems')}
-                    </>
-                  )}
-                </TabsContent>
-
-                {/* ===== INZICHTEN (incl. Markt) ===== */}
-                <TabsContent value="insights" className="space-y-6">
-                  <OwnerTabHeader icon={BarChart3} title="Inzichten" description="Hoe gasten je vinden en hoe je het doet ten opzichte van de buurt."
-                    actions={isVerified && selectedRestaurant ? <InsightsExportButton restaurantId={selectedRestaurant.id} restaurantName={selectedRestaurant.name} /> : undefined} />
-                  <Tabs value={insightsTab} onValueChange={setInsightsTab}>
-                    <TabsList>
-                      <TabsTrigger value="visitors">Bezoekers en gerechten</TabsTrigger>
-                      <TabsTrigger value="market">Markt</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="visitors" className="pt-4">
-                      {!isPro && selectedRestaurant ? (
-                        <ProPaywall featureName="Inzichten" description="Begrijp precies hoe gasten je vinden, wat ze zoeken en waar je groei laat liggen." previewVariant="insights"
-                          benefits={[
-                            'Weergaven, kliks en conversies per dag',
-                            'Je zoekpositie en de zoektermen waarop je gevonden wordt',
-                            'Conversie-funnel met melding bij plotselinge dalingen',
-                            'Wekelijkse aanbevelingen op basis van je cijfers',
-                            'Kanalen en vergelijking met vorig jaar',
-                            'Gerechten-analyse en optimalisatietips',
-                            'Alles exporteren naar csv of pdf',
-                          ]} />
-                      ) : isVerified && r ? (
-                        <div className="space-y-8">
-                          {section('Prestaties', BarChart3, <AnalyticsTab analytics={analytics} restaurant={r} reviews={reviews} />)}
-                          {section('Zoekpositie', TrendingUp, <SearchRanking restaurantId={r.id} restaurantName={r.name} />)}
-                          {section('Conversie en zoektermen', BarChart3, (
-                            <ProGate restaurantId={r.id} enforced>
-                              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                                <OwnerFunnel restaurantId={r.id} />
-                                <SearchTermHeatmap restaurantId={r.id} />
-                              </div>
-                            </ProGate>
-                          ))}
-                          {section('Groei-inzichten', TrendingUp, <ProGate restaurantId={r.id} enforced><ProGrowthInsights restaurantId={r.id} /></ProGate>)}
-                          {section('Aanbevelingen en meldingen', Sparkles, (
-                            <ProGate restaurantId={r.id} enforced>
-                              <div className="space-y-6"><FunnelAnomalies restaurantId={r.id} /><WeeklyRecommendations restaurantId={r.id} /></div>
-                            </ProGate>
-                          ))}
-                          {section('Hoe gasten je vinden', BarChart3, <ProGate restaurantId={r.id} enforced><ChannelAttribution restaurantId={r.id} /></ProGate>)}
-                          {section('Vergeleken met vorig jaar', TrendingUp, <HistoricalBenchmark restaurantId={r.id} />)}
-                          {section('Wanneer gasten zoeken', Clock, <ProGate restaurantId={r.id} enforced><BestTimeToPost restaurantId={r.id} /></ProGate>)}
-                          {section('Gerechten', UtensilsCrossed, <DishAnalytics restaurantId={r.id} restaurantName={r.name} />)}
-                          {section('Optimalisatie', Gauge, <OptimizationDashboard restaurantId={r.id} restaurantName={r.name} />)}
-                        </div>
-                      ) : locked('Inzichten', 'Bekijk statistieken, gerechten-analyse en optimalisatietips.')}
-                    </TabsContent>
-                    <TabsContent value="market" className="pt-4">
-                      {!isPro && selectedRestaurant ? (
-                        <ProPaywall featureName="Markt" description="Zie hoe je het doet ten opzichte van restaurants in je buurt en stad." previewVariant="market"
-                          benefits={[
-                            'Buurtanalyse: rating, reviews en prijsniveau van directe concurrenten',
-                            'Vergelijking op keuken, stad en prijsklasse',
-                            'Piekuren en piekdagen op basis van echte zoekvraag',
-                            'Welke gasten je verliest aan concurrenten',
-                            'Wat je promoties opleveren',
-                          ]} />
-                      ) : isVerified && r ? (
-                        <div className="space-y-8">
-                          {section('Buurtanalyse', BarChart3, (
-                            <NeighborhoodAnalysis competitors={competitors} myRating={r.rating} myReviewCount={r.review_count} myName={r.name} />
-                          ))}
-                          {section('Vergelijking met je stad', TrendingUp, (
-                            <CompetitorBenchmark restaurantId={r.id} cityId={r.city_id} cuisines={r.cuisines || []}
-                              rating={Number(r.rating)} reviewCount={r.review_count} />
-                          ))}
-                          {section('Verloren aan concurrenten', TrendingUp, <ProGate restaurantId={r.id} enforced><LostToCompetitor restaurantId={r.id} /></ProGate>)}
-                          {section('Piekuren', Clock, <PeakHoursInsight peakHours={peakHours} peakDays={peakDays} />)}
-                          {section('Wat je promoties opleveren', Crown, <PromotionROI promotions={promotionROI} />)}
-                        </div>
-                      ) : locked('Markt', 'Vergelijk je prestaties met restaurants in je buurt.')}
-                    </TabsContent>
-                  </Tabs>
-                </TabsContent>
-
-                {/* ===== PROMOTIES ===== */}
-                <TabsContent value="promotions" className="space-y-8">
-                  <OwnerTabHeader icon={Rocket} title="Promoties"
-                    description={web ? "Alles wat je extra zichtbaar maakt: de Topplek of een Uitgelicht-plek op je pagina's, de Stadsspotlight, de nieuwsbrief van je stad en evenementen." : 'Je plekken, tags, evenementen en acties voor gasten.'} />
-                  {r && (
-                    <>
-                      {section('Topplek en Uitgelicht', Crown, (
-                        <div className="space-y-4">
-                          <PaidPlacementReport restaurantId={r.id} />
-                          <MyPackagesCard restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} />
-                          {web && <UitgelichtOffers restaurantSlug={r.slug} />}
-                        </div>
-                      ))}
-                      {/* In the app only what an owner already has is shown (App Store rules, see sellsWebPackages). */}
-                      {web && section('Stadsspotlight', Megaphone, isVerified
-                        ? <SpotlightBooking restaurantId={r.id} cityId={r.city_id ?? null} />
-                        : locked('Stadsspotlight', 'Verifieer dat je de eigenaar bent om een week op de homepage van je stad te staan.'), 'promo-spotlight')}
-                      {web && section('Vraag doorsturen', Zap, isVerified
-                        ? <RoutingSlotsManager restaurantId={r.id} cityId={r.city_id ?? null} />
-                        : locked('Vraag doorsturen', 'Verifieer dat je de eigenaar bent om gasten van volle of gesloten restaurants te ontvangen.'), 'promo-routing')}
-                      {section('Tags', Tag, (
-                        <>
-                          <p className="text-sm text-muted-foreground">Met tags verschijn je bij filters zoals Vegan of Romantisch.{web ? ' Eén tag is gratis, extra tags kosten €5 per maand excl. btw.' : ''}</p>
-                          <TagManager restaurant={r} onUpdate={(updated) => setSelectedRestaurant(updated)} />
-                          <TagRequestForm restaurantId={r.id} />
-                        </>
-                      ))}
-                      {section('Evenementen en specials', PartyPopper, isVerified ? (
-                        <div className="space-y-6">
-                          <p className="text-sm text-muted-foreground">Een proeverij, kerstmenu of live muziek komt in de eventlijst van je stad en op je pagina{web ? ', voor €5 per maand per evenement, excl. btw' : ''}.</p>
-                          <OwnerEventsManager restaurantId={r.id} restaurantName={r.name} />
-                          <EventsCalendarView restaurantId={r.id} />
-                        </div>
-                      ) : locked('Evenementen', web ? 'Zet specials en evenementen op Dishloopr voor €5 per maand per evenement, excl. btw.' : 'Verifieer dat je de eigenaar bent om specials en evenementen te plaatsen.'))}
-                      {web && section('Nieuwsbrief', Megaphone, <NewsletterPlacement restaurantId={r.id} restaurantName={r.name} />, 'promo-newsletter')}
-                      {section('Getest door Dishloopr', Star, isVerified
-                        ? <TestVisitRequest restaurantId={r.id} />
-                        : locked('Testbezoek', 'Verifieer dat je de eigenaar bent om een testbezoek aan te vragen.'), 'promo-tested')}
-
-                      <div className="border-t pt-8">
-                        <h2 className="font-display text-xl font-bold">Gasten terug laten komen</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Kortingen, acties en loyalty voor gasten die je al kennen.</p>
-                      </div>
-                      {section('Kortingscodes en acties', Ticket, (
-                        <div className="space-y-6">
-                          <PromoCodesManager restaurantId={r.id} />
-                          {isVerified && <ProGate restaurantId={r.id} enforced><DealsManager restaurantId={r.id} /></ProGate>}
-                        </div>
-                      ))}
-                      {section('Social posts maken', Sparkles, <ProGate restaurantId={r.id} enforced><SocialPostGenerator restaurantName={r.name} /></ProGate>)}
-                      {section('Stempelkaart en loyalty', Crown, <ProGate restaurantId={r.id} enforced><LoyaltyProgramManager restaurantId={r.id} /></ProGate>)}
-                      {section('Samenwerken met andere restaurants', Store, <ProGate restaurantId={r.id} enforced><CrossPromotionManager restaurantId={r.id} /></ProGate>)}
-                      {!isPro && <div className="border-t pt-8"><UpgradeToProCard restaurantId={r.id} /></div>}
-                    </>
-                  )}
-                </TabsContent>
-
-                {/* ===== INSTELLINGEN EN PAKKETTEN ===== */}
-                <TabsContent value="settings" className="space-y-6">
-                  <OwnerTabHeader icon={Settings} title="Instellingen en pakketten" description="Je account, meldingen, team en alles wat je betaalt." />
-                  <Tabs value={settingsTab} onValueChange={setSettingsTab}>
-                    <TabsList className="flex h-auto flex-wrap justify-start">
-                      <TabsTrigger value="account">Account</TabsTrigger>
-                      <TabsTrigger value="notifications">Meldingen</TabsTrigger>
-                      <TabsTrigger value="team">Team</TabsTrigger>
-                      <TabsTrigger value="billing">Pakketten en facturen</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="account" className="pt-4">
-                      <AccountSettings onNameSaved={(n) => setOwnerName(ownerFirstName({ profileName: n }))} />
-                    </TabsContent>
-                    <TabsContent value="notifications" className="space-y-4 pt-4">
-                      <WeeklyReportToggle />
-                      <AnomalyAlertToggle isPro={isPro} />
-                      <EventReportToggle />
-                    </TabsContent>
-                    <TabsContent value="team" className="pt-4">
-                      {r && isVerified ? (
-                        <ProGate restaurantId={r.id} enforced><TeamMembersManager restaurantId={r.id} /></ProGate>
-                      ) : locked('Team', 'Nodig collega\'s uit om je pagina mee te beheren.')}
-                    </TabsContent>
-                    <TabsContent value="billing" className="space-y-6 pt-4">
-                      {r && <PackagesSummary restaurantId={r.id} isPro={isPro} onExplore={() => go('promotions')} />}
-                      <InvoicesTab />
-                    </TabsContent>
-                  </Tabs>
-                </TabsContent>
-              </Tabs>
-            </div>
-
-            {selectedRestaurant && (
-              <VerificationRequiredDialog
-                open={verificationDialogOpen}
-                onOpenChange={setVerificationDialogOpen}
-                claimId={activeClaimId}
-                restaurantId={selectedRestaurant.id}
-                restaurantName={selectedRestaurant.name}
-                restaurantWebsite={selectedRestaurant.website_url}
-                onVerificationComplete={() => { loadPermissions(); setVerificationDialogOpen(false); }}
-              />
-            )}
-            <OwnerTour userId={user?.id} />
+            </Box>
+        </div>
+      ) : key === 'gegevens' ? (
+        <div className="gridtwo">
+          <div className="stack">
+            <Box title="Profiel">
+              <div className="inner">
+                {(['profiel', 'tijden', 'sociaal', 'faciliteiten', 'parkeren', 'talen'] as const).map(k => linkRow(k))}
+              </div>
+            </Box>
+            <p className="note">Tags zoals Vegan of Romantisch beheer je bij <button className="link" type="button" onClick={() => go('zichtbaarheid')}>Zichtbaarheid</button>. Je reserveringsknop stel je in bij <button className="link" type="button" onClick={() => go('reserveren')}>Reserveren</button>.</p>
+          </div>
+          <div className="stack">
+            <PagePreviewCard slug={r.slug} name={r.name} cityName={cityName} cuisines={r.cuisines} tags={r.ambience_tags} images={r.images}
+              rating={Number(r.rating)} reviewCount={r.review_count} openingHours={r.opening_hours} phone={r.phone} reservationUrl={r.reservation_url} isActive={!!r.is_active} />
           </div>
         </div>
-      </SidebarProvider>
-    </Layout>
+      ) : (
+        <div className="narrow stack">{pageService(key)}</div>
+      )}
+    </>
   );
-}
 
-// Reusable toggle row for restaurant settings
-function ToggleRow({ emoji, emojiClass, title, description, checked, onChange }: {
-  emoji: string;
-  emojiClass?: string;
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
-        <span className={`text-lg ${emojiClass || ''}`}>{emoji}</span>
-        <div>
-          <p className="font-medium text-sm">{title}</p>
-          <p className="text-xs text-muted-foreground">{description}</p>
+  // ---------- Gasten ----------
+  const guestService = (k: string): ReactNode => {
+    if (!r) return null;
+    switch (k) {
+      case 'analyse': return reviews.length ? <ReviewIntelligence reviews={reviews} onApplyTemplate={(id, text) => respondToReview(id, text)} /> : <p>Nog geen reviews om te analyseren.</p>;
+      case 'sjablonen': return verified(pro(<ResponseTemplatesManager restaurantId={r.id} />));
+      case 'prive': return verified(<>
+        <p>Met een QR-code op tafel of de rekening geven gasten direct feedback. Positieve gasten sturen we door naar je pagina, kritiek komt alleen bij jou binnen.</p>
+        {pro(<QRCodeGenerator restaurantSlug={r.slug} restaurantName={r.name} />)}
+        <ProGate restaurantId={r.id} showBadge={false}><InternalFeedbackInbox restaurantId={r.id} /></ProGate>
+      </>);
+      case 'reserveren': return <>
+        <Box><div className="inner">
+          <label className="check">
+            <input type="checkbox" checked={!!r.accepts_reservations} onChange={e => saveToggle('accepts_reservations', e.target.checked, ['Reserveringen aangezet', 'Reserveringen uitgezet'])} />
+            Je neemt reserveringen aan
+          </label>
+          <small>Uit: de Reserveren-knop verdwijnt van je pagina.</small>
+        </div></Box>
+        <ReservationLinkManager restaurantId={r.id} reservationUrl={r.reservation_url || ''} hasWebsite={!!r.website_url}
+          onUpdate={(url) => patchR({ reservation_url: url, accepts_reservations: !!url })}
+          onOpenIntegrations={() => go('zenchef')} />
+        {isVerified && <ReservationStatsCard restaurantId={r.id} />}
+      </>;
+      case 'zenchef': return verified(<ReservationIntegrations restaurantId={r.id} />);
+      case 'codes': return <PromoCodesManager restaurantId={r.id} />;
+      case 'deals': return verified(pro(<DealsManager restaurantId={r.id} />));
+      case 'stempelkaart': return pro(<LoyaltyProgramManager restaurantId={r.id} />);
+      case 'samen': return pro(<CrossPromotionManager restaurantId={r.id} />);
+      case 'deel': return pro(<SocialPostGenerator restaurantName={r.name} />);
+    }
+    return null;
+  };
+  const guests = () => (
+    <>
+      <Heading title="Gasten" />
+      {tabs(SUBNAV.gasten)}
+      {key === 'gasten' ? (
+        <div className="gridtwo">
+          <Box title="Reviews" extra={<Tag t={unansweredReviews ? 'ochre' : 'green'}>{unansweredReviews ? `${unansweredReviews} onbeantwoord` : 'Alles beantwoord'}</Tag>}>
+            {reviews.length === 0 ? <div className="inner"><p>Nog geen reviews. Deel je pagina met gasten.</p></div> : (
+              <>
+                {[...reviews].sort((a, b) => Number(!!a.owner_response) - Number(!!b.owner_response)).slice(0, reviewLimit)
+                  .map(rv => <ReviewItem key={rv.id} review={rv} full canRespond={isVerified} onReply={setReplyTo} />)}
+                {reviews.length > reviewLimit && <div className="inner"><B onClick={() => setReviewLimit(n => n + 10)}>Toon meer ({reviews.length - reviewLimit})</B></div>}
+              </>
+            )}
+          </Box>
+          <Box title="Meer met reviews">
+            <div className="inner">
+              {linkRow('analyse', ChartSpline)}
+              {linkRow('sjablonen', MessageSquareText)}
+              {linkRow('prive', QrCode)}
+            </div>
+          </Box>
         </div>
+      ) : key === 'terug' ? (
+        <Box title="Gasten laten terugkomen">
+          <div className="inner">{CONTENT.slice(15, 20).map(x => linkRow(x[0]))}</div>
+        </Box>
+      ) : (
+        <div className="narrow stack">{guestService(key)}</div>
+      )}
+    </>
+  );
+
+  // ---------- Resultaat ----------
+  const stats: [string, number | string | undefined][] = [
+    ['Vertoningen', analytics?.impressions],
+    ['Paginaweergaven', analytics?.totalViews],
+    ['Klikken naar je site', analytics?.websiteClicks],
+    ['Klikken op Reserveren', analytics?.reservationClicks],
+    ['Route opvragen', analytics?.routeClicks],
+    ['Telefoon', analytics?.phoneClicks],
+    ['Alle klikken', analytics?.totalClicks],
+    ['Klikken per weergave', (() => { const p = safePercent(analytics?.totalClicks ?? 0, analytics?.totalViews ?? 0); return p === null ? undefined : `${p.toLocaleString('nl-NL')}%`; })()],
+  ];
+  const analysis = (j: number): ReactNode => {
+    if (!r) return null;
+    const list: (() => ReactNode)[] = [
+      () => <AnalyticsTab analytics={analytics} restaurant={r as never} reviews={reviews} />,
+      () => <SearchRanking restaurantId={r.id} restaurantName={r.name} />,
+      () => <OwnerFunnel restaurantId={r.id} />,
+      () => <SearchTermHeatmap restaurantId={r.id} />,
+      () => <SearchRanking restaurantId={r.id} restaurantName={r.name} />,
+      () => <ProGrowthInsights restaurantId={r.id} />,
+      () => <CompetitorBenchmark restaurantId={r.id} cityId={r.city_id} cuisines={r.cuisines || []} rating={Number(r.rating)} reviewCount={r.review_count} />,
+      () => <FunnelAnomalies restaurantId={r.id} />,
+      () => <WeeklyRecommendations restaurantId={r.id} />,
+      () => <ChannelAttribution restaurantId={r.id} />,
+      () => <HistoricalBenchmark restaurantId={r.id} />,
+      () => <BestTimeToPost restaurantId={r.id} />,
+      () => <DishAnalytics restaurantId={r.id} restaurantName={r.name} />,
+      () => <OptimizationDashboard restaurantId={r.id} restaurantName={r.name} />,
+      () => <NeighborhoodAnalysis competitors={competitors} myRating={r.rating} myReviewCount={r.review_count} myName={r.name} />,
+      () => <CompetitorBenchmark restaurantId={r.id} cityId={r.city_id} cuisines={r.cuisines || []} rating={Number(r.rating)} reviewCount={r.review_count} />,
+      () => <LostToCompetitor restaurantId={r.id} />,
+      () => <PeakHoursInsight peakHours={peakHours} peakDays={peakDays} />,
+      () => <PromotionROI promotions={promotionROI} />,
+    ];
+    // The first screen holds the eight basic numbers every owner has; the rest is Pro depth.
+    return verified(isPro || j === 0 ? list[j]?.() : upgrade());
+  };
+  const result = () => {
+    const rows = (a: number, b: number) => ANALYTICS.slice(a, b).map(([l, t], j) => (
+      <Row key={l} label={l} desc={t} action={() => go('analyse-' + (j + a))} tail={isPro || j + a === 0 ? <ChevronRight /> : <Tag>Pro</Tag>} />
+    ));
+    const analytic = key.startsWith('analyse-') ? Number(key.slice(8)) : null;
+    return (
+      <>
+        <Heading title="Resultaat" sub="Afgelopen 30 dagen">
+          {isPro && r ? <InsightsExportButton restaurantId={r.id} restaurantName={r.name} /> : <Tag>Gratis overzicht</Tag>}
+        </Heading>
+        {tabs(SUBNAV.resultaat)}
+        {!isVerified ? gated() : analytic !== null && ANALYTICS[analytic] ? (
+          <div className="stack">
+            <Box title={ANALYTICS[analytic][0]} extra={<Tag>{isPro || analytic === 0 ? (analytic === 0 ? 'Gratis' : 'Pro') : 'Pro'}</Tag>}>
+              <div className="pad stack">
+                <p>{ANALYTICS[analytic][1]}</p>
+                {analysis(analytic)}
+                <To onClick={() => go(analytic < 14 ? 'bezoekers' : 'markt')}>Terug naar de analyses</To>
+              </div>
+            </Box>
+          </div>
+        ) : key === 'export' ? (
+          <div className="narrow stack">{isPro && r ? <InsightsExportButton restaurantId={r.id} restaurantName={r.name} /> : upgrade()}</div>
+        ) : (
+          <>
+            {key === 'resultaat' && (
+              <div className="answerblock">
+                <div>
+                  <div className="kicker"><MousePointerClick size={17} />Zo vonden gasten je</div>
+                  <h2>Je verscheen <em>{num(analytics?.impressions ?? 0)} keer</em> in beeld.</h2>
+                  <p>Gasten klikten <b>{num(analytics?.websiteClicks ?? 0)} keer</b> naar je website en <b>{num(analytics?.reservationClicks ?? 0)} keer</b> op Reserveren.</p>
+                </div>
+                <div className="noteinfo">
+                  <Info />
+                  <p>Een klik laat interesse zien. We weten niet of iemand ook heeft gereserveerd.</p>
+                </div>
+              </div>
+            )}
+            <div className="gridtwo">
+              {key === 'resultaat' ? (
+                <Box title="Alle cijfers">
+                  <div className="inner">
+                    <Lines rows={stats.map(([l, v]) => [l, typeof v === 'number' ? num(v) : v ?? '—'])} />
+                    <To onClick={() => go('reserveren')}>Je reserveringslink bekijken</To>
+                  </div>
+                </Box>
+              ) : (
+                <Box title={key === 'bezoekers' ? 'Bezoekers en gerechten' : 'Markt'} extra={<Tag>Pro</Tag>}>
+                  <div className="inner">{key === 'bezoekers' ? rows(0, 14) : rows(14, 19)}</div>
+                </Box>
+              )}
+              <div className="stack">
+                {!isPro && upgrade()}
+                {key === 'resultaat' && (
+                  <Box title={isPro ? 'Je analyses' : 'Pro uitproberen'}>
+                    <div className="inner">
+                      {rows(1, 2)}
+                      {rows(3, 4)}
+                      {rows(14, 15)}
+                      <To onClick={() => go('bezoekers')}>Alle analyses</To>
+                    </div>
+                  </Box>
+                )}
+                {isPro && (
+                  <Box title="Meer inzicht">
+                    <div className="inner">
+                      <To onClick={() => go(key === 'markt' ? 'bezoekers' : 'markt')}>{key === 'markt' ? 'Bezoekers en gerechten' : 'Markt'}</To>
+                      {linkRow('rapport', ChartSpline)}
+                    </div>
+                  </Box>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </>
+    );
+  };
+
+  // ---------- Zichtbaarheid ----------
+  const visibilityService = (k: string): ReactNode => {
+    if (!r) return null;
+    switch (k) {
+      case 'facturen': return <><PackagesSummary restaurantId={r.id} isPro={isPro} onExplore={() => go(web ? 'aanbod' : 'zichtbaarheid')} /><InvoicesTab /></>;
+      case 'test': return verified(<TestVisitRequest restaurantId={r.id} />);
+      case 'kalender': return verified(<>
+        {web && <p>Een proeverij, kerstmenu of live muziek komt in de eventlijst van je stad en op je pagina, voor €5 per maand per evenement, excl. btw.</p>}
+        <OwnerEventsManager restaurantId={r.id} restaurantName={r.name} />
+        <EventsCalendarView restaurantId={r.id} />
+      </>);
+      case 'rapport': return <PaidPlacementReport restaurantId={r.id} />;
+      case 'pro': return isPro || !web ? <ProSubscriptionCard /> : <UpgradeToProCard restaurantId={r.id} />;
+      case 'tag-aanvraag': return <TagRequestForm restaurantId={r.id} />;
+      case 'collecties': return verified(<OwnerCollectionStatus restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} onGo={(id: string) => go(resolveKey(id))} />);
+    }
+    return null;
+  };
+  const visibility = () => (
+    <>
+      <Heading title="Zichtbaarheid" sub={r?.name}>{status()}</Heading>
+      {pending ? statusClaim() : !r ? null : (
+        <>
+          {tabs(SUBNAV.zichtbaarheid.filter(x => web || x[0] !== 'aanbod'))}
+          {key === 'zichtbaarheid' || (!web && needsWeb(key)) ? (
+            <div className="gridtwo visibility">
+              <div className="stack">
+                <MyPackagesCard restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} />
+                <Box title="Mijn onderdelen">
+                  <div className="inner">
+                    {linkRow('collecties', Bookmark)}
+                    {linkRow('kalender', CalendarDays)}
+                    {linkRow('facturen', ReceiptText)}
+                    {web && <Row i={BookOpen} label="Menuservice" desc={packageLines.some(l => l.title === 'Menuservice') ? 'Actief' : 'Niet actief'} action={() => navigate('/voor-restaurants/pakketten?slug=' + encodeURIComponent(r.slug))} />}
+                    {web && linkRow('test', ShieldCheck)}
+                    {web && linkRow('tag-aanvraag', TagIcon)}
+                  </div>
+                </Box>
+              </div>
+              <div className="stack">
+                {web ? (
+                  <>
+                    <UitgelichtOffers restaurantSlug={r.slug} cityName={cityName} />
+                    <B kind="outline" onClick={() => go('aanbod')}>Alle pakketten en diensten<ArrowRight /></B>
+                  </>
+                ) : (
+                  <>
+                    {!isPro && upgrade()}
+                    {sellsProInApp() && <B onClick={restore}>Aankopen herstellen</B>}
+                    <Box title="Tags">
+                      <div className="inner">
+                        <p>Met tags verschijn je bij filters zoals Vegan of Romantisch.</p>
+                        <TagManager restaurant={r as never} onUpdate={(u) => setSelectedRestaurant(u)} />
+                      </div>
+                    </Box>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : key === 'aanbod' ? (
+            <div className="gridtwo">
+              <div className="stack">
+                {isVerified ? <SpotlightBooking restaurantId={r.id} cityId={r.city_id ?? null} /> : gated()}
+                {isVerified ? <RoutingSlotsManager restaurantId={r.id} cityId={r.city_id ?? null} /> : null}
+                <NewsletterPlacement restaurantId={r.id} restaurantName={r.name} />
+              </div>
+              <div className="stack">
+                <Box title="Tags">
+                  <div className="inner">
+                    <p>Met tags verschijn je bij filters zoals Vegan of Romantisch. Eén tag is gratis, extra tags kosten €5 per maand excl. btw.</p>
+                    <TagManager restaurant={r as never} onUpdate={(u) => setSelectedRestaurant(u)} />
+                  </div>
+                </Box>
+                {!isPro && <UpgradeToProCard restaurantId={r.id} />}
+              </div>
+            </div>
+          ) : (
+            <div className="narrow stack">{visibilityService(key)}</div>
+          )}
+        </>
+      )}
+    </>
+  );
+
+  // ---------- Instellingen ----------
+  const settingsService = (k: string): ReactNode => {
+    switch (k) {
+      case 'account': return <AccountSettings onNameSaved={(n) => setOwnerFull(n)} />;
+      case 'meldingen': return <><WeeklyReportToggle /><AnomalyAlertToggle isPro={isPro} /><EventReportToggle /></>;
+      case 'team': return r ? verified(pro(<TeamMembersManager restaurantId={r.id} />)) : null;
+    }
+    return null;
+  };
+  const settings = () => (
+    <div className="narrow">
+      <Heading title="Instellingen" />
+      <Box>
+        <div className="inner">
+          {linkRow('account', UserRound)}
+          {linkRow('meldingen', Bell)}
+          {linkRow('team', Users)}
+          {linkRow('facturen', ReceiptText)}
+          <Row i={dark ? Sun : Moon} label={dark ? 'Lichte modus' : 'Donkere modus'} action={() => setTheme(dark ? 'light' : 'dark')} />
+        </div>
+      </Box>
+    </div>
+  );
+
+  const detail = (back: string, backLabel: string, body: ReactNode) => (
+    <div className="narrow stack">
+      <To onClick={() => go(back)}>{backLabel}</To>
+      <Heading title={titleOf(key)} sub={serviceOf(key)[2]} />
+      {body}
+    </div>
+  );
+  const screen = (): ReactNode => {
+    if (key === 'instellingen') return settings();
+    if (['account', 'meldingen', 'team'].includes(key)) return detail('instellingen', 'Instellingen', settingsService(key));
+    if (area === 'vandaag') return todayScreen();
+    if (area === 'pagina') return ['pagina', 'gegevens', 'fotos'].includes(key) ? myPage() : detail('gegevens', 'Mijn pagina', pageService(key));
+    if (area === 'gasten') {
+      if (key === 'gasten' || key === 'terug') return guests();
+      if (key === 'prive' || key === 'reserveren') return <><Heading title="Gasten" />{tabs(SUBNAV.gasten)}<div className="narrow stack">{guestService(key)}</div></>;
+      return detail('gasten', 'Gasten', guestService(key));
+    }
+    if (area === 'resultaat') return result();
+    if (['zichtbaarheid', 'aanbod', 'rapport', 'facturen'].includes(key) || (!web && needsWeb(key))) return visibility();
+    return detail('zichtbaarheid', 'Zichtbaarheid', visibilityService(key));
+  };
+
+  // ---------- Alle functies (hamburger and Cmd+K share this list) ----------
+  const click = (sel: string) => () => { setDlg(null); setTimeout(() => document.querySelector<HTMLButtonElement>(sel)?.click(), 50); };
+  const utility: Act[] = [
+    ['help', 'Hulp en sneltoetsen', () => setDlg('hulp')],
+    ['bel', 'Meldingen bekijken', click('.eig .belslot button')],
+    ...(restaurants.length > 1 ? [['rest', 'Wissel restaurant', () => setDlg('restaurants')] as Act] : []),
+    ...(isVerified ? [['page', 'Bekijk je pagina', () => setDlg('pagina')] as Act, ['deel-pagina', 'Pagina delen', click('.eig .shareslot button')] as Act] : []),
+    ['claim', 'Restaurant claimen', () => navigate('/claim')],
+    ['aanmelden', 'Voeg restaurant toe', () => navigate('/add-restaurant')],
+    ['zoeken', 'Open zoekpagina', () => navigate('/search')],
+    ...(sellsProInApp() ? [['restore', 'Aankopen herstellen', () => { setDlg(null); restore(); }] as Act] : []),
+  ];
+  const groups: [string, [string, string, string?, boolean?][]][] = [
+    ['Dashboard', PAGES.map(([k, l]) => [k, l] as [string, string])],
+    ['Mijn pagina', CONTENT.slice(0, 10)],
+    ['Gasten', CONTENT.slice(10, 20)],
+    ['Instellingen', CONTENT.slice(20, 23)],
+    ['Zichtbaarheid', CONTENT.slice(23)],
+    ['Snel naar', OTHER],
+    ['Resultaat', ANALYTICS.map(([l, t], j) => ['analyse-' + j, l, t, j > 0] as [string, string, string, boolean])],
+  ];
+  const searchMenu = () => (
+    <Command label="Alle functies" className="command">
+      <CommandInput autoFocus placeholder="Zoek een functie…" aria-label="Zoek een functie" />
+      <CommandList>
+        <CommandEmpty>Geen functie gevonden. Probeer een ander woord.</CommandEmpty>
+        <CommandGroup heading="Direct openen">
+          {utility.map(([k, l, fn]) => (
+            <CommandItem key={k} value={[l, KEYWORDS[k] ?? ''].join(' ')} onSelect={fn}>
+              <span>{l}</span><ChevronRight size={16} />
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        {groups.map(([g, items]) => (
+          <CommandGroup heading={g} key={g}>
+            {items.filter(([k]) => web || !needsWeb(k)).map(([k, l, t, pr]) => (
+              <CommandItem key={k} value={[l, KEYWORDS[k], g, t ?? ''].join(' ')} onSelect={() => go(k)}>
+                <span>{l}</span>
+                {pr && !isPro ? <Tag>Pro</Tag> : <ChevronRight size={16} />}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ))}
+        {restaurants.length > 1 && (
+          <CommandGroup heading="Je restaurants">
+            {restaurants.map(x => (
+              <CommandItem key={x.id} value={'restaurant ' + x.name} onSelect={() => { setSelectedRestaurant(x); setDlg(null); }}>
+                <span>{x.name}</span>{x.id === r?.id ? <CircleCheck size={16} /> : <ChevronRight size={16} />}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+      </CommandList>
+    </Command>
+  );
+
+  // ---------- shell ----------
+  const nav = () => (
+    <nav className="major" aria-label="Hoofdnavigatie">
+      {PAGES.map(([k, l]) => {
+        const I = NAV_ICONS[k];
+        return (
+          <button key={k} type="button" aria-current={area === k ? 'page' : undefined} onClick={() => go(k)}>
+            <I size={21} />
+            <span>{l}</span>
+            {k === 'gasten' && isVerified && unansweredReviews > 0 && <b>{unansweredReviews}</b>}
+          </button>
+        );
+      })}
+    </nav>
+  );
+  const chooser = () => (
+    <button type="button" title="Wissel restaurant" className="chooser" onClick={() => setDlg('restaurants')}>
+      {image(96) ? <img alt="" src={image(96)!} /> : <span className="noimg" aria-hidden="true" />}
+      <span>
+        {r?.name ?? 'Kies restaurant'}
+        <small>{restaurants.length > 1 ? `${restaurants.length} restaurants` : cityName}</small>
+      </span>
+      <ChevronsUpDown size={16} />
+    </button>
+  );
+  const initials = (ownerFull ?? '').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(s => s[0]?.toUpperCase()).join('');
+  const sheet = (open: boolean, title: string, cls: string, body: ReactNode) => (
+    <Sheet open={open} onOpenChange={v => !v && setDlg(null)}>
+      <SheetContent aria-describedby={undefined} className={'eig panel sheet ' + cls}>
+        <SheetTitle className="ptitle">{title}</SheetTitle>
+        {body}
+      </SheetContent>
+    </Sheet>
+  );
+  const dialog = (open: boolean, title: string, cls: string, body: ReactNode) => (
+    <Dialog open={open} onOpenChange={v => !v && setDlg(null)}>
+      <DialogContent aria-describedby={undefined} className={'eig panel ' + cls}>
+        <DialogTitle className="ptitle">{title}</DialogTitle>
+        {body}
+      </DialogContent>
+    </Dialog>
+  );
+
+  return (
+    <div className="eig">
+      <SEOHead title={titleOf(key) + ' | Dishloopr'} description="Beheer je restaurant op Dishloopr." noindex />
+      <a href="#owner-main" className="skip-link">Direct naar inhoud</a>
+      <div className="dashboard">
+        <aside>
+          {logo}
+          {chooser()}
+          {nav()}
+          <div className="sidetail">
+            <Row i={HelpCircle} label="Hulp nodig?" action={() => setDlg('hulp')} />
+            <Row i={Settings} label="Instellingen" active={area === 'instellingen'} action={() => go('instellingen')} />
+            <button type="button" className="user" onClick={() => go('account')}>
+              <b>{initials || '?'}</b>
+              <span>{ownerFull ?? 'Account'}<small>{permsLoading ? '\u00a0' : isVerified ? 'Eigenaar' : 'Beperkte toegang'}</small></span>
+              <ChevronRight size={17} />
+            </button>
+          </div>
+        </aside>
+        <div className="work">
+          <header className="dashhead">
+            <div className="mobile">{chooser()}</div>
+            <button type="button" className="quick desktop" onClick={() => setDlg('zoek')}>
+              <Search size={17} />
+              Zoek een functie<kbd>⌘ K</kbd>
+            </button>
+            <div className="actions">
+              {isVerified && r && (
+                <div className="actions desktop">
+                  <B kind="plain" i={Eye} onClick={() => setDlg('pagina')}>Bekijk pagina</B>
+                  <span className="shareslot"><QuickShareMenu restaurantSlug={r.slug} restaurantName={r.name} address={r.address} /></span>
+                </div>
+              )}
+              <span className="belslot"><NotificationBell /></span>
+              <Icon title="Alle functies" i={Menu} onClick={() => setDlg('zoek')} />
+            </div>
+          </header>
+          <main key={key + (r?.id ?? '')} id="owner-main" tabIndex={-1} className="innerwork">
+            <PendingClaimCodes skip={pending ? selectedRestaurant?.id : undefined} />
+            {!permsLoading && !isVerified && !['vandaag', 'zichtbaarheid', 'score'].includes(key) && (
+              <div className="statusline">
+                {status()}
+                {pending
+                  ? <button className="link" type="button" onClick={() => go('vandaag')}>Bekijk aanvraag</button>
+                  : <button className="link" type="button" onClick={verify}>Verifieer je restaurant</button>}
+              </div>
+            )}
+            {permsLoading ? <p role="status" className="pad">Je gegevens laden</p> : screen()}
+          </main>
+        </div>
+        <div className="bottomnav">{nav()}</div>
       </div>
-      <label className="relative inline-flex items-center cursor-pointer">
-        <input
-          type="checkbox"
-          className="sr-only peer"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-background after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
-      </label>
+
+      {dialog(dlg === 'zoek', 'Alle functies', 'zoek', searchMenu())}
+      {sheet(dlg === 'restaurants', 'Je restaurants', 'restaurants', (
+        <div className="stack">
+          {restaurants.map(x => (
+            <Row key={x.id} i={Store} label={x.name} active={x.id === r?.id} action={() => { setSelectedRestaurant(x); setDlg(null); }}
+              tail={x.id === r?.id ? <CircleCheck size={17} /> : undefined} />
+          ))}
+          <Row i={ShieldCheck} label="Restaurant claimen" action={() => navigate('/claim')} />
+          <Row i={Store} label="Voeg restaurant toe" action={() => navigate('/add-restaurant')} />
+        </div>
+      ))}
+      {r && dialog(dlg === 'pagina', 'Zo zien gasten je pagina', 'pagina', (
+        <div className="stack">
+          <PagePreviewCard slug={r.slug} name={r.name} cityName={cityName} cuisines={r.cuisines} tags={r.ambience_tags} images={r.images}
+            rating={Number(r.rating)} reviewCount={r.review_count} openingHours={r.opening_hours} phone={r.phone} reservationUrl={r.reservation_url} isActive={!!r.is_active} />
+          <Link className="b primary" to={`/restaurant/${r.slug}`} target="_blank" rel="noopener">Open je pagina<ArrowRight size={16} /></Link>
+        </div>
+      ))}
+      {dialog(dlg === 'hulp', 'Hulp en sneltoetsen', 'hulp', (
+        <>
+          <Lines rows={[['Alle functies', '⌘ K of Ctrl K'], ['Keuze openen', 'Enter'], ['Sluiten', 'Esc'], ['Hulp', '?']]} />
+          <Row label="Zoek een functie" i={Search} action={() => setDlg('zoek')} />
+          <To onClick={() => setDlg('contact')}>Neem contact op</To>
+        </>
+      ))}
+      {dialog(dlg === 'contact', 'Neem contact op', 'contact', <OwnerContactCard restaurantId={r?.id} restaurantName={r?.name} />)}
+      {r && (
+        <ReplyDialog review={replyTo} onClose={() => setReplyTo(null)} onRespond={respondToReview}
+          restaurantId={r.id} restaurantName={r.name} isPro={isPro} onPro={() => { setReplyTo(null); proOpen(); }} />
+      )}
+      <OwnerTour userId={user?.id} />
     </div>
   );
 }

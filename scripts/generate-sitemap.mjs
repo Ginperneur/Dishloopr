@@ -196,7 +196,7 @@ async function main() {
   add(`${SITE_URL}/steden`, null, 'daily', '0.9');
   add(`${SITE_URL}/collections`, null, 'weekly', '0.8');
   add(`${SITE_URL}/evenementen`, null, 'daily', '0.8');
-  add(`${SITE_URL}/for-restaurants`, null, 'monthly', '0.7');
+  add(`${SITE_URL}/voor-restaurants`, null, 'monthly', '0.7');
   add(`${SITE_URL}/about`, null, 'monthly', '0.5');
   add(`${SITE_URL}/contact`, null, 'monthly', '0.5');
   add(`${SITE_URL}/privacy`, null, 'monthly', '0.3');

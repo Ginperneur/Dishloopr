@@ -32,6 +32,8 @@ export function useOwnerDashboard() {
   const [reviews, setReviews] = useState<ReviewWithProfile[]>([]);
   const [analytics, setAnalytics] = useState<OwnerAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
+  // A failed read must not look like an owner without restaurants.
+  const [failed, setFailed] = useState(false);
   const [cityName, setCityName] = useState<string>('');
   const selectedId = useRef<string>();
   selectedId.current = selectedRestaurant?.id;
@@ -61,6 +63,7 @@ export function useOwnerDashboard() {
 
   const fetchOwnerRestaurants = async () => {
     if (!user) return;
+    setFailed(false);
 
     // Admin can see all restaurants
     if (isAdmin) {
@@ -69,11 +72,12 @@ export function useOwnerDashboard() {
       let from = 0;
       const all: Restaurant[] = [];
       while (true) {
-        const { data: batch } = await supabase
+        const { data: batch, error } = await supabase
           .from('restaurants')
           .select('*')
           .order('name')
           .range(from, from + pageSize - 1);
+        if (error) { setFailed(true); setLoading(false); return; }
         if (!batch || batch.length === 0) break;
         all.push(...batch);
         if (batch.length < pageSize) break;
@@ -88,16 +92,17 @@ export function useOwnerDashboard() {
     }
 
     // Fetch via claimed_by_owner_id
-    const { data: claimedData } = await supabase
+    const { data: claimedData, error: claimedError } = await supabase
       .from('restaurants')
       .select('*')
       .eq('claimed_by_owner_id', user.id);
 
     // Also fetch via restaurant_managers for users with manager roles
-    const { data: managerData } = await supabase
+    const { data: managerData, error: managerError } = await supabase
       .from('restaurant_managers')
       .select('restaurant_id')
       .eq('user_id', user.id);
+    if (claimedError || managerError) { setFailed(true); setLoading(false); return; }
 
     let allRestaurants = claimedData || [];
 
@@ -108,10 +113,11 @@ export function useOwnerDashboard() {
         .filter(id => !allRestaurants.some(r => r.id === id));
 
       if (managerRestaurantIds.length > 0) {
-        const { data: extraRestaurants } = await supabase
+        const { data: extraRestaurants, error: extraError } = await supabase
           .from('restaurants')
           .select('*')
           .in('id', managerRestaurantIds);
+        if (extraError) { setFailed(true); setLoading(false); return; }
 
         if (extraRestaurants) {
           allRestaurants = [...allRestaurants, ...extraRestaurants];
@@ -186,6 +192,8 @@ export function useOwnerDashboard() {
     reviews,
     analytics,
     loading,
+    failed,
+    reload: () => { setLoading(true); void fetchOwnerRestaurants(); },
     respondToReview,
     cityName
   };

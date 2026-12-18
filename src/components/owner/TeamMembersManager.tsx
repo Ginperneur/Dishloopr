@@ -45,7 +45,7 @@ export function TeamMembersManager({ restaurantId }: { restaurantId: string }) {
       else toast.error('Uitnodigen mislukt');
       return;
     }
-    toast.success('Uitnodiging aangemaakt');
+    toast.info('Opgeslagen. Er gaat nog geen uitnodigingsmail uit.');
     setEmail('');
     load();
   };
@@ -106,7 +106,7 @@ export function TeamMembersManager({ restaurantId }: { restaurantId: string }) {
           </ul>
         )}
         <p className="text-xs text-muted-foreground">
-          Tip: deel de inlog-link met je team. Uitgenodigde gebruikers krijgen toegang nadat ze met dit e-mailadres inloggen.
+          Let op: er gaat nog geen mail uit en een uitgenodigd teamlid krijgt nog geen eigen toegang tot je dashboard.
         </p>
       </CardContent>
     </Card>

@@ -16,7 +16,7 @@ restaurant actually serves.
 - [Homepage](https://dishloopr.com/): dish search, popular cuisines, trending dishes
 - [Discover by city](https://dishloopr.com/steden): all covered Dutch cities
 - [Collections](https://dishloopr.com/collections): editorially curated restaurant lists (e.g. "Best ramen in Amsterdam", "Romantic Italian in Rotterdam")
-- [For restaurants](https://dishloopr.com/for-restaurants): how restaurant owners claim and manage their listing
+- [For restaurants](https://dishloopr.com/voor-restaurants): how restaurant owners claim and manage their listing
 
 ## Data and licensing
 

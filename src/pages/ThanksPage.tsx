@@ -1,22 +1,25 @@
+// Confirmation after an owner request, as in the approved mockup (handover bron/app.jsx, 'bedankt').
+// No promise about going live: that is not certain at this point.
 import { Link } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
-import { Layout } from '@/components/layout/Layout';
+import { ArrowRight, CircleCheck } from 'lucide-react';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { Button } from '@/components/ui/button';
+import { Box } from '@/components/eigenaar/ui';
+import { PublicOwnerShell } from '@/components/eigenaar/PublicOwnerShell';
 
 export default function ThanksPage() {
   return (
-    <Layout>
-      <SEOHead title="Bedankt | Dishloopr" description="Bedankt voor je bestelling bij Dishloopr." noindex />
-      <div className="container max-w-xl py-16 text-center space-y-6">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="text-3xl font-bold">Bedankt!</h1>
-        <p className="text-lg text-muted-foreground">We zetten je plek binnen 1 werkdag live en sturen je een bevestiging.</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button asChild className="min-h-11"><Link to="/dashboard">Naar je dashboard</Link></Button>
-          <Button asChild variant="outline" className="min-h-11"><Link to="/">Naar de homepage</Link></Button>
-        </div>
+    <PublicOwnerShell>
+      <SEOHead title="Bedankt | Dishloopr" description="Bedankt voor je bericht aan Dishloopr." noindex />
+      <div className="narrow">
+        <Box>
+          <div className="pad stack">
+            <CircleCheck size={30} />
+            <h1>Bedankt voor je bericht</h1>
+            <p>We hebben je bericht ontvangen.</p>
+            <Link className="link" to="/voor-restaurants">Verder<ArrowRight size={15} /></Link>
+          </div>
+        </Box>
       </div>
-    </Layout>
+    </PublicOwnerShell>
   );
 }

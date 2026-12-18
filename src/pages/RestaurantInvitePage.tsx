@@ -1,22 +1,46 @@
+// Personal invite for an owner, as in the approved mockup (handover bron/app.jsx, invite()).
+// Real data only: positions from restaurant_positions(), checklist from missingItems(). A restaurant that is
+// hidden for its menu is read through claimable_restaurant() and keeps a limited invite with Claim gratis.
 import { useEffect, useRef } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { MapPin, CheckCircle2, Circle, Star, ArrowRight } from 'lucide-react';
-import { Layout } from '@/components/layout/Layout';
+import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { B, Box, Heading } from '@/components/eigenaar/ui';
+import { PublicOwnerShell } from '@/components/eigenaar/PublicOwnerShell';
 import { supabase } from '@/integrations/supabase/client';
 import { optimizedImage } from '@/lib/imageUrl';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { missingItems } from '@/lib/inviteChecklist';
 
-async function loadInvite(slug: string) {
+type Position = { page_slug: string; dish_name: string; position: number; total: number };
+type Invite = {
+  hidden: boolean;
+  restaurant: { id: string; name: string; slug: string; address: string | null; city: string | null; photo: string | null; claimed: boolean };
+  positions: Position[];
+  missing: { key: string; label: string }[];
+};
+
+async function loadInvite(slug: string): Promise<Invite | null> {
   const { data: r, error } = await supabase.from('restaurants')
-    .select('id, name, slug, address, images, opening_hours, ambience_tags, parking_info, claimed_by_owner_id')
+    .select('id, name, slug, address, images, opening_hours, ambience_tags, parking_info, claimed_by_owner_id, city:cities!restaurants_city_id_fkey(name)')
     .eq('slug', slug).eq('is_active', true).maybeSingle();
   if (error) throw error;
-  if (!r) return null;
+  if (!r) {
+    // Hidden for an incomplete menu: the public policy hides it, but it stays claimable. No positions,
+    // address or photo for anonymous visitors.
+    const { data, error: hiddenError } = await supabase.rpc('claimable_restaurant', { p_slug: slug });
+    if (hiddenError) throw hiddenError;
+    const h = data?.[0];
+    if (!h || h.is_active) return null;
+    return {
+      hidden: true,
+      restaurant: { id: h.id, name: h.name, slug: h.slug, address: null, city: null, photo: null, claimed: false },
+      positions: [],
+      missing: [{ key: 'menu', label: 'Voeg je menu toe' }],
+    };
+  }
   const [dishes, positions] = await Promise.all([
     supabase.from('restaurant_dishes').select('price').eq('restaurant_id', r.id)
       .in('status', ['approved_by_admin', 'verified_by_owner']),
@@ -25,9 +49,14 @@ async function loadInvite(slug: string) {
   if (dishes.error) throw dishes.error;
   if (positions.error) throw positions.error;
   return {
-    restaurant: r,
-    // Best 10 positions; the function returns up to 50 for the Uitgelicht page picker.
-    positions: (positions.data ?? []).slice(0, 10),
+    hidden: false,
+    restaurant: {
+      id: r.id, name: r.name, slug: r.slug, address: r.address, city: r.city?.name ?? null,
+      photo: r.images?.[0] ?? null, claimed: Boolean(r.claimed_by_owner_id),
+    },
+    // Only pages where the restaurant is in the first ten results; the function returns every page
+    // (best first) for the Uitgelicht page picker.
+    positions: (positions.data ?? []).filter(p => p.position <= 10).slice(0, 10),
     missing: missingItems({ dishPrices: (dishes.data ?? []).map(d => d.price), opening_hours: r.opening_hours,
       images: r.images, ambience_tags: r.ambience_tags, parking_info: r.parking_info }),
   };
@@ -35,7 +64,8 @@ async function loadInvite(slug: string) {
 
 export default function RestaurantInvitePage() {
   const { slug = '' } = useParams();
-  const { data, isLoading } = useQuery({ queryKey: ['restaurant-invite', slug], queryFn: () => loadInvite(slug) });
+  const navigate = useNavigate();
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['restaurant-invite', slug], queryFn: () => loadInvite(slug) });
   const logged = useRef(false);
 
   useEffect(() => {
@@ -47,89 +77,119 @@ export default function RestaurantInvitePage() {
   }, [data, slug]);
 
   const r = data?.restaurant;
-  const claimed = Boolean(r?.claimed_by_owner_id);
-  const photo = r?.images?.[0];
+  const claim = () => {
+    if (!r) return;
+    sendAnalyticsEvent('claim_start', { restaurant_slug: r.slug, source: 'claimpagina' });
+    navigate(`/claim/${r.slug}`);
+  };
 
-  return (
-    <Layout>
-      <SEOHead title={r ? `${r.name} staat op Dishloopr` : 'Je staat op Dishloopr'} description="Bekijk hoe je restaurant gevonden wordt op Dishloopr." noindex />
-      <div className="container max-w-3xl py-8 space-y-10">
-        {isLoading ? (
-          <Skeleton className="h-64 w-full rounded-xl" />
-        ) : !r ? (
-          <div className="py-16 text-center space-y-4">
-            <h1 className="text-2xl font-bold">Restaurant niet gevonden</h1>
-            <Button asChild><Link to="/">Naar de homepage</Link></Button>
+  let body;
+  if (isLoading) {
+    body = (
+      <div className="narrow wideInvite" role="status" aria-label="Uitnodiging laden">
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+    );
+  } else if (isError) {
+    body = (
+      <div className="narrow">
+        <Heading title="Uitnodiging niet geladen" />
+        <p role="alert" className="error">Je uitnodiging kon niet worden geladen. Probeer het opnieuw.</p>
+        <div className="mt"><B onClick={() => refetch()}>Opnieuw proberen</B></div>
+      </div>
+    );
+  } else if (!data || !r) {
+    body = (
+      <div className="narrow">
+        <Heading title="Restaurant niet gevonden" />
+        <B onClick={() => navigate('/')}>Naar de homepage</B>
+      </div>
+    );
+  } else {
+    const { hidden } = data;
+    body = (
+      <div className="narrow wideInvite">
+        <div className="inviteTop">
+          {r.photo ? (
+            <img className="inviteImg" alt="" src={optimizedImage(r.photo, { width: 640 })} width={640} height={480} fetchPriority="high" />
+          ) : (
+            <span aria-hidden="true" className="inviteImg" style={{ display: 'block', minHeight: 200, background: 'var(--peach)' }} />
+          )}
+          <div className="pad">
+            <div className="kicker">Jouw uitnodiging</div>
+            <h1>{r.name}</h1>
+            {r.address && <p>{r.address}{r.city && ` · ${r.city}`}</p>}
+            {hidden && (
+              <p className="warning">Je pagina is verborgen omdat je menu ontbreekt. Je kunt je restaurant wel claimen.</p>
+            )}
+            <div className="mt">
+              {r.claimed ? (
+                <>
+                  <p>Dit restaurant is al geclaimd.</p>
+                  <B kind="primary" onClick={() => navigate('/login')}>Inloggen<ArrowRight /></B>
+                </>
+              ) : (
+                <B kind="primary" onClick={claim}>Claim gratis<ArrowRight /></B>
+              )}
+            </div>
           </div>
-        ) : (
-          <>
-            <section className="grid gap-6 md:grid-cols-[240px_1fr] items-center">
-              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-muted">
-                {photo && <img src={optimizedImage(photo, { width: 480 })} alt={r.name} width={480} height={360} fetchPriority="high" className="h-full w-full object-cover" />}
-              </div>
-              <div className="space-y-3">
-                <h1 className="text-3xl font-bold">{r.name} staat op Dishloopr</h1>
-                {r.address && <p className="flex items-start gap-2 text-muted-foreground"><MapPin className="h-4 w-4 mt-1 shrink-0" />{r.address}</p>}
-                {claimed ? (
-                  <div className="space-y-1">
-                    <p className="font-medium">Dit restaurant is al geclaimd</p>
-                    <Link to="/login" className="text-primary underline">Inloggen</Link>
-                  </div>
+        </div>
+        <div className="splitgrid mt">
+          <Box title="Hier word je gevonden">
+            {hidden ? (
+              <p className="pad">Er zijn nog geen actuele posities. Voeg na verificatie je menu toe.</p>
+            ) : data.positions.length === 0 ? (
+              <p className="pad">Je staat nog niet in de eerste tien resultaten van een gerechtpagina.</p>
+            ) : (
+              <>
+                <div className="pad slim">
+                  <p>Je gewone positie bij zoekopdrachten in {r.city ?? 'je stad'}.</p>
+                </div>
+                <div className="positions">
+                  {data.positions.map(p => (
+                    <div key={p.page_slug}>
+                      <b><Link to={`/eten/${p.page_slug}`}>{p.dish_name}</Link></b>
+                      <span>Plek {p.position} van {p.total}</span>
+                    </div>
+                  ))}
+                </div>
+                <small className="pad note">Alleen gerechten in de eerste tien resultaten.</small>
+              </>
+            )}
+          </Box>
+          <div className="stack">
+            <Box title="Dit ontbreekt nog">
+              <div className="pad checks">
+                {data.missing.length === 0 ? (
+                  <div><CheckCircle2 />Je profiel is compleet.</div>
                 ) : (
-                  <Button asChild size="lg" className="min-h-11">
-                    <Link to={`/claim/${r.slug}`} onClick={() => sendAnalyticsEvent('claim_start', { restaurant_slug: r.slug, source: 'claimpagina' })}>Claim gratis</Link>
-                  </Button>
+                  data.missing.map(m => <div key={m.key}><Circle />{m.label}</div>)
                 )}
               </div>
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold">Hier word je gevonden</h2>
-              {data.positions.length === 0 ? (
-                <p className="text-muted-foreground">Je restaurant staat nog niet op een gerechtpagina.</p>
-              ) : (
-                <ul className="divide-y rounded-xl border">
-                  {data.positions.map(p => (
-                    <li key={p.page_slug}>
-                      <Link to={`/eten/${p.page_slug}`} className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 hover:bg-muted/50">
-                        <span>{p.dish_name}</span>
-                        <span className="font-semibold text-primary">#{p.position} <span className="font-normal text-muted-foreground">van {p.total}</span></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="space-y-3">
-              <h2 className="text-xl font-semibold">Dit ontbreekt nog</h2>
-              {data.missing.length === 0 ? (
-                <p className="flex items-center gap-2 text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-primary" />Je profiel is compleet.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {data.missing.map(m => (
-                    <li key={m.key} className="flex items-start gap-3">
-                      <Circle className="h-4 w-4 mt-1 text-muted-foreground shrink-0" />
-                      <span><span className="font-medium">{m.label}</span> <span className="text-muted-foreground">— na het claimen vul je dit zelf in</span></span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className="rounded-xl border bg-muted/40 p-5 space-y-3">
-              <h2 className="flex items-center gap-2 text-xl font-semibold"><Star className="h-5 w-5 text-primary" />Extra zichtbaarheid</h2>
-              <p>Uitgelicht: een uitgelichte plek op een gerechtpagina. Koop je 'm nu of uiterlijk 5 januari 2027 met een looptijd van minimaal 6 maanden, dan word je Founding Partner en betaal je €59 per maand excl. btw (in plaats van €99) tot en met 31 december 2027. Je kiest de looptijd voordat je afrekent; korter mag ook, dan betaal je de normale prijs. Per pagina zijn er 1 Topplek en 3 Uitgelicht-plekken. Je plek staat direct live en je betaalt vanaf de dag van afrekenen.</p>
-              <Button asChild variant="outline" className="min-h-11"><Link to={`/voor-restaurants/pakketten?slug=${encodeURIComponent(r.slug)}`}>Bekijk pakketten <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
-            </section>
-
-            <p className="text-sm text-muted-foreground">
-              Klopt er iets niet of wil je niet op Dishloopr?{' '}
-              <Link to={`/voor-restaurants/afmelden?slug=${encodeURIComponent(r.slug)}`} className="text-primary underline">Pas aan of verwijder</Link>
-            </p>
-          </>
-        )}
+            </Box>
+            <Box>
+              <div className="pad">
+                <h3>Extra zichtbaarheid</h3>
+                <p>Je kunt een aparte plek kiezen naast de gewone resultaten.</p>
+                <Link className="link" to={`/voor-restaurants/pakketten?slug=${encodeURIComponent(r.slug)}`}>Bekijk pakketten<ArrowRight size={15} /></Link>
+              </div>
+            </Box>
+          </div>
+        </div>
+        <div className="split mt">
+          <Link className="link" to={`/voor-restaurants/afmelden?${new URLSearchParams({ slug: r.slug, naam: r.name })}`}>
+            Afmelden of gegevens aanpassen<ArrowRight size={15} />
+          </Link>
+          <Link className="link" to="/contact">Hulp nodig?<ArrowRight size={15} /></Link>
+        </div>
       </div>
-    </Layout>
+    );
+  }
+
+  return (
+    <PublicOwnerShell>
+      <SEOHead title={r ? `${r.name} staat op Dishloopr` : 'Je staat op Dishloopr'} description="Bekijk hoe je restaurant gevonden wordt op Dishloopr." noindex />
+      {body}
+    </PublicOwnerShell>
   );
 }

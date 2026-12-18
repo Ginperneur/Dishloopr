@@ -51,30 +51,30 @@ test.afterAll(async () => {
 });
 
 test('handmatige claim toont status in plaats van een leeg dashboard', async ({ page }) => {
-  await open(page, '/owner-dashboard');
-  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toBeVisible();
+  await open(page, '/eigenaar/vandaag');
+  await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toBeVisible();
   await expect(page.getByText(restaurant.name)).toBeVisible();
   await expect(page.getByText(/binnen 2 werkdagen/)).toBeVisible();
   await expect(page.getByText('Geen restaurants gevonden')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/eigenaar/claim-in-behandeling.png', fullPage: true });
 });
 
-test('verificatiedialoog zonder nepmethoden en zonder verrekenbelofte', async ({ page }) => {
+test('Verifieer je restaurant opent de claimpagina met alleen code en bewijsstuk', async ({ page }) => {
   await claimRestaurant();
-  await open(page, '/owner-dashboard');
-  await page.getByRole('button', { name: 'Verifieer', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Micro-betaling')).toBeVisible();
-  await expect(dialog).not.toContainText(/DNS|HTML|verrekend|Snelst/);
-  await expect(dialog.getByText('Betaal €1 via Stripe. Daarna controleren wij je aanvraag.')).toBeVisible();
-  await page.screenshot({ path: 'test-results/eigenaar/verificatiedialoog.png' });
+  await open(page, '/eigenaar/vandaag');
+  await page.getByRole('button', { name: 'Verifieer je restaurant' }).first().click();
+  await expect(page).toHaveURL(/\/claim\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Bevestig je toegang' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: /Upload een bewijsstuk/ })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/Google|DNS|HTML|Micro-betaling|€ ?1\b|verrekend/);
+  await page.screenshot({ path: 'test-results/eigenaar/verificatie-methodekeuze.png' });
 });
 
 for (const [label, path] of [['Voeg restaurant toe', '/add-restaurant'], ['Open zoekpagina', '/search']] as const) {
   test(`Snel zoeken: ${label} gaat naar ${path}`, async ({ page }) => {
     await claimRestaurant();
-    await open(page, '/owner-dashboard');
-    await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toBeVisible();
+    await open(page, '/eigenaar/vandaag');
+    await expect(page.getByRole('button', { name: 'Verifieer je restaurant' }).first()).toBeVisible();
     await page.keyboard.press('ControlOrMeta+k');
     await page.getByRole('option', { name: label }).click();
     await expect(page).toHaveURL(new RegExp(path + '$'));
@@ -85,9 +85,9 @@ test('€1-betaling: de webhook-update past in de tabel en de eigenaar ziet "in 
   await claimRestaurant();
   // Owner picked the payment method but has not paid yet: nothing is in review.
   const [claim] = await api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: restaurant.id, user_id: userId, status: 'pending', verification_method: 'micro_payment' }) });
-  await open(page, '/owner-dashboard');
-  await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toHaveCount(0);
+  await open(page, '/eigenaar/vandaag');
+  await expect(page.getByRole('button', { name: 'Verifieer je restaurant' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toHaveCount(0);
 
   // The old webhook status breaks the table's status check, so every paid claim failed.
   await expect(api(`/rest/v1/restaurant_claims?id=eq.${claim.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'pending_admin_review' }) })).rejects.toThrow(/restaurant_claims_status_check/);
@@ -96,9 +96,9 @@ test('€1-betaling: de webhook-update past in de tabel en de eigenaar ziet "in 
   await api(`/rest/v1/restaurant_claims?id=eq.${claim.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'pending', verification_method: 'micro_payment', verification_completed_at: ts, verification_proof: { method: 'micro_payment', submitted_at: ts, stripe_session_id: 'cs_test_proef' } }) });
 
   await page.reload();
-  await expect(page.getByText('In afwachting van controle')).toBeVisible();
-  await expect(page.getByText(/controleren hem binnen 2 werkdagen/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toBeVisible();
+  await expect(page.getByText(/controleren je aanvraag binnen 2 werkdagen/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Verifieer je restaurant' }).first()).toHaveCount(0);
   await page.screenshot({ path: 'test-results/eigenaar/betaling-in-afwachting.png' });
 });

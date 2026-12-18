@@ -62,7 +62,7 @@ const DishPillarPage = lazy(() => import("./pages/DishPillarPage"));
 const CityIndexPage = lazy(() => import("./pages/CityIndexPage"));
 const CityDetailPage = lazy(() => import("./pages/CityDetailPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const ForRestaurantsPage = lazy(() => import("./pages/ForRestaurantsPage"));
+const VoorRestaurantsPage = lazy(() => import("./pages/VoorRestaurantsPage"));
 const AddRestaurantPage = lazy(() => import("./pages/AddRestaurantPage"));
 const SuggestRestaurantPage = lazy(() => import("./pages/SuggestRestaurantPage"));
 const EventsPage = lazy(() => import("./pages/EventsPage"));
@@ -130,6 +130,8 @@ const App = () => (
                   <Route path="/owner" element={<OwnerDashboard />} />
                   <Route path="/dashboard" element={<OwnerDashboard />} />
                   <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+                  <Route path="/eigenaar" element={<OwnerDashboard />} />
+                  <Route path="/eigenaar/:key" element={<OwnerDashboard />} />
                   <Route path="/my-dashboard" element={<FoodieDashboard />} />
                   <Route path="/feedback/:restaurantId" element={<InternalFeedbackPage />} />
                   <Route path="/admin" element={<AdminPanel />} />
@@ -137,6 +139,7 @@ const App = () => (
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/voor-restaurants" element={<VoorRestaurantsPage />} />
                   <Route path="/voor-restaurants/afmelden" element={<RestaurantOptoutPage />} />
                   <Route path="/voor-restaurants/pakketten" element={<PackagesPage />} />
                   <Route path="/voor-restaurants/plekken-en-bieden" element={<PlacesExplainedPage />} />
@@ -148,7 +151,7 @@ const App = () => (
                   <Route path="/nieuwsbrief/afmelden" element={<NewsletterUnsubscribePage />} />
                   <Route path="/claim" element={<ClaimPage />} />
                   <Route path="/claim/:slug" element={<ClaimRestaurantPage />} />
-                  <Route path="/for-restaurants" element={<ForRestaurantsPage />} />
+                  <Route path="/for-restaurants" element={<Navigate to="/voor-restaurants" replace />} />
                   <Route path="/add-restaurant" element={<AddRestaurantPage />} />
                   <Route path="/suggest-restaurant" element={<SuggestRestaurantPage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />

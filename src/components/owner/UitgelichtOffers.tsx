@@ -1,16 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Crown, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { B, Box, Tag } from '@/components/eigenaar/ui';
 
 interface Offer { page_slug: string; dish_name: string; position: number; total: number; searches_per_month: number; places_left: number }
 
-/** Every dish page the restaurant is on, with its position, demand and places left for Uitgelicht. */
-export function UitgelichtOffers({ restaurantSlug }: { restaurantSlug: string }) {
-  const { data: offers = [], isLoading } = useQuery({
+/** "Aanbod per pagina" of the owner mockup: every dish page the restaurant is on, with its position and places left. */
+export function UitgelichtOffers({ restaurantSlug, cityName }: { restaurantSlug: string; cityName?: string | null }) {
+  const navigate = useNavigate();
+  const { data: offers = [], isLoading, isError } = useQuery({
     queryKey: ['uitgelicht-offers', restaurantSlug],
     queryFn: async () => {
       const { data, error } = await (supabase.rpc as any)('uitgelicht_page_offers', { p_slug: restaurantSlug });
@@ -18,37 +16,34 @@ export function UitgelichtOffers({ restaurantSlug }: { restaurantSlug: string })
       return ((data ?? []) as Offer[]).sort((a, b) => b.searches_per_month - a.searches_per_month || a.position - b.position);
     },
   });
-  if (isLoading) return <div className="h-24 animate-pulse rounded-lg bg-muted" />;
-  if (!offers.length) return null;
+  const pick = (o: Offer) =>
+    navigate(`/voor-restaurants/pakketten?slug=${encodeURIComponent(restaurantSlug)}&page=${encodeURIComponent(o.page_slug)}`);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base"><Crown className="h-5 w-5 text-primary" />Jouw gerechtpagina's</CardTitle>
-        <CardDescription>Hier sta je nu. Per pagina zijn er 1 Topplek en 3 Uitgelicht-plekken, boven de gewone lijst.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {offers.map(o => (
-          <div key={o.page_slug} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-            <div className="min-w-0">
-              <p className="font-medium">{o.dish_name}</p>
-              <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                <span>Nu #{o.position} van {o.total}</span>
-                {o.searches_per_month > 0 && <span className="flex items-center gap-1"><Search className="h-3 w-3" />{Math.round(o.searches_per_month).toLocaleString('nl-NL')} zoekopdrachten per maand</span>}
-              </p>
+    <Box title="Aanbod per pagina" extra={cityName ? <Tag>{cityName}</Tag> : undefined}>
+      <div className="inner">
+        <p>Je gewone positie blijft gelijk.</p>
+        {isLoading ? <p role="status">Aanbod laden</p> : isError ? <p role="alert">Het aanbod kon niet worden geladen. Probeer het later opnieuw.</p> : !offers.length ? (
+          <p>Je staat nog op geen gerechtpagina. Vul je menu aan, dan verschijnen hier je pagina's.</p>
+        ) : offers.slice(0, 3).map(o => (
+          <div className="place" key={o.page_slug}>
+            <div className="split">
+              <h3>{o.dish_name}{cityName ? ` in ${cityName}` : ''}</h3>
+              <Tag t={o.places_left === 0 ? 'ochre' : 'green'}>{o.places_left === 0 ? 'Vol' : `${o.places_left} vrij`}</Tag>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={o.places_left === 0 ? 'destructive' : o.places_left <= 2 ? 'default' : 'secondary'}>
-                {o.places_left === 0 ? 'Vol, bied mee' : `Nog ${o.places_left} ${o.places_left === 1 ? 'plek' : 'plekken'}`}
-              </Badge>
-              <Button size="sm" variant={o.places_left === 0 ? 'outline' : 'default'} asChild>
-                <Link to={`/voor-restaurants/pakketten?slug=${encodeURIComponent(restaurantSlug)}&page=${encodeURIComponent(o.page_slug)}`}>
-                  {o.places_left === 0 ? 'Bieden' : 'Kies'}
-                </Link>
-              </Button>
+            <div className="split">
+              <div>
+                <b>Uitgelicht</b>
+                <div className="paidLabel"><Tag t="warm">Betaald</Tag><Link className="link" to="/betaalde-plekken">Waarom zie ik dit?</Link></div>
+              </div>
+              <small>Nu #{o.position} van {o.total}</small>
+            </div>
+            <div className="actions">
+              <B kind={o.places_left === 0 ? 'outline' : 'primary'} onClick={() => pick(o)}>{o.places_left === 0 ? 'Bieden' : 'Kies Uitgelicht'}</B>
+              <B kind="plain" onClick={() => pick(o)}>Bied op Topplek</B>
             </div>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </Box>
   );
 }

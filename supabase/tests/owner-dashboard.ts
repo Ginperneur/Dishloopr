@@ -1,20 +1,24 @@
-// Checks the owner dashboard helpers: old tab ids still land in the right section, the single page
+// Checks the owner dashboard helpers: old tab ids still land on their new /eigenaar place, the single page
 // score, the greeting name, and that percentages never come out as NaN.
 // Usage from the repo root: deno run supabase/tests/owner-dashboard.ts
-import { resolveOwnerTab } from "../../src/lib/ownerTabs.ts";
+import { KNOWN, areaOf, resolveKey } from "../../src/lib/eigenaarNav.ts";
 import { pageTasks, pageScore } from "../../src/lib/pageScore.ts";
 import { ownerFirstName, topPercent, safePercent } from "../../src/lib/ownerFormat.ts";
 let ok = true;
 const check = (l: string, p: boolean, g?: unknown) => { ok &&= p; console.log(p ? "PASS" : "FAIL", l, p ? "" : JSON.stringify(g)); };
 const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-check("content opens Profiel", eq(resolveOwnerTab("content"), { tab: "profile" }));
-check("market opens Inzichten, sub Markt", eq(resolveOwnerTab("market"), { tab: "insights", sub: "market" }));
-check("invoices opens Instellingen, sub facturen", eq(resolveOwnerTab("invoices"), { tab: "settings", sub: "billing" }));
-check("integrations opens Reserveringen", eq(resolveOwnerTab("integrations"), { tab: "reservations" }));
-check("marketing opens Promoties", eq(resolveOwnerTab("marketing"), { tab: "promotions" }));
-check("new id kept", eq(resolveOwnerTab("reviews"), { tab: "reviews" }));
-check("unknown and empty go to Overzicht", eq(resolveOwnerTab("sponsoring"), { tab: "overview" }) && eq(resolveOwnerTab(null), { tab: "overview" }));
+check("content opens Profiel", resolveKey("content") === "gegevens");
+check("market opens Markt", resolveKey("market") === "markt");
+check("invoices opens Facturen", resolveKey("invoices") === "facturen");
+check("integrations opens Reserveren", resolveKey("integrations") === "reserveren");
+check("marketing opens Zichtbaarheid", resolveKey("marketing") === "zichtbaarheid");
+check("optimization opens Je pagina verbeteren", resolveKey("optimization") === "analyse-13");
+check("evenementen opens Evenementenkalender", resolveKey("evenementen") === "kalender");
+check("new key kept", resolveKey("gasten") === "gasten" && resolveKey("analyse-18") === "analyse-18");
+check("unknown and empty go to Vandaag", resolveKey("sponsoring") === "vandaag" && resolveKey(null) === "vandaag");
+check("every key has its place", [...KNOWN].every(k => ["vandaag", "pagina", "gasten", "resultaat", "zichtbaarheid", "instellingen"].includes(areaOf(k))));
+check("Gasten slice holds the guest functions", ["analyse", "sjablonen", "prive", "reserveren", "codes", "deel"].every(k => areaOf(k) === "gasten"));
 
 const base = { isVerified: true, description: "Indonesische huiskeuken met verse sambal van oma.", images: ["a", "b", "c"],
   openingHours: { mon: "12:00 - 22:00" }, phone: "020 1234567", websiteUrl: "https://x.nl", instagramUrl: "https://instagram.com/x",

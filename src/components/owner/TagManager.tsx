@@ -119,7 +119,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
         // Included with Owner Pro: the tag is on straight away, no payment.
         toast.success(`${tagValue} toegevoegd, inbegrepen bij Owner Pro`);
         // Same return as after a paid tag, so the dashboard reloads the restaurant with its new tag.
-        window.location.href = `/owner-dashboard?tag_added=${encodeURIComponent(tagValue)}`;
+        window.location.href = `/eigenaar/aanbod?tag_added=${encodeURIComponent(tagValue)}`;
         return;
       }
       // Same tab: a window.open after an await is often blocked as a pop-up.
