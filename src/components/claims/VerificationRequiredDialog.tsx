@@ -3,11 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Shield, 
   CreditCard, 
-  Globe, 
-  FileCode, 
-  CheckCircle2, 
   Loader2,
-  Copy,
   ArrowRight,
   Lock,
   Building2,
@@ -23,7 +19,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useClaimVerification } from '@/hooks/useClaimVerification';
@@ -70,73 +65,22 @@ export function VerificationRequiredDialog({
   const {
     state,
     startVerification,
-    getDnsVerificationDetails,
-    getHtmlVerificationDetails,
-    verifyDnsRecord,
-    verifyHtmlFile,
     reset,
   } = useClaimVerification();
 
   const [selectedMethod, setSelectedMethod] = useState<VerificationMethod | null>(null);
-  const [dnsDetails, setDnsDetails] = useState<{ txtRecord: string; domain: string } | null>(null);
-  const [htmlDetails, setHtmlDetails] = useState<{ fileName: string; fileContent: string } | null>(null);
-  const [verifying, setVerifying] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
 
   const handleSelectMethod = async (method: VerificationMethod) => {
-    if (!claimId && ['dns_txt', 'html_file'].includes(method)) {
-      toast.error('Geen actieve claim gevonden. Dien eerst een claim in.');
-      return;
-    }
     setSelectedMethod(method);
-    
     if (claimId) {
       await startVerification(claimId, method);
     }
-
-    if (method === 'dns_txt') {
-      const details = await getDnsVerificationDetails(restaurantId);
-      setDnsDetails(details);
-    } else if (method === 'html_file') {
-      const details = await getHtmlVerificationDetails(restaurantId);
-      setHtmlDetails(details);
-    }
-  };
-
-  const handleVerify = async () => {
-    if (!claimId) {
-      toast.error('Geen actieve claim gevonden.');
-      return;
-    }
-    setVerifying(true);
-    let success = false;
-
-    try {
-      if (selectedMethod === 'dns_txt' && dnsDetails) {
-        success = await verifyDnsRecord(claimId, dnsDetails.domain);
-      } else if (selectedMethod === 'html_file' && restaurantWebsite) {
-        success = await verifyHtmlFile(claimId, restaurantWebsite);
-      }
-
-      if (success) {
-        handleVerified();
-        onOpenChange(false);
-      }
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success(`${label} gekopieerd!`);
   };
 
   const handleClose = () => {
     reset();
     setSelectedMethod(null);
-    setDnsDetails(null);
-    setHtmlDetails(null);
     onOpenChange(false);
   };
 
@@ -232,188 +176,15 @@ export function VerificationRequiredDialog({
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-medium">Micro-betaling</span>
-                        <Badge variant="secondary" className="text-xs">Snelst</Badge>
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">
-                        Betaal €1 — wordt verrekend bij je eerste aankoop.
+                        Betaal €1 via Stripe. Daarna controleren wij je aanvraag.
                       </p>
                     </div>
                     <ArrowRight className="h-5 w-5 text-muted-foreground" />
                   </button>
                   )}
 
-                  {/* HTML File */}
-                  {restaurantWebsite && (
-                    <button
-                      onClick={() => handleSelectMethod('html_file')}
-                      className="flex items-start gap-4 p-4 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left"
-                    >
-                      <div className="h-10 w-10 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                        <FileCode className="h-5 w-5 text-purple-600" />
-                      </div>
-                      <div className="flex-1">
-                        <span className="font-medium">HTML Bestand</span>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Upload een verificatiebestand naar je website root.
-                        </p>
-                      </div>
-                      <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                    </button>
-                  )}
-
-                  {/* DNS Verification */}
-                  {restaurantWebsite && (
-                    <button
-                      onClick={() => handleSelectMethod('dns_txt')}
-                      className="flex items-start gap-4 p-4 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left"
-                    >
-                      <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                        <Globe className="h-5 w-5 text-blue-600" />
-                      </div>
-                      <div className="flex-1">
-                        <span className="font-medium">DNS TXT Record</span>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Voeg een TXT record toe aan je domein. Vereist DNS toegang.
-                        </p>
-                      </div>
-                      <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            ) : selectedMethod === 'dns_txt' && dnsDetails ? (
-              <motion.div
-                key="dns"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="space-y-4"
-              >
-                <h3 className="font-semibold">DNS TXT Record Verificatie</h3>
-
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>1. Voeg dit TXT record toe aan je domein</Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={dnsDetails.txtRecord} 
-                        readOnly 
-                        className="font-mono text-sm"
-                      />
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        onClick={() => copyToClipboard(dnsDetails.txtRecord, 'TXT record')}
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>2. Domein</Label>
-                    <Input value={dnsDetails.domain} readOnly />
-                  </div>
-
-                  <div className="bg-muted/50 rounded-lg p-3 text-sm">
-                    <p className="text-muted-foreground">
-                      Het kan tot 24 uur duren voordat DNS wijzigingen doorwerken. 
-                      Je kunt later terugkomen om de verificatie af te ronden.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <Button variant="outline" onClick={() => setSelectedMethod(null)}>
-                    Terug
-                  </Button>
-                  <Button onClick={handleVerify} disabled={verifying} className="flex-1">
-                    {verifying ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Controleren...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
-                        Verifiëren
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </motion.div>
-            ) : selectedMethod === 'html_file' && htmlDetails ? (
-              <motion.div
-                key="html"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="space-y-4"
-              >
-                <h3 className="font-semibold">HTML Bestand Verificatie</h3>
-
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>1. Maak een bestand aan met deze naam</Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={htmlDetails.fileName} 
-                        readOnly 
-                        className="font-mono text-sm"
-                      />
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        onClick={() => copyToClipboard(htmlDetails.fileName, 'Bestandsnaam')}
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>2. Zet deze inhoud in het bestand</Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        value={htmlDetails.fileContent} 
-                        readOnly 
-                        className="font-mono text-xs"
-                      />
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        onClick={() => copyToClipboard(htmlDetails.fileContent, 'Bestandsinhoud')}
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>3. Upload naar je website root</Label>
-                    <p className="text-sm text-muted-foreground">
-                      Het bestand moet bereikbaar zijn op: {restaurantWebsite}/{htmlDetails.fileName}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <Button variant="outline" onClick={() => setSelectedMethod(null)}>
-                    Terug
-                  </Button>
-                  <Button onClick={handleVerify} disabled={verifying} className="flex-1">
-                    {verifying ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Controleren...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
-                        Verifiëren
-                      </>
-                    )}
-                  </Button>
                 </div>
               </motion.div>
             ) : selectedMethod === 'micro_payment' ? (
@@ -432,14 +203,13 @@ export function VerificationRequiredDialog({
                     <div>
                       <p className="font-medium">€1,00 verificatiebetaling</p>
                       <p className="text-sm text-muted-foreground">
-                        Dit bedrag wordt verrekend bij je eerste aankoop.
+                        Na betaling controleren wij je aanvraag.
                       </p>
                     </div>
                   </div>
                   <ul className="text-sm text-muted-foreground space-y-1 ml-13">
                     <li>✓ Veilig betalen via Stripe</li>
                     <li>✓ Verificatie bij naamovereenkomst met het restaurant</li>
-                    <li>✓ €1 wordt verrekend bij je eerste aankoop</li>
                   </ul>
                 </div>
 

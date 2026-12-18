@@ -145,7 +145,7 @@ import { PackagesSummary } from '@/components/owner/PackagesSummary';
 import { AccountSettings } from '@/components/owner/AccountSettings';
 import { useMarketInsights } from '@/hooks/useMarketInsights';
 import { useRestaurantDishes } from '@/hooks/useRestaurantDishes';
-import { type ClaimPermissions } from '@/types/claims';
+import { type ClaimPermissions, isClaimInReview } from '@/types/claims';
 import { PendingClaimCodes } from '@/components/claims/PendingClaimCodes';
 import { OWNER_TABS, resolveOwnerTab, type OwnerTab } from '@/lib/ownerTabs';
 import { pageTasks, type PageTask } from '@/lib/pageScore';
@@ -231,7 +231,7 @@ export default function OwnerDashboard() {
     ? userClaims.find(c => c.restaurant_id === selectedRestaurant.id && !['superseded', 'rejected'].includes(c.status))
     : undefined;
   const activeClaimId = activeClaim?.id;
-  const isPendingAdminReview = activeClaim?.status === 'pending_admin_review';
+  const isPendingAdminReview = activeClaim ? isClaimInReview(activeClaim) : false;
 
   useEffect(() => {
     document.title = 'Owner dashboard | Dishloopr';
@@ -414,15 +414,16 @@ export default function OwnerDashboard() {
           noindex
         />
         <div className="container py-16 text-center">
-          <PendingClaimCodes />
-          <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-          <h1 className="text-2xl font-bold mb-2">Geen restaurants gevonden</h1>
-          <p className="text-muted-foreground mb-6">
-            Je hebt nog geen restaurants geclaimd. Claim je restaurant om toegang te krijgen tot het dashboard.
-          </p>
-          <Button asChild>
-            <Link to="/claim">Claim je restaurant</Link>
-          </Button>
+          <PendingClaimCodes fallback={<>
+            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h1 className="text-2xl font-bold mb-2">Geen restaurants gevonden</h1>
+            <p className="text-muted-foreground mb-6">
+              Je hebt nog geen restaurants geclaimd. Claim je restaurant om toegang te krijgen tot het dashboard.
+            </p>
+            <Button asChild>
+              <Link to="/claim">Claim je restaurant</Link>
+            </Button>
+          </>} />
         </div>
       </Layout>
     );
@@ -582,7 +583,7 @@ export default function OwnerDashboard() {
                         <p className="text-sm font-medium">{isPendingAdminReview ? 'In afwachting van controle' : 'Beperkte toegang'}</p>
                         <p className="text-xs text-muted-foreground">
                           {isPendingAdminReview
-                            ? 'We hebben je aanvraag ontvangen en controleren hem meestal binnen 1 werkdag.'
+                            ? 'We hebben je aanvraag ontvangen en controleren hem binnen 2 werkdagen.'
                             : 'Verifieer dat je de eigenaar bent, dan kun je alles op je pagina zelf aanpassen.'}
                         </p>
                       </div>
