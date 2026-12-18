@@ -262,6 +262,25 @@ test('landing geeft de zoekterm door aan de claimpagina', async ({ page }) => {
   result.landing = 'zoekterm naar /claim, /for-restaurants verwijst door';
 });
 
+test('uitgelogd: dashboard en oude link sturen naar inloggen in plaats van eindeloos te laden', async ({ page }) => {
+  await page.goto('/eigenaar/vandaag');
+  await expect(page).toHaveURL(/\/login\?redirect=%2Feigenaar%2Fvandaag$/, { timeout: 15_000 });
+  await page.goto('/owner-dashboard');
+  await expect(page).toHaveURL(/\/login\?redirect=%2Feigenaar%2Fvandaag$/, { timeout: 15_000 });
+  result['uitgelogd'] = '/eigenaar/vandaag en /owner-dashboard sturen naar /login met redirect';
+});
+
+test('uitnodiging blijft zichtbaar als de posities niet laden', async ({ page }) => {
+  // Production hit the statement timeout in restaurant_positions for some restaurants.
+  const [r] = await api('/rest/v1/restaurants?select=name,slug&is_active=eq.true&order=id&limit=1');
+  await page.route(/\/rest\/v1\/rpc\/restaurant_positions/, route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"57014","message":"canceling statement due to statement timeout"}' }));
+  await page.goto('/voor-restaurants/' + r.slug);
+  await expect(page.getByRole('heading', { level: 1, name: r.name })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Je posities zijn nu niet beschikbaar. Probeer het later opnieuw.')).toBeVisible();
+  await expect(page.getByText('Uitnodiging niet geladen')).toHaveCount(0);
+  result['uitnodiging-posities-fout'] = 'uitnodiging toont naam en melding, geen foutpagina';
+});
+
 test.afterAll(() => {
   mkdirSync('test-results/eigenaar', { recursive: true });
   writeFileSync('test-results/eigenaar/functies.json', JSON.stringify(result, null, 1));

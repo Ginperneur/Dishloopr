@@ -295,8 +295,10 @@ export default function OwnerDashboard() {
     unansweredReviews,
   }), [isVerified, r, menuProgress, restaurantDishes, suggestedDishCount, unansweredReviews]);
 
-  if (authLoading || loading) return <OwnerDashboardSkeleton />;
+  // Check the user before the restaurant load: that load never starts without a user, so it would stay loading.
+  if (authLoading) return <OwnerDashboardSkeleton />;
   if (!user) return <Navigate to={'/login?redirect=' + encodeURIComponent(location.pathname)} replace />;
+  if (loading) return <OwnerDashboardSkeleton />;
 
   const logo = (
     <Link className="logo" to={pathOf('vandaag')}>
