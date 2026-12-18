@@ -13,19 +13,17 @@ interface Line { key: string; title: string; detail: string; status: 'actief' | 
 
 const date = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : null);
 
-/** Everything the owner pays for, in one list: Uitgelicht, menu service, Owner Pro and extra tags. */
-export function PackagesSummary({ restaurantId, isPro, onManage, onExplore }: {
-  restaurantId: string;
-  isPro: boolean;
-  onManage?: () => void;
-  onExplore: () => void;
-}) {
-  const { data: lines = [], isLoading } = useQuery({
+export type PackageLine = Line;
+
+/** Active paid lines for one restaurant (Uitgelicht, menu service, Owner Pro, extra tags). */
+export function usePackageLines(restaurantId: string | undefined, isPro: boolean) {
+  return useQuery({
+    enabled: !!restaurantId,
     queryKey: ['owner-packages-summary', restaurantId, isPro],
     queryFn: async (): Promise<Line[]> => {
       const [orders, tags] = await Promise.all([
-        db.from('package_orders').select('id, package, plan, page_slug, status, current_period_end').eq('restaurant_id', restaurantId),
-        supabase.from('restaurant_tag_subscriptions').select('id, tag_value, payment_type').eq('restaurant_id', restaurantId).eq('is_active', true),
+        db.from('package_orders').select('id, package, plan, page_slug, status, current_period_end').eq('restaurant_id', restaurantId!),
+        supabase.from('restaurant_tag_subscriptions').select('id, tag_value, payment_type').eq('restaurant_id', restaurantId!).eq('is_active', true),
       ]);
       const out: Line[] = [];
       for (const o of (orders.data ?? []) as { id: string; package: string; plan: string; page_slug: string | null; status: string; current_period_end: string | null }[]) {
@@ -45,6 +43,16 @@ export function PackagesSummary({ restaurantId, isPro, onManage, onExplore }: {
       return out;
     },
   });
+}
+
+/** Everything the owner pays for, in one list: Uitgelicht, menu service, Owner Pro and extra tags. */
+export function PackagesSummary({ restaurantId, isPro, onManage, onExplore }: {
+  restaurantId: string;
+  isPro: boolean;
+  onManage?: () => void;
+  onExplore: () => void;
+}) {
+  const { data: lines = [], isLoading } = usePackageLines(restaurantId, isPro);
 
   return (
     <Card className="h-full">

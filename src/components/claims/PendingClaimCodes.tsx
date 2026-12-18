@@ -4,14 +4,17 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ClaimCodeForm, claimCall, type ClaimCodeState } from './ClaimCodeForm';
 import { isClaimInReview } from '@/types/claims';
+import { Clock3 } from 'lucide-react';
+import { Box } from '@/components/eigenaar/ui';
 
 // Open claims of the signed-in user: domain-mail claims get the code form, other
 // submitted claims (manual proof, payment) a status line. `fallback` shows when there are none.
-export function PendingClaimCodes({ fallback }: { fallback?: ReactNode }) {
+// `skip` hides the review status of a restaurant whose own screen already shows it.
+export function PendingClaimCodes({ fallback, skip }: { fallback?: ReactNode; skip?: string }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [claims, setClaims] = useState<(ClaimCodeState & { name: string })[]>([]);
-  const [inReview, setInReview] = useState<{ id: string; name: string }[]>([]);
+  const [inReview, setInReview] = useState<{ id: string; restaurantId: string; name: string }[]>([]);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if (!user) return;
@@ -24,7 +27,7 @@ export function PendingClaimCodes({ fallback }: { fallback?: ReactNode }) {
       }));
       if (!live) return;
       setClaims(states.filter((row): row is ClaimCodeState & { name: string } => row !== null));
-      setInReview(rows.filter(row => row.verification_method !== 'domain_email' && isClaimInReview(row)).map(row => ({ id: row.id, name: row.restaurants?.name || 'Je restaurant' })));
+      setInReview(rows.filter(row => row.verification_method !== 'domain_email' && isClaimInReview(row)).map(row => ({ id: row.id, restaurantId: row.restaurant_id, name: row.restaurants?.name || 'Je restaurant' })));
       setLoaded(true);
     })();
     return () => { live = false; };
@@ -32,13 +35,19 @@ export function PendingClaimCodes({ fallback }: { fallback?: ReactNode }) {
   if (!loaded) return null;
   if (fallback && claims.length === 0 && inReview.length === 0) return <>{fallback}</>;
   return <>
-    {inReview.map(claim => <section key={claim.id} className="border-b py-6 space-y-2">
-      <h2 className="text-xl font-bold">Claim in behandeling</h2><p>{claim.name}</p>
-      <p className="text-muted-foreground">We controleren je aanvraag binnen 2 werkdagen. Je krijgt een mail zodra je restaurant in je dashboard staat.</p>
-    </section>)}
-    {claims.map(claim => <section key={claim.id} className="border-b py-6 space-y-3">
-      <h2 className="text-xl font-bold">Claim in behandeling</h2><p>{claim.name}</p>
-      <ClaimCodeForm initial={claim} onVerified={() => { setClaims(rows => rows.filter(row => row.id !== claim.id)); navigate('/owner-dashboard?welcome=1'); window.location.reload(); }} />
-    </section>)}
+    {inReview.filter(claim => claim.restaurantId !== skip).map(claim => <Box key={claim.id} cls="locked">
+      <div className="pad stack">
+        <Clock3 size={28} />
+        <h2>Je aanvraag is in controle</h2>
+        <p><b>{claim.name}</b></p>
+        <p>We controleren je aanvraag binnen 2 werkdagen. Je krijgt de uitslag per e-mail.</p>
+      </div>
+    </Box>)}
+    {claims.map(claim => <Box key={claim.id} title="Verder met je code">
+      <div className="pad stack">
+        <p><b>{claim.name}</b>. Code verstuurd naar {claim.email}. De code is 30 minuten geldig.</p>
+        <ClaimCodeForm heading={false} initial={claim} onVerified={() => { setClaims(rows => rows.filter(row => row.id !== claim.id)); navigate('/eigenaar/vandaag?welcome=1'); window.location.reload(); }} />
+      </div>
+    </Box>)}
   </>;
 }

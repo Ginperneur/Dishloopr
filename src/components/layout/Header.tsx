@@ -222,7 +222,7 @@ export function Header() {
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link to="/for-restaurants" className="cursor-pointer">
+                      <Link to="/voor-restaurants" className="cursor-pointer">
                         <Store className="mr-2 h-4 w-4" />
                         {t('footer.forRestaurants')}
                       </Link>

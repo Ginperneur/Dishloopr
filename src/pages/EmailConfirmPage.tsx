@@ -35,7 +35,7 @@ export default function EmailConfirmPage() {
       setStatus('success');
       // Determine redirect based on account type
       const accountType = user.user_metadata?.account_type;
-      const redirectTo = accountType === 'restaurant' ? '/for-restaurants' : '/my-dashboard';
+      const redirectTo = accountType === 'restaurant' ? '/voor-restaurants' : '/my-dashboard';
       const timer = setTimeout(() => {
         navigate(redirectTo);
       }, 3000);
@@ -95,7 +95,7 @@ export default function EmailConfirmPage() {
                   Je wordt automatisch doorgestuurd...
                 </p>
                 <Button asChild className="w-full">
-                  <Link to={user?.user_metadata?.account_type === 'restaurant' ? '/for-restaurants' : '/my-dashboard'}>
+                  <Link to={user?.user_metadata?.account_type === 'restaurant' ? '/voor-restaurants' : '/my-dashboard'}>
                     {user?.user_metadata?.account_type === 'restaurant' ? 'Restaurant claimen' : 'Naar mijn dashboard'}
                   </Link>
                 </Button>

@@ -1,0 +1,39 @@
+/* App-only additions to the generated mockup styles (eigenaar.css), for elements the mockup has no
+   example of: existing share and notification menus, a restaurant without a photo, and the page
+   without any restaurant. Values reuse the mockup tokens. */
+.eig .belslot > button,
+.eig .shareslot > button {
+  height: 44px;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 9px;
+  color: var(--ink);
+  font: 700 14px/1.35 var(--body);
+}
+.eig .belslot > button:hover,
+.eig .shareslot > button:hover {
+  background: var(--soft);
+}
+.eig .noimg {
+  display: block;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
+  background: var(--peach);
+}
+.eig .chooser .noimg {
+  width: 37px;
+  height: 37px;
+  border-radius: 7px;
+}
+.eig .innerwork.solo {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100svh;
+}
+
+/* The mockup's share action is an icon button; the shared menu's text stays for screen readers. */
+.eig .shareslot > button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

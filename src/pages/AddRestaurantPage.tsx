@@ -1,22 +1,18 @@
-import { useState, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Layout } from '@/components/layout/Layout';
+// Register a restaurant that is not on Dishloopr yet. Layout of the approved owner mockup
+// (bron/app.jsx publicExtra, branch 'aanmelden', with the claim flow's steps and venue list);
+// the search-first step, auth gate, validation and real inserts are unchanged.
+import { useState, useCallback, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { 
-  Store, MapPin, Phone, Globe, Upload, Loader2, CheckCircle, ArrowLeft, 
-  Info, Search, ChevronRight, FileEdit, Database, ExternalLink, Mail
+import { PublicOwnerShell } from '@/components/eigenaar/PublicOwnerShell';
+import { B, Box, Heading, Icon, Photo, Tag } from '@/components/eigenaar/ui';
+import { ToLink } from '@/components/eigenaar/publiek/blokken';
+import {
+  Store, Loader2, CheckCircle2, Check, ChevronLeft, ChevronRight, Search, FileEdit, Mail, X,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
 
 // Google Maps Platform EEA terms: a Google result may prefill the form the owner checks and
 // submits, but only place_id is stored as is. No Google ratings, opening hours, coordinates or
@@ -82,13 +78,15 @@ export default function AddRestaurantPage() {
   const [loading, setLoading] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [sendingMagicLink, setSendingMagicLink] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSearch = useCallback(async () => {
     if (!searchName.trim()) {
-      toast.error('Vul een restaurantnaam in');
+      setError('Vul een restaurantnaam in.');
       return;
     }
 
+    setError('');
     setSearching(true);
     setHasSearched(true);
     setSearchResults([]);
@@ -102,16 +100,17 @@ export default function AddRestaurantPage() {
       setSearchResults(data?.results || []);
     } catch (err) {
       console.error('Search error:', err);
-      toast.error('Zoeken mislukt. Probeer het opnieuw.');
+      setError('Zoeken mislukt. Probeer het opnieuw.');
     } finally {
       setSearching(false);
     }
   }, [searchName, searchCity]);
 
   const handleSelectResult = (result: GooglePlaceResult) => {
+    setError('');
     // If already in database & claimed, warn user
     if (result.is_local && result.claim_status === 'verified_owner') {
-      toast.error('Dit restaurant is al geclaimd door een andere eigenaar.');
+      setError('Dit restaurant is al geclaimd door een andere eigenaar.');
       return;
     }
 
@@ -148,6 +147,7 @@ export default function AddRestaurantPage() {
   };
 
   const handleManualEntry = () => {
+    setError('');
     setSelectedResult(null);
     setIsManualEntry(true);
     setFormData({
@@ -177,12 +177,13 @@ export default function AddRestaurantPage() {
   };
 
   const handleSubmit = async () => {
-    if (!user) { toast.error('Je moet ingelogd zijn'); return; }
+    if (!user) { setError('Je moet ingelogd zijn.'); return; }
     if (!formData.name || !formData.address || !formData.cityName) {
-      toast.error('Vul naam, adres en stad in');
+      setError('Vul naam, adres en plaats in.');
       return;
     }
 
+    setError('');
     setStep('submitting');
     setLoading(true);
 
@@ -224,7 +225,7 @@ export default function AddRestaurantPage() {
         setStep('details');
         setLoading(false);
         if (duplicate.claim_status === 'verified_owner') {
-          toast.error('Dit restaurant bestaat al en is geclaimd.');
+          setError('Dit restaurant bestaat al en is geclaimd.');
         } else {
           toast.info('Dit restaurant bestaat al op Dishloopr!');
           navigate(`/claim?restaurant=${duplicate.id}`);
@@ -318,9 +319,9 @@ export default function AddRestaurantPage() {
       toast.success('Restaurant ingediend voor review!');
       // Auto-send magic link so the owner has a one-click way back to the dashboard
       sendMagicLink(true);
-    } catch (error: any) {
-      console.error('Error submitting:', error);
-      toast.error('Er ging iets mis: ' + (error.message || 'Probeer het opnieuw'));
+    } catch (err: unknown) {
+      console.error('Error submitting:', err);
+      setError('Er ging iets mis: ' + ((err instanceof Error && err.message) || 'probeer het opnieuw.'));
       setStep('details');
     } finally {
       setLoading(false);
@@ -329,6 +330,7 @@ export default function AddRestaurantPage() {
 
   const sendMagicLink = useCallback(async (silent = false) => {
     if (!user?.email) return;
+    setError('');
     setSendingMagicLink(true);
     try {
       const redirectUrl = `${window.location.origin}/owner`;
@@ -339,8 +341,8 @@ export default function AddRestaurantPage() {
       if (error) throw error;
       setMagicLinkSent(true);
       if (!silent) toast.success('Toegangslink verstuurd. Check je inbox!');
-    } catch (err: any) {
-      if (!silent) toast.error('Kon link niet versturen: ' + (err.message || 'probeer opnieuw'));
+    } catch (err: unknown) {
+      if (!silent) setError('Kon link niet versturen: ' + ((err instanceof Error && err.message) || 'probeer het opnieuw.'));
     } finally {
       setSendingMagicLink(false);
     }
@@ -349,467 +351,218 @@ export default function AddRestaurantPage() {
   // ─── Auth Guards ───────────────────────────────────────────
   if (authLoading) {
     return (
-      <Layout>
-        <div className="container py-16 text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+      <PublicOwnerShell>
+        <div className="narrow">
+          <Box>
+            <div className="pad stack" role="status">
+              <Loader2 className="animate-spin" size={30} aria-hidden="true" />
+              <p>Even laden...</p>
+            </div>
+          </Box>
         </div>
-      </Layout>
+      </PublicOwnerShell>
     );
   }
 
   if (!user) {
     return (
-      <Layout>
+      <PublicOwnerShell>
         <SEOHead title="Restaurant Toevoegen | Dishloopr" description="Log in om je restaurant toe te voegen aan Dishloopr." noindex />
-        <div className="container py-16">
-          <Card className="max-w-md mx-auto">
-            <CardContent className="py-12 text-center">
-              <Store className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h2 className="text-xl font-bold mb-2">Log in om door te gaan</h2>
-              <p className="text-muted-foreground mb-6">
+        <div className="narrow">
+          <Heading title="Meld je restaurant aan" sub="Vul je gegevens in. Je krijgt bericht na de beoordeling." />
+          <Box>
+            <div className="pad stack">
+              <Store size={30} aria-hidden="true" />
+              <h2>Log in om door te gaan</h2>
+              <p>
                 Maak een gratis account aan of log in om je restaurant toe te voegen. Na het toevoegen kun je eigenaarschap verifiëren.
               </p>
-              <Button asChild>
-                <Link to="/login?redirect=/add-restaurant">Inloggen of registreren</Link>
-              </Button>
-            </CardContent>
-          </Card>
+              <B kind="primary" onClick={() => navigate('/login?redirect=/add-restaurant')}>Inloggen of registreren</B>
+            </div>
+          </Box>
         </div>
-      </Layout>
+      </PublicOwnerShell>
     );
   }
 
-  // ─── Steps Progress ────────────────────────────────────────
+  // ─── Steps ─────────────────────────────────────────────────
   const stepLabels = ['Zoeken', 'Gegevens', 'Ingediend'];
   const stepIndex = step === 'search' || step === 'select' ? 0 : step === 'details' || step === 'submitting' ? 1 : 2;
-  const progressPercent = ((stepIndex + 1) / stepLabels.length) * 100;
+  const set = (patch: Partial<FormData>) => setFormData(prev => ({ ...prev, ...patch }));
+  const onSearch = (e: FormEvent) => { e.preventDefault(); handleSearch(); };
+  const onSubmit = (e: FormEvent) => { e.preventDefault(); handleSubmit(); };
+  const alert = error && <p role="alert" className="error">{error}</p>;
 
   return (
-    <Layout>
+    <PublicOwnerShell>
       <SEOHead
         title="Restaurant Toevoegen | Dishloopr"
         description="Voeg je restaurant toe aan Dishloopr en bereik nieuwe gasten"
         noindex
       />
 
-      <div className="container py-8 max-w-2xl">
-        <Button variant="ghost" className="mb-4" onClick={() => step === 'details' && !loading ? setStep('search') : navigate('/for-restaurants')}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          {step === 'details' ? 'Terug naar zoeken' : 'Terug'}
-        </Button>
-
-        {/* Progress indicator */}
-        <div className="mb-8">
-          <div className="flex justify-between text-xs text-muted-foreground mb-2">
-            {stepLabels.map((label, i) => (
-              <span key={label} className={i <= stepIndex ? 'text-primary font-medium' : ''}>
-                {label}
+      {step === 'done' ? (
+        <div className="narrow">
+          <Box>
+            <div className="pad stack">
+              <CheckCircle2 size={30} aria-hidden="true" />
+              <h1>Bedankt voor je aanmelding</h1>
+              <p>Je restaurant is ingediend voor controle. We nemen binnen 24 tot 48 uur contact met je op.</p>
+              <p role="status">
+                {magicLinkSent
+                  ? <>We hebben een toegangslink naar <b>{user.email}</b> gestuurd. Klik in de mail om direct in je dashboard te komen, zonder wachtwoord.</>
+                  : 'We sturen je een toegangslink per e-mail zodat je later met één klik terug in je dashboard komt.'}
+              </p>
+              <B kind="primary" onClick={() => navigate('/owner')}>Naar mijn dashboard</B>
+              <B i={sendingMagicLink ? undefined : Mail} onClick={() => sendMagicLink(false)} disabled={sendingMagicLink}>
+                {sendingMagicLink ? <><Loader2 className="animate-spin" size={18} aria-hidden="true" />Versturen...</> : magicLinkSent ? 'Link opnieuw sturen' : 'Stuur toegangslink'}
+              </B>
+              {alert}
+              <ToLink to="/voor-restaurants">Verder</ToLink>
+            </div>
+          </Box>
+        </div>
+      ) : (
+        <div className="narrow">
+          <button className="link" type="button" onClick={() => (step === 'details' && !loading ? setStep('search') : navigate('/voor-restaurants'))}>
+            <ChevronLeft size={17} />
+            {step === 'details' ? 'Terug naar zoeken' : 'Terug'}
+          </button>
+          <Heading title="Meld je restaurant aan" sub="Vul je gegevens in. Je krijgt bericht na de beoordeling." />
+          <div className="steps">
+            {stepLabels.map((l, k) => (
+              <span key={l} className={k <= stepIndex ? 'current' : ''} aria-current={k === stepIndex ? 'step' : undefined}>
+                <b>{k < stepIndex ? <Check size={14} /> : k + 1}</b>
+                {l}
               </span>
             ))}
           </div>
-          <Progress value={progressPercent} className="h-1.5" />
-        </div>
 
-        <AnimatePresence mode="wait">
-          {/* ─── STEP 1: SEARCH ─────────────────────────────────── */}
           {(step === 'search' || step === 'select') && (
-            <motion.div
-              key="search"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-            >
-              <div className="mb-6">
-                <Badge variant="secondary" className="mb-2">Stap 1</Badge>
-                <h1 className="text-3xl font-bold mb-2">Zoek je restaurant</h1>
-                <p className="text-muted-foreground">
-                  Typ de naam van je restaurant en we zoeken het automatisch op. Na toevoegen kun je eigenaarschap verifiëren voor volledige dashboardtoegang.
-                </p>
-              </div>
-
-              <Card className="mb-4">
-                <CardContent className="pt-6 space-y-4">
-                  <div>
-                    <Label htmlFor="search-name">Naam restaurant *</Label>
-                    <Input
-                      id="search-name"
-                      value={searchName}
-                      onChange={(e) => setSearchName(e.target.value)}
-                      placeholder="Bijv. Restaurant De Gouden Lepel"
-                      onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="search-city">Stad (optioneel)</Label>
-                    <Input
-                      id="search-city"
-                      value={searchCity}
-                      onChange={(e) => setSearchCity(e.target.value)}
-                      placeholder="Bijv. Amsterdam"
-                      onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    />
-                  </div>
-                  <Button
-                    className="w-full"
-                    onClick={handleSearch}
-                    disabled={searching || !searchName.trim()}
-                  >
-                    {searching ? (
-                      <><Loader2 className="h-4 w-4 animate-spin mr-2" />Zoeken...</>
-                    ) : (
-                      <><Search className="h-4 w-4 mr-2" />Restaurant zoeken</>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Search results */}
-              {hasSearched && !searching && (
-                <div className="space-y-3">
-                  {searchResults.length > 0 ? (
-                    <>
-                      <p className="text-sm text-muted-foreground">
-                        {searchResults.length} resultaat/resultaten gevonden — klik om te selecteren
-                      </p>
-                      {searchResults.map((result) => (
-                        <Card
-                          key={result.place_id}
-                          className="cursor-pointer hover:border-primary/50 transition-colors"
-                          onClick={() => handleSelectResult(result)}
-                        >
-                          <CardContent className="py-4">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <h3 className="font-semibold truncate">{result.name}</h3>
-                                  {result.is_local && (
-                                    <Badge variant="secondary" className="text-xs flex-shrink-0">
-                                      <Database className="h-3 w-3 mr-1" />
-                                      In database
-                                    </Badge>
-                                  )}
-                                </div>
-                                <p className="text-sm text-muted-foreground flex items-center gap-1">
-                                  <MapPin className="h-3 w-3 flex-shrink-0" />
-                                  <span className="truncate">{result.address}</span>
-                                </p>
-                                <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                                  {result.phone && (
-                                    <span className="flex items-center gap-1">
-                                      <Phone className="h-3 w-3" />
-                                      {result.phone}
-                                    </span>
-                                  )}
-                                  {result.price_level && (
-                                    <span>{'€'.repeat(result.price_level)}</span>
-                                  )}
-                                </div>
-                              </div>
-                              <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
-                            </div>
-                          </CardContent>
-                        </Card>
+            <Box>
+              <div className="pad stack">
+                <h2>Zoek je restaurant</h2>
+                <p>Typ de naam van je restaurant en we zoeken het op. Na het toevoegen kun je eigenaarschap verifiëren voor volledige toegang tot je dashboard.</p>
+                <form className="stack" onSubmit={onSearch}>
+                  <label className="field">
+                    Restaurantnaam
+                    <input value={searchName} onChange={e => setSearchName(e.target.value)} placeholder="Bijv. Restaurant De Gouden Lepel" required />
+                  </label>
+                  <label className="field">
+                    Plaats (optioneel)
+                    <input value={searchCity} onChange={e => setSearchCity(e.target.value)} placeholder="Bijv. Amsterdam" />
+                  </label>
+                  <B kind="primary" type="submit" i={searching ? undefined : Search} disabled={searching}>
+                    {searching ? <><Loader2 className="animate-spin" size={18} aria-hidden="true" />Zoeken...</> : 'Restaurant zoeken'}
+                  </B>
+                </form>
+                {hasSearched && !searching && (
+                  <>
+                    <div>
+                      {searchResults.length > 0 && <p role="status">{searchResults.length === 1 ? '1 resultaat gevonden' : `${searchResults.length} resultaten gevonden`}. Kies je restaurant.</p>}
+                      {searchResults.map(result => (
+                        <button key={result.place_id} type="button" className="selectVenue" onClick={() => handleSelectResult(result)}>
+                          <Photo small name={result.name} line={[result.address, result.phone, result.price_level ? '€'.repeat(result.price_level) : ''].filter(Boolean).join(' · ')} />
+                          {result.is_local && <Tag>Staat al op Dishloopr</Tag>}
+                          <ChevronRight />
+                        </button>
                       ))}
-                    </>
-                  ) : (
-                    <Card className="border-dashed">
-                      <CardContent className="py-8 text-center">
-                        <Search className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                        <p className="font-medium mb-1">Geen resultaten gevonden</p>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          We konden je restaurant niet vinden. Je kunt het handmatig toevoegen.
-                        </p>
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {/* Manual entry fallback */}
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={handleManualEntry}
-                  >
-                    <FileEdit className="h-4 w-4 mr-2" />
-                    Handmatig invullen
-                  </Button>
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {/* ─── STEP 2: DETAILS ────────────────────────────────── */}
-          {(step === 'details' || step === 'submitting') && (
-            <motion.div
-              key="details"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-            >
-              <div className="mb-6">
-                <Badge variant="secondary" className="mb-2">Stap 2</Badge>
-                <h1 className="text-3xl font-bold mb-2">
-                  {isManualEntry ? 'Vul je gegevens in' : 'Controleer & vul aan'}
-                </h1>
-                <p className="text-muted-foreground">
-                  {isManualEntry
-                    ? 'Vul de gegevens van je restaurant in.'
-                    : 'We hebben de gegevens automatisch ingevuld. Controleer en vul aan waar nodig.'}
-                </p>
+                      {searchResults.length === 0 && <p className="mt" role="status">Geen restaurant gevonden. Je kunt het handmatig toevoegen.</p>}
+                    </div>
+                    <B i={FileEdit} onClick={handleManualEntry}>Handmatig invullen</B>
+                  </>
+                )}
+                {alert}
               </div>
-
-              {/* Auto-filled success banner */}
-              {!isManualEntry && selectedResult && (
-                <Card className="mb-4 border-green-500/30 bg-green-500/5">
-                  <CardContent className="py-3">
-                    <div className="flex items-center gap-2 text-sm">
-                      <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                      <span>
-                        <strong>{selectedResult.name}</strong> voorgevuld. Controleer naam, adres, telefoon en website en pas ze aan waar nodig.
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Store className="h-5 w-5" />
-                    Restaurant Gegevens
-                  </CardTitle>
-                  <CardDescription>Velden met * zijn verplicht</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Basic info */}
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="name">Naam restaurant *</Label>
-                      <Input
-                        id="name"
-                        value={formData.name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="Naam restaurant"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="address">Adres *</Label>
-                      <Input
-                        id="address"
-                        value={formData.address}
-                        onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                        placeholder="Straatnaam 123, 1234 AB Amsterdam"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="postalCode">Postcode</Label>
-                        <Input
-                          id="postalCode"
-                          value={formData.postalCode}
-                          onChange={(e) => setFormData(prev => ({ ...prev, postalCode: e.target.value }))}
-                          placeholder="1234 AB"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cityName">Stad *</Label>
-                        <Input
-                          id="cityName"
-                          value={formData.cityName}
-                          onChange={(e) => setFormData(prev => ({ ...prev, cityName: e.target.value }))}
-                          placeholder="Amsterdam"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="phone">Telefoonnummer</Label>
-                        <Input
-                          id="phone"
-                          type="tel"
-                          value={formData.phone}
-                          onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                          placeholder="+31 20 123 4567"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="website">Website</Label>
-                        <Input
-                          id="website"
-                          type="url"
-                          value={formData.website}
-                          onChange={(e) => setFormData(prev => ({ ...prev, website: e.target.value }))}
-                          placeholder="https://..."
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label>Prijsniveau</Label>
-                      <div className="flex gap-2 mt-2">
-                        {[1, 2, 3, 4].map(level => (
-                          <Button
-                            key={level}
-                            type="button"
-                            variant={formData.priceLevel === level ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setFormData(prev => ({ ...prev, priceLevel: level }))}
-                          >
-                            {'€'.repeat(level)}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label>Keuken type(s)</Label>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {CUISINE_OPTIONS.map(cuisine => (
-                          <Badge
-                            key={cuisine}
-                            variant={formData.cuisines.includes(cuisine) ? 'default' : 'outline'}
-                            className="cursor-pointer"
-                            onClick={() => handleCuisineToggle(cuisine)}
-                          >
-                            {cuisine}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Proof documents */}
-                  <div className="pt-4 border-t">
-                    <Label>Bewijsdocumenten (KVK-uittreksel, etc.)</Label>
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Upload een KVK-uittreksel of ander bewijs dat je de eigenaar bent. Max 5 bestanden, 10MB per bestand.
-                    </p>
-                    <label className="flex items-center justify-center w-full h-20 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
-                      <div className="flex flex-col items-center">
-                        <Upload className="h-5 w-5 text-muted-foreground mb-1" />
-                        <span className="text-sm text-muted-foreground">Klik om bestanden te uploaden</span>
-                      </div>
-                      <input
-                        type="file"
-                        className="hidden"
-                        accept=".pdf,.jpg,.jpeg,.png,.webp"
-                        multiple
-                        onChange={handleFileChange}
-                      />
-                    </label>
-                    {proofFiles.length > 0 && (
-                      <div className="space-y-1 mt-2">
-                        {proofFiles.map((file, index) => (
-                          <div key={index} className="flex items-center justify-between p-2 bg-muted/50 rounded text-sm">
-                            <span className="truncate flex-1">{file.name}</span>
-                            <Button type="button" variant="ghost" size="sm" onClick={() => setProofFiles(prev => prev.filter((_, i) => i !== index))}>
-                              ×
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Notes */}
-                  <div>
-                    <Label htmlFor="notes">Aanvullende informatie (optioneel)</Label>
-                    <Textarea
-                      id="notes"
-                      value={formData.notes}
-                      onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-                      placeholder="Bijv. speciale kenmerken, je rol in het restaurant, etc."
-                      rows={3}
-                    />
-                  </div>
-
-                  {/* Info */}
-                  <Card className="border-primary/20 bg-primary/5">
-                    <CardContent className="py-3">
-                      <div className="flex gap-3">
-                        <Info className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-muted-foreground">
-                          <p className="font-medium text-foreground mb-1">Wat gebeurt er na het indienen?</p>
-                          <p>Ons team reviewt je aanvraag binnen 24-48 uur. Na goedkeuring wordt je restaurant zichtbaar en krijg je toegang tot het eigenaren dashboard.</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Submit */}
-                  <Button
-                    className="w-full"
-                    size="lg"
-                    onClick={handleSubmit}
-                    disabled={loading || !formData.name || !formData.address || !formData.cityName}
-                  >
-                    {loading ? (
-                      <><Loader2 className="h-4 w-4 animate-spin mr-2" />Bezig met indienen...</>
-                    ) : (
-                      <><Store className="h-4 w-4 mr-2" />Restaurant Indienen</>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
+            </Box>
           )}
 
-          {/* ─── STEP 3: DONE ───────────────────────────────────── */}
-          {step === 'done' && (
-            <motion.div
-              key="done"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-            >
-              <Card className="border-green-500/30 bg-green-500/5">
-                <CardContent className="py-12 text-center">
-                  <div className="h-16 w-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="h-8 w-8 text-green-500" />
+          {(step === 'details' || step === 'submitting') && (
+            <Box>
+              <form className="pad stack" onSubmit={onSubmit}>
+                <h2>{isManualEntry ? 'Gegevens van je restaurant' : 'Controleer en vul aan'}</h2>
+                {!isManualEntry && selectedResult ? (
+                  <p><b>{selectedResult.name}</b> is voorgevuld. Controleer naam, adres, telefoon en website en pas ze aan waar nodig.</p>
+                ) : (
+                  <p>Vul de gegevens van je restaurant in.</p>
+                )}
+                <label className="field">
+                  Restaurantnaam
+                  <input value={formData.name} onChange={e => set({ name: e.target.value })} placeholder="Naam restaurant" required />
+                </label>
+                <label className="field">
+                  Adres
+                  <input value={formData.address} onChange={e => set({ address: e.target.value })} placeholder="Straatnaam 123, 1234 AB Amsterdam" autoComplete="street-address" required />
+                </label>
+                <div className="cols">
+                  <label className="field">
+                    Postcode
+                    <input value={formData.postalCode} onChange={e => set({ postalCode: e.target.value })} placeholder="1234 AB" autoComplete="postal-code" />
+                  </label>
+                  <label className="field">
+                    Plaats
+                    <input value={formData.cityName} onChange={e => set({ cityName: e.target.value })} placeholder="Amsterdam" autoComplete="address-level2" required />
+                  </label>
+                </div>
+                <div className="cols">
+                  <label className="field">
+                    Telefoonnummer
+                    <input type="tel" value={formData.phone} onChange={e => set({ phone: e.target.value })} placeholder="+31 20 123 4567" />
+                  </label>
+                  <label className="field">
+                    Website
+                    <input type="url" value={formData.website} onChange={e => set({ website: e.target.value })} placeholder="https://..." />
+                  </label>
+                </div>
+                <div className="field">
+                  <span id="prijsniveau">Prijsniveau</span>
+                  <div className="chips" role="group" aria-labelledby="prijsniveau">
+                    {[1, 2, 3, 4].map(level => (
+                      <B key={level} type="button" kind={formData.priceLevel === level ? 'picked' : ''} aria-pressed={formData.priceLevel === level}
+                        aria-label={`Prijsniveau ${level} van 4`} onClick={() => set({ priceLevel: level })}>
+                        {'€'.repeat(level)}
+                      </B>
+                    ))}
                   </div>
-                  <h2 className="text-2xl font-bold mb-2">Restaurant Ingediend!</h2>
-                  <p className="text-muted-foreground mb-2">
-                    Je restaurant is ingediend voor review. We nemen binnen 24-48 uur contact met je op.
-                  </p>
-                  <div className="bg-background/60 border rounded-lg p-3 text-sm mb-4 max-w-sm mx-auto">
-                    <div className="flex items-start gap-2 text-left">
-                      <Mail className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-                      <div className="text-muted-foreground">
-                        {magicLinkSent ? (
-                          <>We hebben een <span className="font-medium text-foreground">toegangslink</span> naar <span className="font-medium text-foreground">{user?.email}</span> gestuurd. Klik in de mail om direct in je dashboard te komen — geen wachtwoord nodig.</>
-                        ) : (
-                          <>We sturen je een toegangslink per e-mail zodat je later met één klik terug in je dashboard komt.</>
-                        )}
-                      </div>
-                    </div>
+                </div>
+                <div className="field">
+                  <span id="keukens">Keuken</span>
+                  <div className="chips" role="group" aria-labelledby="keukens">
+                    {CUISINE_OPTIONS.map(cuisine => (
+                      <B key={cuisine} type="button" kind={formData.cuisines.includes(cuisine) ? 'picked' : ''}
+                        aria-pressed={formData.cuisines.includes(cuisine)} onClick={() => handleCuisineToggle(cuisine)}>
+                        {cuisine}
+                      </B>
+                    ))}
                   </div>
-                  <div className="space-y-3 max-w-xs mx-auto">
-                    <Button asChild className="w-full">
-                      <Link to="/owner">Naar mijn dashboard</Link>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => sendMagicLink(false)}
-                      disabled={sendingMagicLink}
-                    >
-                      {sendingMagicLink ? (
-                        <><Loader2 className="h-4 w-4 animate-spin mr-2" />Versturen...</>
-                      ) : (
-                        <><Mail className="h-4 w-4 mr-2" />{magicLinkSent ? 'Link opnieuw sturen' : 'Stuur toegangslink'}</>
-                      )}
-                    </Button>
-                    <Button asChild variant="outline" className="w-full">
-                      <Link to="/for-restaurants">Terug naar informatie</Link>
-                    </Button>
+                </div>
+                <hr />
+                <label className="field">
+                  Bewijsstuk
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple onChange={handleFileChange} />
+                </label>
+                <small>Maximaal 5 foto’s of pdf’s van 10 MB, zoals een KvK-uittreksel of ander bewijs dat je de eigenaar bent.</small>
+                {proofFiles.map((file, index) => (
+                  <div key={index} className="split">
+                    <span className="grow" style={{ overflowWrap: 'anywhere' }}>{file.name}</span>
+                    <Icon i={X} title={`Verwijder ${file.name}`} onClick={() => setProofFiles(prev => prev.filter((_, i) => i !== index))} />
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+                ))}
+                <label className="field">
+                  Aanvullende informatie (optioneel)
+                  <textarea value={formData.notes} onChange={e => set({ notes: e.target.value })} rows={3}
+                    placeholder="Bijv. speciale kenmerken, je rol in het restaurant" />
+                </label>
+                <small>Ons team beoordeelt je aanvraag binnen 24 tot 48 uur. Na goedkeuring krijg je toegang tot je dashboard.</small>
+                <B type="submit" kind="primary" disabled={loading}>
+                  {loading ? <><Loader2 className="animate-spin" size={18} aria-hidden="true" />Bezig met aanmelden...</> : 'Aanmelden'}
+                </B>
+                {alert}
+              </form>
+            </Box>
           )}
-        </AnimatePresence>
-      </div>
-    </Layout>
+        </div>
+      )}
+    </PublicOwnerShell>
   );
 }
