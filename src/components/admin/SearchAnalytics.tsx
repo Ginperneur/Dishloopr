@@ -53,7 +53,7 @@ export function SearchAnalytics() {
       }
 
       // Aggregate search terms
-      const termCounts = new Map<string, { count: number; last: string; hasResults: boolean }>();
+      const termCounts = new Map<string, { count: number; zero: number; last: string; hasResults: boolean }>();
       
       for (const event of searchEvents) {
         const meta = event.metadata as any;
@@ -68,11 +68,13 @@ export function SearchAnalytics() {
         
         if (existing) {
           existing.count++;
+          if (!hasResults) existing.zero++;
           if (event.created_at > existing.last) existing.last = event.created_at;
           if (!hasResults) existing.hasResults = false;
         } else {
           termCounts.set(normalized, {
             count: 1,
+            zero: hasResults ? 0 : 1,
             last: event.created_at,
             hasResults,
           });
@@ -85,7 +87,8 @@ export function SearchAnalytics() {
       for (const [term, data] of termCounts) {
         const item = { term, count: data.count, last_searched: data.last };
         popular.push(item);
-        if (!data.hasResults) noResults.push(item);
+        // Geen resultaten counts only the attempts that found nothing.
+        if (!data.hasResults) noResults.push({ ...item, count: data.zero });
       }
 
       popular.sort((a, b) => b.count - a.count);

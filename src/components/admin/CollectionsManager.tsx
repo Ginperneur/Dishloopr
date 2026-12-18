@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Plus, Pencil, Trash2, Image, Eye, EyeOff, Star, Users, X, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -112,6 +112,7 @@ export function CollectionsManager() {
   const [collectionRestaurants, setCollectionRestaurants] = useState<CollectionRestaurant[]>([]);
   const [allRestaurants, setAllRestaurants] = useState<Restaurant[]>([]);
   const [restaurantSearch, setRestaurantSearch] = useState('');
+  const searchSeq = useRef(0);
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
 
   // One restaurant, many collections
@@ -179,6 +180,8 @@ export function CollectionsManager() {
   };
 
   const fetchAllRestaurants = async (search: string = '') => {
+    // Only the latest search may fill the list: an older, slower answer would overwrite it.
+    const seq = ++searchSeq.current;
     let query = supabase
       .from('restaurants')
       .select('id, name, address, cuisines, images, city:city_id (name)')
@@ -191,7 +194,7 @@ export function CollectionsManager() {
     }
     
     const { data } = await query;
-    if (data) {
+    if (data && seq === searchSeq.current) {
       setAllRestaurants(data as unknown as Restaurant[]);
     }
   };

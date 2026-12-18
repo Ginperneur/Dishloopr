@@ -1,0 +1,264 @@
+
+Running 76 tests using 1 worker
+
+  ✓   1 e2e/admin/echt-berichten-omzet.spec.ts:113:3 › Eigenaren benaderen (echte database) › postvak: afmelding afhandelen zet contact op afgemeld, sluit het antwoord en verlaagt Vandaag (10.5s)
+  ✓   2 e2e/admin/echt-berichten-omzet.spec.ts:161:3 › Eigenaren benaderen (echte database) › opvolging, instellingen en mailvoorbeeld: herinnering volgt de opgeslagen interval, testmail stopt bij de mailgrens (12.8s)
+  ✓   3 e2e/admin/echt-berichten-omzet.spec.ts:221:3 › Eigenaren benaderen (echte database) › instellingen: batchgrootte opslaan na het wijzigen van herinneringen houdt beide wijzigingen (6.3s)
+  ✓   4 e2e/admin/echt-berichten-omzet.spec.ts:247:3 › Vrije mail (echte serverfunctie) › ontvangers bekijken en testmail stoppen bij de ontbrekende mailsleutel, er wordt niets bewaard (5.0s)
+  ✓   5 e2e/admin/echt-berichten-omzet.spec.ts:269:3 › Nieuwsbrief (echte database) › proefeditie met plaatsing: opslag, voorvertoning en proefverzending naar alleen de eigen stadslezer (10.9s)
+  ✓   6 e2e/admin/echt-berichten-omzet.spec.ts:337:3 › Reviewverzoeken (echte serverfunctie) › voorbeeld van de doelgroep roept de serverfunctie aan en laat de deduplicatie ongemoeid (6.9s)
+  ✓   7 e2e/admin/echt-berichten-omzet.spec.ts:364:3 › Reserveringsmail (echte serverfunctie) › voorbeeldtelling bevat alleen geclaimde actieve restaurants met website en zonder link (5.7s)
+  ✓   8 e2e/admin/echt-berichten-omzet.spec.ts:391:3 › Verzendwachtrij (echte database) › wachtend en verstuurd kloppen, verzenden zonder mailsleutel laat de melding wachten (7.6s)
+  ✓   9 e2e/admin/echt-berichten-omzet.spec.ts:428:3 › Voorverkoop (echte database) › doelgroep per pagina en per restaurant, filters en een statuswijziging voor het hele restaurant (7.3s)
+  ✓  10 e2e/admin/echt-berichten-omzet.spec.ts:471:3 › SEO-pagina’s (echte database) › gerecht per stad bewerken, snelle invoer en redactionele uitlichting laten de betaalde plek ongemoeid (10.6s)
+  ✘  11 e2e/admin/echt-berichten-omzet.spec.ts:529:3 › Collecties (echte database) › restaurants en volgorde wijzigen, na herladen gelijk en Getest op blijft staan (1.5m)
+  ✓  12 e2e/admin/echt-berichten-omzet.spec.ts:575:3 › Omzet › Bestellingen (echte database) › alle producten met werkelijke status, Menuservice leveren verlaagt Vandaag, bestelwaarde blijft (8.9s)
+  ✓  13 e2e/admin/echt-berichten-omzet.spec.ts:626:3 › Omzet › Oude producten (echte database) › oude plekken, gerechten en nieuwsbriefplaatsingen tellen zonder actuele orders (5.6s)
+  ✓  14 e2e/admin/echt-berichten-omzet.spec.ts:671:3 › Omzet › Stadsspotlight (echte database) › boekingen per stad en week tegen de bezetting uit de database, annuleren geeft de plek vrij (5.3s)
+  ✓  15 e2e/admin/echt-inzichten-systeem.spec.ts:229:3 › Inzichten (echte database) › zoeklogboek telt zoekopdrachten, sessies, nulresultaten en klikken per periode (2.2s)
+zoekopdrachten d-testgerecht: logboek 7 dagen 3 (2 zonder resultaat), Populair 4, Geen resultaten 3
+  ✘  16 e2e/admin/echt-inzichten-systeem.spec.ts:245:3 › Inzichten (echte database) › populair en zonder resultaat tellen dezelfde periode als het zoeklogboek (1.5s)
+claimverloop 30 dagen: UI 9 totaal / 2 goedgekeurd; restaurant_claims 6/1, claim_requests 3/1
+  ✓  17 e2e/admin/echt-inzichten-systeem.spec.ts:258:3 › Inzichten (echte database) › claimverloop telt beide claimbronnen zonder dubbeltelling (3.5s)
+  ✓  18 e2e/admin/echt-inzichten-systeem.spec.ts:292:3 › Inzichten (echte database) › dekking per stad komt overeen met de restaurants in die stad (3.3s)
+  ✓  19 e2e/admin/echt-inzichten-systeem.spec.ts:306:3 › Inzichten (echte database) › gebruiker zoeken via de lijst en via Cmd+K opent hetzelfde profiel en behoudt de terugweg (5.8s)
+  ✓  20 e2e/admin/echt-inzichten-systeem.spec.ts:339:3 › Inzichten (echte database) › gebruikersgedrag: actief binnen 30 dagen, inactief na 90 dagen zonder review (2.2s)
+  ✘  21 e2e/admin/echt-inzichten-systeem.spec.ts:356:3 › Inzichten (echte database) › gebruikersgedrag laat twee perioden en een lege periode vergelijken (4.3s)
+  ✓  22 e2e/admin/echt-inzichten-systeem.spec.ts:362:3 › Inzichten (echte database) › verlooprisico: grens van 30 en 90 dagen inactiviteit (2.2s)
+  ✘  23 e2e/admin/echt-inzichten-systeem.spec.ts:375:3 › Inzichten (echte database) › verlooprisico opent de juiste eigenaar (4.9s)
+  ✓  24 e2e/admin/echt-inzichten-systeem.spec.ts:387:3 › Catalogus (echte database) › gerecht bewerken houdt de koppelingen en de indeling (3.2s)
+  ✓  25 e2e/admin/echt-inzichten-systeem.spec.ts:412:3 › Catalogus (echte database) › bekend om: koppelen en verwijderen bij de juiste vestiging (8.1s)
+  ✘  26 e2e/admin/echt-inzichten-systeem.spec.ts:441:3 › Catalogus (echte database) › stad wijzigen houdt de regio en toont de keuzelijst juist (10.8s)
+  ✓  27 e2e/admin/echt-inzichten-systeem.spec.ts:467:3 › Catalogus (echte database) › testbezoek beoordelen werkt de status bij en verwijst naar Collecties (2.6s)
+  ✓  28 e2e/admin/echt-inzichten-systeem.spec.ts:491:3 › Catalogus (echte database) › gerecht aan een keuken koppelen zet het restaurant op de keukenpagina, ontkoppelen haalt het eraf (5.6s)
+  ✓  29 e2e/admin/echt-inzichten-systeem.spec.ts:523:3 › Systeem (echte database) › instelling opslaan blijft na herladen en is te herstellen (4.5s)
+  ✓  30 e2e/admin/echt-inzichten-systeem.spec.ts:547:3 › Systeem (echte database) › rollen: toekennen en intrekken met een testaccount, zonder adminrol geweigerd (7.3s)
+  ✓  31 e2e/admin/echt-inzichten-systeem.spec.ts:590:3 › Systeem (echte database) › logboek toont een bekende testactie met actor, tijd en het juiste restaurant (4.0s)
+  ✓  32 e2e/admin/echt-inzichten-systeem.spec.ts:612:3 › Systeem (echte database) › fouten: bekende testfout met context, zonder geheime gegevens (2.1s)
+  ✓  33 e2e/admin/echt-inzichten-systeem.spec.ts:631:3 › Systeem (echte database) › fouten: een nieuwe crash op een afmeldlink slaat het token niet op en toont het niet (2.4s)
+noodstop uit, ai-recommendations: 429 {"error":"Te veel verzoeken in korte tijd. Probeer het later opnieuw.","limit":5,"retry_after_seconds":3600}
+  ✘  34 e2e/admin/echt-inzichten-systeem.spec.ts:662:3 › Systeem (echte database) › API-bescherming: gebruik, limieten en noodstop met herstel (5.3s)
+  ✓  35 e2e/admin/echt-inzichten-systeem.spec.ts:707:3 › Systeem (echte database) › CSV exporteren: kolommen, Nederlandse tekens, rijtelling en weigering zonder rechten (5.1s)
+  ✓  36 e2e/admin/echt-restaurants.spec.ts:121:3 › Restaurants › Alle restaurants (echte database) › tien filters met stad, zoekterm en pagina tellen als de database (9.1s)
+  ✓  37 e2e/admin/echt-restaurants.spec.ts:157:3 › Restaurants › Alle restaurants (echte database) › selectie verbergen, tonen en nakijken; rijactie; toevoegen; Terug houdt de filters (8.2s)
+  ✓  38 e2e/admin/echt-restaurants.spec.ts:238:3 › Catalogus › Ketens (echte database) › vestiging koppelen, keten controleren en koppeling ongedaan maken (6.5s)
+  ✓  39 e2e/admin/echt-restaurants.spec.ts:276:3 › Restaurants › Acties per stad (echte database) › precies één teststad deactiveren: annuleren, aantallen en een ongewijzigde andere stad (6.0s)
+  ✓  40 e2e/admin/echt-restaurants.spec.ts:329:3 › Datakwaliteit › Volledigheid (echte database) › twee restaurants vergelijken en de score na aanvullen opnieuw berekenen (5.9s)
+  ✓  41 e2e/admin/echt-restaurants.spec.ts:360:3 › Datakwaliteit › Volledigheid (echte database) › alle restaurants worden gelezen, ook boven de 300 (Volledigheid, Gegevenscontrole, SEO, Kapotte foto’s) (9.0s)
+  ✓  42 e2e/admin/echt-restaurants.spec.ts:394:3 › Datakwaliteit › Gegevenscontrole (echte database) › afwijking herleiden tot een restaurant en na herstel opnieuw controleren (6.6s)
+  ✘  43 e2e/admin/echt-restaurants.spec.ts:452:3 › Datakwaliteit › Dubbele restaurants (echte database) › twee wegwerpvermeldingen vergelijken, eerst annuleren, dan alleen deze groep samenvoegen (8.9s)
+  ✓  44 e2e/admin/echt-restaurants.spec.ts:515:3 › Datakwaliteit › Zonder gerechten (echte database) › restaurant zonder gerechten: gerecht toevoegen en goedkeuren verandert lijst en menustatus (16.7s)
+  ✓  45 e2e/admin/echt-restaurants.spec.ts:584:3 › Datakwaliteit › Menu ophalen (echte database en serverfunctie) › geldig en onleesbaar testmenu: resultaat, fout en handmatige vervolgactie (14.6s)
+  ✓  46 e2e/admin/echt-restaurants.spec.ts:628:3 › Datakwaliteit › Menu uploaden (echte database en serverfunctie) › testfoto en pdf gaan naar de verwerking, een ongeldig bestand wordt geweigerd (11.4s)
+  ✓  47 e2e/admin/echt-restaurants.spec.ts:675:3 › Datakwaliteit › Foto’s ophalen (echte database en opslag) › toegestane testfoto beheren en de nieuwe afbeelding in het detail zien (22.5s)
+  ✓  48 e2e/admin/echt-restaurants.spec.ts:716:3 › Datakwaliteit › Coördinaten (echte serverfunctie en PDOK) › geldig adres krijgt coördinaten en blijft na vernieuwen verwerkt (6.6s)
+  ✘  49 e2e/admin/echt-restaurants.spec.ts:736:3 › Datakwaliteit › Coördinaten (echte serverfunctie en PDOK) › onvolledig adres valt uit, ook bij herhaalde verwerking (9.7s)
+  ✓  50 e2e/admin/echt-restaurants.spec.ts:773:3 › Datakwaliteit › Reserveringslinks (echte serverfunctie) › drie aanbieders herkend, onbekende bron bewaart geen link (5.0s)
+  ✓  51 e2e/admin/echt-restaurants.spec.ts:809:3 › Datakwaliteit › Reserveringslinks › Pauzeer (echte serverfunctie) › Pauzeer stopt de volledige scan na de lopende batch (8.4s)
+  ✓  52 e2e/admin/echt-restaurants.spec.ts:833:3 › Datakwaliteit › AI-classificatie (echte serverfunctie) › mislukte classificatie meldt de fout en laat bestaande labels intact (4.1s)
+  ✓  53 e2e/admin/echt-restaurants.spec.ts:860:3 › Datakwaliteit › Dode links (echte database) › defecte link staat in de lijst, herstel via leegmaken en aanvullen haalt hem eruit (4.9s)
+  ✓  54 e2e/admin/echt-restaurants.spec.ts:885:3 › Datakwaliteit › Dode links (echte database) › nieuwe controle met werkende en defecte link en opnieuw na herstel (4.3s)
+  ✓  55 e2e/admin/echt-restaurants.spec.ts:906:3 › Datakwaliteit › Kapotte foto’s (echte database en opslag) › defecte foto signaleren, vervangen en de melding verdwijnt (10.0s)
+  ✓  56 e2e/admin/echt-restaurants.spec.ts:945:3 › Datakwaliteit › SEO-problemen (echte database) › melding leidt naar de pagina; na herstel is de melding weg (6.7s)
+  ✓  57 e2e/admin/echt-vandaag.spec.ts:9:3 › Claims (echte database) › bewijsclaim goedkeuren maakt de aanvrager eigenaar, ook na herladen (13.4s)
+  ✓  58 e2e/admin/echt-vandaag.spec.ts:24:3 › Claims (echte database) › afwijzen bewaart de reden en de claim verdwijnt uit de rij (12.3s)
+  ✓  59 e2e/admin/echt-vandaag.spec.ts:35:3 › Claims (echte database) › oude verzoeken samen goedkeuren werkt per item in de database (12.8s)
+  ✓  60 e2e/admin/echt-vandaag.spec.ts:46:3 › Contact (echte database) › afhandelen zet status, tijdstip en notitie op precies één bericht (11.7s)
+  ✓  61 e2e/admin/echt-vandaag.spec.ts:61:3 › Rechten (echte RLS) › de wachtrijtellingen komen uit de database (9.2s)
+  ✓  62 e2e/admin/echt-wachtrijen.spec.ts:59:3 › Claims (echte database) › verificatie goedkeuren koppelt de eigenaar en de teller daalt, ook na herladen (14.6s)
+  ✓  63 e2e/admin/echt-wachtrijen.spec.ts:81:3 › Claims (echte database) › oud verzoek afzonderlijk goedkeuren geeft de aanvrager toegang (14.0s)
+  ✓  64 e2e/admin/echt-wachtrijen.spec.ts:106:3 › Claims (echte database) › vergrendelen blokkeert goedkeuren en blijft staan na herladen (13.9s)
+  ✓  65 e2e/admin/echt-wachtrijen.spec.ts:126:3 › Claims (echte database) › betwisten markeert het restaurant en houdt de claim apart (13.8s)
+  ✓  66 e2e/admin/echt-wachtrijen.spec.ts:145:3 › Claims (echte database) › groepsactie: hooguit 20 oude verzoeken, een fout per item laat de rest door (20.2s)
+  ✓  67 e2e/admin/echt-wachtrijen.spec.ts:189:3 › Gerechtsuggesties (echte database en dish-screening) › controle, één restgeval handmatig en twee samen; koppeling en aantallen kloppen (16.8s)
+  ✓  68 e2e/admin/echt-wachtrijen.spec.ts:231:3 › Reviews (echte database en RLS) › publiceren en weigeren: zichtbaarheid voor bezoekers en de teller (11.4s)
+  ✓  69 e2e/admin/echt-wachtrijen.spec.ts:258:3 › Klantenservice (echte database) › overgedragen gesprek afhandelen: geschiedenis blijft, de rij wordt korter (14.2s)
+  ✓  70 e2e/admin/echt-wachtrijen.spec.ts:294:3 › Wijzigingen (echte database en apply_pending_edit) › naam doorvoeren en beschrijving afwijzen, beide gecontroleerd op het restaurant (12.4s)
+  ✓  71 e2e/admin/echt-wachtrijen.spec.ts:326:3 › Labelaanvragen (echte database) › keuken en sfeer goedkeuren, concept afwijzen; restaurant en rij kloppen (16.0s)
+  ✓  72 e2e/admin/echt-wachtrijen.spec.ts:361:3 › Evenementen (echte database en RLS) › één vrijgeven: alleen dat evenement is publiek zichtbaar (15.9s)
+  ✓  73 e2e/admin/echt-wachtrijen.spec.ts:394:3 › Afmeldingen (echte database) › afmelding en aanpasverzoek verwerken: uitsluiting blijft en het gekoppelde restaurant opent (14.3s)
+  ✓  74 e2e/admin/echt-wachtrijen.spec.ts:435:3 › Restaurantsuggesties (echte database) › één aanmaken en één (dubbele) afwijzen, zonder dubbele vermelding (17.1s)
+PIJPLIJN: Proef Eethuis Kade: 0 gerechten, 2/5 stappen ok
+  ✓  75 e2e/admin/echt-wachtrijen.spec.ts:480:3 › Gevonden restaurants (echte database, Overture-import en goedkeur-pipeline) › bron is Overture; importeren, goedkeuren en herhalen geeft geen dubbele vestiging (21.6s)
+  ✓  76 e2e/admin/echt-wachtrijen.spec.ts:520:3 › Handmatig nakijken (echte database) › gemarkeerd restaurant openen, verbeteren en markering weghalen; filter en wachtrij kloppen (19.6s)
+
+
+  1) e2e/admin/echt-berichten-omzet.spec.ts:529:3 › Collecties (echte database) › restaurants en volgorde wijzigen, na herladen gelijk en Getest op blijft staan 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test timeout of 90000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Restaurants in "C-Proefcollectie"' }).getByRole('button', { name: /C-Testbistro Drie/ })
+
+
+      539 |     const dlg = page.getByRole('dialog', { name: 'Restaurants in "C-Proefcollectie"' });
+      540 |     await dlg.getByPlaceholder('Zoek restaurant...').fill('C-Testbistro Drie');
+    > 541 |     await dlg.getByRole('button', { name: /C-Testbistro Drie/ }).click();
+          |                                                                  ^
+      542 |     await expect(page.getByText('Restaurant toegevoegd')).toBeVisible();
+      543 |     const item = (name: string) => dlg.locator('div.flex.items-center.gap-3.p-3', { hasText: name });
+      544 |     await item('C-Testbistro Twee').getByRole('button').click();
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-berichten-omzet.spec.ts:541:66
+
+    Error Context: test-results/echt-8087/echt-berichten-omzet-Colle-f2d21-k-en-Getest-op-blijft-staan/error-context.md
+
+    Error Context: test-results/echt-8087/echt-berichten-omzet-Colle-f2d21-k-en-Getest-op-blijft-staan/error-context.md
+
+  2) e2e/admin/echt-inzichten-systeem.spec.ts:245:3 › Inzichten (echte database) › populair en zonder resultaat tellen dezelfde periode als het zoeklogboek 
+
+    Error: Populair: zelfde periode als het logboek (7 dagen)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 4
+
+      252 |     const zero = await num(page.locator('table', { has: page.getByRole('columnheader', { name: 'Pogingen' }) }).locator('tr', { hasText: 'd-testgerecht' }).locator('td').last());
+      253 |     console.log(`zoekopdrachten d-testgerecht: logboek 7 dagen 3 (2 zonder resultaat), Populair ${pop}, Geen resultaten ${zero}`);
+    > 254 |     expect.soft(pop, 'Populair: zelfde periode als het logboek (7 dagen)').toBe(3);
+          |                                                                            ^
+      255 |     expect.soft(zero, 'Geen resultaten: pogingen zonder resultaat in dezelfde periode').toBe(2);
+      256 |   });
+      257 |
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:254:76
+
+    Error: Geen resultaten: pogingen zonder resultaat in dezelfde periode
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 3
+
+      253 |     console.log(`zoekopdrachten d-testgerecht: logboek 7 dagen 3 (2 zonder resultaat), Populair ${pop}, Geen resultaten ${zero}`);
+      254 |     expect.soft(pop, 'Populair: zelfde periode als het logboek (7 dagen)').toBe(3);
+    > 255 |     expect.soft(zero, 'Geen resultaten: pogingen zonder resultaat in dezelfde periode').toBe(2);
+          |                                                                                         ^
+      256 |   });
+      257 |
+      258 |   test('claimverloop telt beide claimbronnen zonder dubbeltelling', async ({ page }) => {
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:255:89
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-ab13c-periode-als-het-zoeklogboek/error-context.md
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-ab13c-periode-als-het-zoeklogboek/error-context.md
+
+  3) e2e/admin/echt-inzichten-systeem.spec.ts:356:3 › Inzichten (echte database) › gebruikersgedrag laat twee perioden en een lege periode vergelijken 
+
+    Error: een periodekeuze
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('combobox').or(getByRole('button', { name: /dagen|periode/i }))
+    Expected: visible
+    Timeout: 3000ms
+    Error: element(s) not found
+
+    Call log:
+      - een periodekeuze getByRole('combobox').or(getByRole('button', { name: /dagen|periode/i })) with timeout 3000ms
+      - waiting for getByRole('combobox').or(getByRole('button', { name: /dagen|periode/i }))
+
+
+      357 |     await page.goto('/admin/inzichten/gebruikersgedrag');
+      358 |     await expect(page.getByText('Actief (30d)', { exact: true })).toBeVisible();
+    > 359 |     await expect(page.getByRole('combobox').or(page.getByRole('button', { name: /dagen|periode/i })), 'een periodekeuze').toBeVisible({ timeout: 3000 });
+          |                                                                                                                           ^
+      360 |   });
+      361 |
+      362 |   test('verlooprisico: grens van 30 en 90 dagen inactiviteit', async ({ page }) => {
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:359:123
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-5d6db-en-lege-periode-vergelijken/error-context.md
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-5d6db-en-lege-periode-vergelijken/error-context.md
+
+  4) e2e/admin/echt-inzichten-systeem.spec.ts:375:3 › Inzichten (echte database) › verlooprisico opent de juiste eigenaar 
+
+    Error: eigenaar of restaurant geopend
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'D-Eigenaar Verloop' }).or(locator('main h1').filter({ hasText: 'D-Verloop 90' }))
+    Expected: visible
+    Timeout: 3000ms
+    Error: element(s) not found
+
+    Call log:
+      - eigenaar of restaurant geopend getByRole('dialog', { name: 'D-Eigenaar Verloop' }).or(locator('main h1').filter({ hasText: 'D-Verloop 90' })) with timeout 3000ms
+      - waiting for getByRole('dialog', { name: 'D-Eigenaar Verloop' }).or(locator('main h1').filter({ hasText: 'D-Verloop 90' }))
+
+
+      378 |     await expect(high).toBeVisible();
+      379 |     await high.getByText(U(2).email).click();
+    > 380 |     await expect(page.getByRole('dialog', { name: U(2).name }).or(page.locator('main h1', { hasText: 'D-Verloop 90' })), 'eigenaar of restaurant geopend').toBeVisible({ timeout: 3000 });
+          |                                                                                                                                                            ^
+      381 |   });
+      382 | });
+      383 |
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:380:156
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-693a7-co-opent-de-juiste-eigenaar/error-context.md
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Inz-693a7-co-opent-de-juiste-eigenaar/error-context.md
+
+  5) e2e/admin/echt-inzichten-systeem.spec.ts:441:3 › Catalogus (echte database) › stad wijzigen houdt de regio en toont de keuzelijst juist 
+
+    Error: gekoppelde regio zichtbaar
+
+    expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('row', { name: /D-Regiostad Noord/ })
+    Expected substring: "D-Provincie"
+    Received string:    "D-Regiostad Noordd-regiostadBelgië0Actief"
+    Timeout: 3000ms
+
+    Call log:
+      - gekoppelde regio zichtbaar getByRole('row', { name: /D-Regiostad Noord/ }) with timeout 3000ms
+      - waiting for getByRole('row', { name: /D-Regiostad Noord/ })
+        7 × locator resolved to <tr class="border-b transition-colors data-[state=selected]:bg-muted hover:bg-muted/50">…</tr>
+          - unexpected value "D-Regiostad Noordd-regiostadBelgië0Actief"
+
+
+      462 |     await expect(page.getByRole('dialog', { name: 'Stad bewerken' }).getByRole('combobox')).toHaveText('België');
+      463 |     await page.keyboard.press('Escape');
+    > 464 |     await expect(again, 'gekoppelde regio zichtbaar').toContainText('D-Provincie', { timeout: 3000 });
+          |                                                       ^
+      465 |   });
+      466 |
+      467 |   test('testbezoek beoordelen werkt de status bij en verwijst naar Collecties', async ({ page }) => {
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:464:55
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Cat-1c2f5-n-toont-de-keuzelijst-juist/error-context.md
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Cat-1c2f5-n-toont-de-keuzelijst-juist/error-context.md
+
+  6) e2e/admin/echt-inzichten-systeem.spec.ts:662:3 › Systeem (echte database) › API-bescherming: gebruik, limieten en noodstop met herstel 
+
+    Error: AI-functie geblokkeerd door de noodstop
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 503
+    Received: 429
+
+      686 |       const body = await res.text();
+      687 |       console.log(`noodstop uit, ai-recommendations: ${res.status} ${body.slice(0, 120)}`);
+    > 688 |       expect.soft(res.status, 'AI-functie geblokkeerd door de noodstop').toBe(503);
+          |                                                                          ^
+      689 |
+      690 |       await page.reload();
+      691 |       await expect(page.locator('tr', { hasText: 'd-testfunctie' })).toBeVisible();
+        at /Users/ginuwineayanne/dishloopr-werk/admin-bouw/e2e/admin/echt-inzichten-systeem.spec.ts:688:74
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Sys-53de2-ten-en-noodstop-met-herstel/error-context.md
+
+    Error Context: test-results/echt-8087/echt-inzichten-systeem-Sys-53de2-ten-en-noodstop-met-herstel/error-context.md
+
+  6 failed
+    e2e/admin/echt-berichten-omzet.spec.ts:529:3 › Collecties (echte database) › restaurants en volgorde wijzigen, na herladen gelijk en Getest op blijft staan 
+    e2e/admin/echt-inzichten-systeem.spec.ts:245:3 › Inzichten (echte database) › populair en zonder resultaat tellen dezelfde periode als het zoeklogboek 
+    e2e/admin/echt-inzichten-systeem.spec.ts:356:3 › Inzichten (echte database) › gebruikersgedrag laat twee perioden en een lege periode vergelijken 
+    e2e/admin/echt-inzichten-systeem.spec.ts:375:3 › Inzichten (echte database) › verlooprisico opent de juiste eigenaar 
+    e2e/admin/echt-inzichten-systeem.spec.ts:441:3 › Catalogus (echte database) › stad wijzigen houdt de regio en toont de keuzelijst juist 
+    e2e/admin/echt-inzichten-systeem.spec.ts:662:3 › Systeem (echte database) › API-bescherming: gebruik, limieten en noodstop met herstel 
+  70 passed (14.2m)

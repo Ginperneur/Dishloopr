@@ -240,7 +240,7 @@ export function QuickSeoPageWizard({ open, onOpenChange, onSuccess }: QuickSeoPa
             .insert(newLinks.map(restaurantId => ({
               restaurant_id: restaurantId,
               dish_id: selectedDish,
-              confidence_score: 100
+              confidence_score: 1 // numeric(3,2): 1 = full confidence
             })));
           
           if (linkError) throw linkError;

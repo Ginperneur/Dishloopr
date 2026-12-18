@@ -315,7 +315,7 @@ export function ClaimsVerificationManager() {
 
       await logActivity(
         'LOCK_RESTAURANT',
-        'moderation',
+        'admin', // allowed by claim_activity_logs_action_category_check
         claim.id,
         claim.restaurant_id,
         beforeData,
@@ -344,7 +344,7 @@ export function ClaimsVerificationManager() {
 
       await logActivity(
         'UNLOCK_RESTAURANT',
-        'moderation',
+        'admin', // allowed by claim_activity_logs_action_category_check
         claim.id,
         claim.restaurant_id,
         beforeData,
@@ -378,7 +378,7 @@ export function ClaimsVerificationManager() {
 
       await logActivity(
         'MARK_DISPUTED',
-        'dispute',
+        'admin', // allowed by claim_activity_logs_action_category_check
         claim.id,
         claim.restaurant_id,
         beforeData,

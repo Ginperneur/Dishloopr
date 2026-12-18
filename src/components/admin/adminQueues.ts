@@ -14,11 +14,14 @@ export type QueueSnapshot = Record<AdminBadgeKey, QueueStat>;
 
 /** One open-items query: the count plus the oldest row's date in a single request. */
 async function stat(query: any, dateCol: string | null): Promise<QueueStat> {
+  // A failed count must surface as an error, never as an empty queue.
   if (!dateCol) {
-    const { count } = await query;
+    const { count, error } = await query;
+    if (error) throw error;
     return { count: count || 0, oldest: null };
   }
-  const { data, count } = await query.order(dateCol, { ascending: true }).limit(1);
+  const { data, count, error } = await query.order(dateCol, { ascending: true }).limit(1);
+  if (error) throw error;
   return { count: count || 0, oldest: data?.[0]?.[dateCol] ?? null };
 }
 

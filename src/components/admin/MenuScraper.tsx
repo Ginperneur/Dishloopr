@@ -339,6 +339,7 @@ export function MenuScraper() {
     setResults(initialResults);
 
     let completedCount = 0;
+    let successCount = 0;
 
     for (const restaurant of restaurants) {
       setResults(prev => prev.map(r =>
@@ -346,6 +347,7 @@ export function MenuScraper() {
       ));
 
       const result = await scrapeRestaurant(restaurant.id, restaurant.website_url!);
+      if (result.status === 'success') successCount++;
 
       setResults(prev => prev.map(r =>
         r.restaurantId === restaurant.id
@@ -359,7 +361,6 @@ export function MenuScraper() {
       await new Promise(resolve => setTimeout(resolve, 1500));
     }
 
-    const successCount = results.filter(r => r.status === 'success').length;
     toast.success(`Klaar! ${successCount}/${restaurants.length} restaurants gescraped.`);
     setIsRunning(false);
   };

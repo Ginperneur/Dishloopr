@@ -17,7 +17,7 @@ export function SpotlightBookingsManager() {
     queryKey: ['admin-spotlight', monday],
     queryFn: async () => {
       const { data, error } = await db.from('spotlight_bookings').select('*, restaurant:restaurant_id(name, slug), city:city_id(name)')
-        .gte('week_start', monday).in('status', ['active', 'pending_payment']).order('week_start').order('city_id').limit(500);
+        .gte('week_start', monday).or(`status.eq.active,and(status.eq.pending_payment,reserved_until.gt.${new Date().toISOString()})`).order('week_start').order('city_id').limit(500);
       if (error) throw error;
       return (data ?? []) as Booking[];
     },

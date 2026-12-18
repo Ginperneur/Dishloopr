@@ -37,8 +37,9 @@ export function RateLimitMonitor() {
         .in('key', ['rate_limiting_enabled', 'ai_features_enabled']);
       const map = new Map<string, unknown>();
       (settings ?? []).forEach((s: any) => map.set(s.key, s.value));
-      setRateLimitEnabled(map.get('rate_limiting_enabled') !== false);
-      setAiEnabled(map.get('ai_features_enabled') !== false);
+      // app_settings.value is text: 'false' means off, anything else (or no row) means on.
+      setRateLimitEnabled(String(map.get('rate_limiting_enabled')) !== 'false');
+      setAiEnabled(String(map.get('ai_features_enabled')) !== 'false');
 
       // Usage stats (last 24h)
       const since24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -99,7 +100,7 @@ export function RateLimitMonitor() {
     try {
       const { error } = await supabase
         .from('app_settings')
-        .upsert({ key, value: value as any }, { onConflict: 'key' });
+        .upsert({ key, value: String(value) }, { onConflict: 'key' });
       if (error) throw error;
       if (key === 'rate_limiting_enabled') setRateLimitEnabled(value);
       else setAiEnabled(value);

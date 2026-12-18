@@ -293,7 +293,7 @@ export function ManualMenuUpload() {
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {!r.has_dishes && <Badge variant="outline" className="text-[10px]">0 gerechten</Badge>}
-                        {r.last_scrape_status === 'failed' && (
+                        {r.last_scrape_status && r.last_scrape_status !== 'success' && (
                           <Badge variant="destructive" className="text-[10px]">Scrape mislukt</Badge>
                         )}
                         {!r.website_url && <Badge variant="secondary" className="text-[10px]">Geen site</Badge>}

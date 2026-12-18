@@ -131,7 +131,7 @@ export function CitiesManager({ onUpdate }: CitiesManagerProps) {
       .from('cities')
       .update({
         name: editingCity.name,
-        slug: generateSlug(editingCity.name),
+        // The slug stays: city pages and links use it.
         country_code: editingCity.country_code,
         is_active: editingCity.is_active
       })

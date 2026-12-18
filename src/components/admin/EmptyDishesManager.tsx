@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { Search, Loader2, AlertCircle, Globe, Upload, ExternalLink, RefreshCw, ArrowUpDown, MapPin, Sparkles, X } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -43,6 +43,7 @@ export function EmptyDishesManager({ onNavigateToTab }: Props) {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [autoRunning, setAutoRunning] = useState(false);
   const [autoCancel, setAutoCancel] = useState(false);
+  const autoCancelRef = useRef(false); // read by the running loop
   const [autoProgress, setAutoProgress] = useState({ current: 0, total: 0, added: 0, failed: 0, currentName: '' });
 
   useEffect(() => {
@@ -209,14 +210,14 @@ export function EmptyDishesManager({ onNavigateToTab }: Props) {
     if (!(await openConfirm(`Auto-vul ${targets.length} restaurants via menu-scraper?\n\nDit kan enkele minuten duren. Je kunt op elk moment stoppen.`))) return;
 
     setAutoRunning(true);
-    setAutoCancel(false);
+    setAutoCancel(false); autoCancelRef.current = false;
     setAutoProgress({ current: 0, total: targets.length, added: 0, failed: 0, currentName: '' });
 
     let added = 0;
     let failed = 0;
 
     for (let i = 0; i < targets.length; i++) {
-      if (autoCancel) break;
+      if (autoCancelRef.current) break;
       const r = targets[i];
       setAutoProgress(p => ({ ...p, current: i + 1, currentName: r.name }));
       try {
@@ -278,7 +279,7 @@ export function EmptyDishesManager({ onNavigateToTab }: Props) {
               <span className="font-medium">
                 Bezig: {autoProgress.current}/{autoProgress.total} — {autoProgress.currentName}
               </span>
-              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => setAutoCancel(true)}>
+              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => { setAutoCancel(true); autoCancelRef.current = true; }}>
                 <X className="h-3 w-3 mr-1" />Stop
               </Button>
             </div>

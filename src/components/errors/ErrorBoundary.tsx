@@ -33,7 +33,8 @@ export class ErrorBoundary extends Component<Props, State> {
           message: error.message?.slice(0, 2000) || 'Unknown error',
           stack: error.stack?.slice(0, 8000) || null,
           component_stack: errorInfo.componentStack?.slice(0, 8000) || null,
-          route: typeof window !== 'undefined' ? window.location.pathname + window.location.search : null,
+          // Path only: query strings can carry secret tokens (unsubscribe links ?t=).
+          route: typeof window !== 'undefined' ? window.location.pathname : null,
           user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
           app_version: (import.meta.env.VITE_APP_VERSION as string | undefined) || null,
         })

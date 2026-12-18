@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Globe, Loader2, AlertTriangle, Check, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +15,8 @@ interface SeoIssue {
   slug: string;
   issue: string;
   severity: 'high' | 'medium' | 'low';
+  /** Admin page where the issue is fixed. */
+  to: string;
 }
 
 export function SeoHealthMonitor() {
@@ -36,11 +39,12 @@ export function SeoHealthMonitor() {
           .from('restaurants')
           .select('id, name, slug, is_active')
           .eq('is_active', true)
+          .order('id')
           .range(from, from + 299);
         if (!data || data.length === 0) break;
         allRestaurants = allRestaurants.concat(data);
-        if (data.length < 1000) break;
-        from += 1000;
+        if (data.length < 300) break;
+        from += 300;
       }
 
       // Fetch SEO landing pages
@@ -59,6 +63,7 @@ export function SeoHealthMonitor() {
         if (!r.slug || r.slug.trim() === '') {
           foundIssues.push({
             id: r.id,
+            to: `/admin/restaurants/${r.id}`,
             name: r.name,
             slug: r.slug || '',
             issue: 'Ontbrekende slug',
@@ -77,6 +82,7 @@ export function SeoHealthMonitor() {
           for (const name of names) {
             foundIssues.push({
               id: slug,
+              to: `/admin/restaurants?q=${encodeURIComponent(slug)}`,
               name,
               slug,
               issue: `Dubbele slug: "${slug}" (${names.length}x)`,
@@ -94,6 +100,7 @@ export function SeoHealthMonitor() {
         for (const page of pages) {
           if (!page.meta_title || page.meta_title.trim() === '') {
             foundIssues.push({
+              to: '/admin/catalogus/seo-paginas',
               id: page.id,
               name: page.h1_title || page.slug,
               slug: page.slug,
@@ -103,6 +110,7 @@ export function SeoHealthMonitor() {
           }
           if (!page.meta_description || page.meta_description.trim() === '') {
             foundIssues.push({
+              to: '/admin/catalogus/seo-paginas',
               id: page.id,
               name: page.h1_title || page.slug,
               slug: page.slug,
@@ -112,6 +120,7 @@ export function SeoHealthMonitor() {
           }
           if (page.meta_title && page.meta_title.length > 60) {
             foundIssues.push({
+              to: '/admin/catalogus/seo-paginas',
               id: page.id,
               name: page.h1_title || page.slug,
               slug: page.slug,
@@ -121,6 +130,7 @@ export function SeoHealthMonitor() {
           }
           if (page.meta_description && page.meta_description.length > 160) {
             foundIssues.push({
+              to: '/admin/catalogus/seo-paginas',
               id: page.id,
               name: page.h1_title || page.slug,
               slug: page.slug,
@@ -135,6 +145,7 @@ export function SeoHealthMonitor() {
         for (const [slug, count] of pageSlugCounts) {
           if (count > 1) {
             foundIssues.push({
+              to: '/admin/catalogus/seo-paginas',
               id: slug,
               name: slug,
               slug,
@@ -244,7 +255,7 @@ export function SeoHealthMonitor() {
                            issue.severity === 'medium' ? 'Medium' : 'Laag'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-medium max-w-[200px] truncate">{issue.name}</TableCell>
+                      <TableCell className="font-medium max-w-[200px] truncate"><Link to={issue.to} className="underline-offset-2 hover:underline">{issue.name}</Link></TableCell>
                       <TableCell className="text-xs text-muted-foreground font-mono">{issue.slug}</TableCell>
                       <TableCell>{issue.issue}</TableCell>
                     </TableRow>

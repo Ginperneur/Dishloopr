@@ -1,0 +1,959 @@
+[
+  {
+    "id": "today",
+    "bestemming": "Vandaag › Werklijst",
+    "mockup": "vandaag",
+    "lokaal": [
+      "AdminToday"
+    ],
+    "hoofdbranch": [
+      "AdminToday"
+    ],
+    "proef": "Open drie termijnen plus een grote achterstand. Controleer volgorde, telling, J/K, het dagoverzicht en automatisch verdergaan na het laatste item.",
+    "status": "geslaagd",
+    "bewijs": "admin-flows.spec.ts › Contact › na het laatste bericht gaat Vandaag door; admin-access.spec.ts › J en K na dialoog; admin-flows › J en K niet tijdens typen; beelden desk-vandaag-bewijs, desk-vandaag-{laden,fout,lang}, desk-overzicht. Volgorde Te laat › Vandaag › Op tijd › Open › Achterstand uit echte telling. Testomgeving: lokale nep-Supabase (e2e/admin/mock-supabase.mjs, 127.0.0.1), geen productie.",
+    "afwijking": ""
+  },
+  {
+    "id": "claims",
+    "bestemming": "Vandaag › Claims",
+    "mockup": "vandaag/claims",
+    "lokaal": [
+      "ClaimReviewQueue",
+      "ClaimRequestsQueue",
+      "ClaimsVerificationManager"
+    ],
+    "hoofdbranch": [
+      "ClaimReviewQueue",
+      "ClaimRequestsQueue",
+      "ClaimsVerificationManager"
+    ],
+    "proef": "Behandel bewijsclaim en oud verzoek afzonderlijk. Controleer toegang, status en teller na herladen. Verificatie, betwisten, blokkeren en maximaal 20 toegestane oude verzoeken blijven werken.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Claims (5 proeven) + echt-vandaag.spec.ts › Claims (3 proeven). Verificatie goedkeuren: claim verified, restaurant verified_owner met juiste eigenaar, 1 primary_owner, 1 owner-rol, 1 VERIFY_CLAIM-log, teller 6→5 na herladen. Oud verzoek afzonderlijk: approved met reviewed_at, ander blijft pending, 1 manager + owner-rol. Vergrendelen: locked + LOCK_RESTAURANT-log, na herladen 0 Goedkeuren-knoppen. Betwisten: disputed + MARK_DISPUTED-log. Groepsactie bij 23 oude verzoeken: precies 20 selecteerbaar, één PATCH via netwerk laten mislukken → '19 van 20 goedgekeurd. Mislukt: …', 19 approved in DB, mislukte blijft pending. Bewijsclaim via echte verify-claim: aanvrager wordt eigenaar. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "dish-approval",
+    "bestemming": "Vandaag › Gerechtsuggesties",
+    "mockup": "vandaag/gerechtsuggesties",
+    "lokaal": [
+      "DishScreeningManager",
+      "DishApprovalManager"
+    ],
+    "hoofdbranch": [
+      "DishScreeningManager",
+      "DishApprovalManager"
+    ],
+    "proef": "Voer de controle uit op een voorstel. Beoordeel een restgeval handmatig en twee samen. Controleer de gerechtkoppeling en aantallen.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Gerechtsuggesties: 5 voorstellen, echte dish-screening 'Verwerkt: 5 (✓1/✗1/?3)'; één restgeval handmatig, twee samen; eind 4 approved_by_admin met approved_at, 1 rejected, alle 5 aan juiste restaurant gekoppeld, canonical_slug gevuld; teller na herladen 0. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "reviews",
+    "bestemming": "Vandaag › Reviews",
+    "mockup": "vandaag/reviews",
+    "lokaal": [
+      "ReviewModerationManager"
+    ],
+    "hoofdbranch": [
+      "ReviewModerationManager"
+    ],
+    "proef": "Modereer en weiger een testreview. Controleer groepsactie, zichtbaarheid en bijgewerkte teller.",
+    "status": "open",
+    "bewijs": "echt-wachtrijen.spec.ts › Reviews: publiceren en weigeren schrijven published/flagged; anon ziet daarna alleen de gepubliceerde (0→1); teller 4→2 na herladen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Bestaand scherm ReviewModerationManager heeft geen groepsactie (geen selectie), dus 'controleer groepsactie' is niet uitvoerbaar; knoppen per review zijn alleen pictogrammen zonder toegankelijke naam."
+  },
+  {
+    "id": "support",
+    "bestemming": "Vandaag › Klantenservice",
+    "mockup": "vandaag/klantenservice",
+    "lokaal": [
+      "SupportConversationsManager"
+    ],
+    "hoofdbranch": [
+      "SupportConversationsManager"
+    ],
+    "proef": "Open een overgedragen gesprek en handel het af. Controleer dat de gespreksgeschiedenis blijft en de rij korter wordt.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Klantenservice: overgedragen gesprek afhandelen zet resolved_at, 3 support_messages blijven, lijst 2→1, teller 1 na herladen, geschiedenis zichtbaar onder Alles. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "contact",
+    "bestemming": "Vandaag › Contactberichten",
+    "mockup": "vandaag/contactberichten",
+    "lokaal": [
+      "ContactMessagesManager"
+    ],
+    "hoofdbranch": [
+      "ContactMessagesManager"
+    ],
+    "proef": "Bewaar een interne notitie, open een antwoord en sluit het bericht. Controleer na herladen de status en het tijdstip.",
+    "status": "geslaagd",
+    "bewijs": "admin-flows.spec.ts › Contact: antwoorden is alleen mailto (geen schrijfactie), afhandelen stuurt status afgehandeld + handled_at + notitie op één id; na herladen in onafhankelijke sessie 2 van 3 open; bij opslagfout blijft bericht open en notitie staan. Testomgeving: lokale nep-Supabase (e2e/admin/mock-supabase.mjs, 127.0.0.1), geen productie.",
+    "afwijking": ""
+  },
+  {
+    "id": "edits",
+    "bestemming": "Vandaag › Wijzigingen",
+    "mockup": "vandaag/wijzigingen",
+    "lokaal": [
+      "PendingEditsQueue"
+    ],
+    "hoofdbranch": [
+      "PendingEditsQueue"
+    ],
+    "proef": "Keur één naamswijziging goed en wijs een beschrijving af. Controleer beide waarden op het restaurant.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Wijzigingen: naam doorgevoerd via apply_pending_edit (restaurant heet 'Nori aan de Kade Haven' in DB en detail), beschrijving afgewezen (geen vertaling, naam ongewijzigd); approved/rejected met reviewed_by en reviewed_at. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "tag-requests",
+    "bestemming": "Vandaag › Labelaanvragen",
+    "mockup": "vandaag/labelaanvragen",
+    "lokaal": [
+      "TagRequestsQueue"
+    ],
+    "hoofdbranch": [
+      "TagRequestsQueue"
+    ],
+    "proef": "Beoordeel een keuken-, sfeer- en conceptlabel. Controleer het restaurant en de rij.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Labelaanvragen: keuken en sfeer goedgekeurd (cuisines Japans+Koreaans, ambience Gezellig+Romantisch), concept afgewezen met notitie; rij leeg, teller 0 na herladen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "event-releases",
+    "bestemming": "Vandaag › Evenementen",
+    "mockup": "vandaag/evenementen",
+    "lokaal": [
+      "EventReleaseQueue"
+    ],
+    "hoofdbranch": [
+      "EventReleaseQueue"
+    ],
+    "proef": "Geef één evenement vrij en wijs één af. Controleer wat op de pagina zichtbaar is.",
+    "status": "open",
+    "bewijs": "echt-wachtrijen.spec.ts › Evenementen: vrijgeven zet comped met released_by; anon ziet alleen dat evenement (1), uitgelogde bezoeker ziet het andere niet; teller 2→1. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Bestaand scherm EventReleaseQueue heeft geen afwijsactie (alleen Vrijgeven/Intrekken), dus 'wijs één af' is niet uitvoerbaar."
+  },
+  {
+    "id": "optouts",
+    "bestemming": "Vandaag › Afmeldingen",
+    "mockup": "vandaag/afmeldingen",
+    "lokaal": [
+      "OptoutRequestsManager"
+    ],
+    "hoofdbranch": [
+      "OptoutRequestsManager"
+    ],
+    "proef": "Verwerk een afmelding en een aanpasverzoek. Controleer uitsluiting voor volgende mail en gekoppeld restaurant.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Afmeldingen: via echte request_restaurant_optout gaat mail_status naar afgemeld; afmelding en aanpasverzoek afgehandeld (afgehandeld_op), aanpasverzoek opent juiste restaurant; mail_status blijft afgemeld, restaurant_contacts.afgemeld_op gezet; teller 0. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "suggestions",
+    "bestemming": "Vandaag › Restaurantsuggesties",
+    "mockup": "vandaag/restaurantsuggesties",
+    "lokaal": [
+      "RestaurantSuggestionsQueue"
+    ],
+    "hoofdbranch": [
+      "RestaurantSuggestionsQueue"
+    ],
+    "proef": "Beoordeel twee suggesties verschillend. Bevestig het resultaat en controleer op een dubbele vermelding.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Restaurantsuggesties: één aangemaakt (inactief, juiste stad/adres/keuken, notitie met nieuw id), dubbele afgewezen; Osteria Limoen blijft 1 keer, totaal +1 precies. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "discovery",
+    "bestemming": "Vandaag › Gevonden restaurants",
+    "mockup": "vandaag/gevonden-restaurants",
+    "lokaal": [
+      "RestaurantDiscovery"
+    ],
+    "hoofdbranch": [
+      "RestaurantDiscovery"
+    ],
+    "proef": "Controleer de actuele importbron. Importeer een fixture en beoordeel die. Herhalen levert geen dubbele vestiging.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Gevonden restaurants: bron Overture; fixture-CSV import → 1 kandidaat, reject-rij niet; herimport geen duplicaat; goedkeuren via echte approve-discovery-restaurant maakt 1 restaurant met overture_id (AI- en menustappen zonder sleutel overgeslagen: 2/5 stappen); na herimport nog 1 restaurant. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "manual-review",
+    "bestemming": "Vandaag › Handmatig nakijken",
+    "mockup": "vandaag/handmatig-nakijken",
+    "lokaal": [
+      "ManualReviewQueue"
+    ],
+    "hoofdbranch": [
+      "ManualReviewQueue"
+    ],
+    "proef": "Open een gemarkeerd restaurant, verbeter het en verwijder de markering. Controleer filter en wachtrij.",
+    "status": "geslaagd",
+    "bewijs": "echt-wachtrijen.spec.ts › Handmatig nakijken: filter 21, restaurant verbeterd (instagram_url), markering weg → 20 in DB, filter en teller 20 na herladen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "restaurants",
+    "bestemming": "Restaurants › Alle restaurants",
+    "mockup": "restaurants",
+    "lokaal": [
+      "RestaurantsList"
+    ],
+    "hoofdbranch": [
+      "RestaurantsList"
+    ],
+    "proef": "Combineer de tien filters met stad, zoekterm en pagina. Test selectie, verbergen, tonen, nakijken, toevoegen, een rijactie en Terug met filters.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Alle restaurants (2 proeven): 75 eigen rijen; alle 10 filters gelijk aan count() in de database (zichtbaar 60, verborgen 15, geclaimd 18, ongeclaimd 57, uitgelicht 12, geen website 10, dode link 22, geen coördinaten 9, geen reservering 8, nakijken 7); pagina 2 '51 t/m 75 van 75'; selectie verbergen schrijft 2 restaurants_verborgen-rijen, tonen en nakijken kloppen; rijactie Uitgelicht; toevoegen (slug, actief, bron admin); Terug houdt stad, zoekterm, filter, sortering en pagina. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "chains",
+    "bestemming": "Catalogus › Ketens",
+    "mockup": "catalogus/ketens",
+    "lokaal": [
+      "ChainsManager"
+    ],
+    "hoofdbranch": [
+      "ChainsManager"
+    ],
+    "proef": "Koppel een vestiging aan een keten, controleer de keten en maak de koppeling ongedaan.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Ketens: vestiging koppelen zet chain_id op precies 1 van 2, '1 vestiging' ook na herladen; loskoppelen geeft 0. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "bulk-import",
+    "bestemming": "Restaurants › CSV importeren",
+    "mockup": "restaurants/csv-importeren",
+    "lokaal": [
+      "BulkRestaurantUpload"
+    ],
+    "hoofdbranch": [],
+    "proef": "Test een geldig en een ongeldig bestand met de toegestane import. Bij vervallen CSV-import vastleggen waar de oude link uitkomt en welke invoer ondersteund blijft.",
+    "status": "vervangen",
+    "bewijs": "admin-flows.spec.ts › Oude links › ?section=bulk-import → /admin/vandaag/gevonden-restaurants.",
+    "afwijking": "CSV-import (BulkRestaurantUpload) is op 15-11-2026 verwijderd (commit 559cf79). Opvolger: Gevonden restaurants (Overture-ontdekking). Oude link stuurt daarheen; in Restaurants vervangt de knop Gevonden restaurants de knop CSV importeren."
+  },
+  {
+    "id": "bulk-actions",
+    "bestemming": "Restaurants › Acties per stad",
+    "mockup": "restaurants/acties-per-stad",
+    "lokaal": [
+      "BulkActionsManager"
+    ],
+    "hoofdbranch": [
+      "BulkActionsManager"
+    ],
+    "proef": "Wijzig precies één teststad. Controleer aantallen, annuleren en een ongewijzigde andere stad.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Acties per stad: stadskeuzelijst direct gevuld; annuleren wijzigt niets; bevestigen deactiveert precies de 3 restaurants van de teststad (andere stad 2/2 actief), 3 restaurants_verborgen-rijen via admin_set_restaurants_hidden, activiteitenlog {count:3}. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "completeness",
+    "bestemming": "Datakwaliteit › Volledigheid",
+    "mockup": "datakwaliteit/volledigheid",
+    "lokaal": [
+      "CompletenessScore"
+    ],
+    "hoofdbranch": [
+      "CompletenessScore"
+    ],
+    "proef": "Vergelijk de volledigheid van twee restaurants en controleer de score opnieuw na aanvullen.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Volledigheid (2 proeven): 100% tegen 90% (mist Website), na aanvullen en herberekenen 100%; met 463 zichtbare restaurants worden alle 463 gescoord (voorheen 300). Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "audit",
+    "bestemming": "Datakwaliteit › Gegevenscontrole",
+    "mockup": "datakwaliteit/gegevenscontrole",
+    "lokaal": [
+      "RestaurantAudit"
+    ],
+    "hoofdbranch": [
+      "RestaurantAudit"
+    ],
+    "proef": "Herleid een gevonden afwijking tot een restaurant en controleer het resultaat na herstel.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Gegevenscontrole: afwijking 'Dubbel adres' herleid tot het restaurant, kopie verwijderd, na opnieuw scannen 6 in plaats van 7 vlaggen; Totaal 484/484 (voorheen 300). Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "duplicates",
+    "bestemming": "Datakwaliteit › Dubbele restaurants",
+    "mockup": "datakwaliteit/dubbele-restaurants",
+    "lokaal": [
+      "DuplicateMerger"
+    ],
+    "hoofdbranch": [
+      "DuplicateMerger"
+    ],
+    "proef": "Vergelijk twee wegwerpvermeldingen. Annuleer eerst. Test samenvoegen geïsoleerd en controleer alle koppelingen.",
+    "status": "open",
+    "bewijs": "echt-restaurants.spec.ts › Dubbele restaurants: annuleren laat beide staan; samenvoegen verplaatst 3 reviews, gerechten en menu-item, logt merged_ids, laat andere groep ongemoeid. Elke stap stopt nu bij een fout vóór het verwijderen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Favorieten van de verwijderde vermelding gaan verloren: RLS op favorites laat de beheerder ze niet verplaatsen (0 rijen, geen fout) en de cascade wist ze. Vraagt een merge-databasefunctie (buiten de opdracht). De bevestiging meldt dit nu eerlijk. Proef staat als test.fail."
+  },
+  {
+    "id": "empty-dishes",
+    "bestemming": "Datakwaliteit › Zonder gerechten",
+    "mockup": "datakwaliteit/zonder-gerechten",
+    "lokaal": [
+      "EmptyDishesManager"
+    ],
+    "hoofdbranch": [
+      "EmptyDishesManager"
+    ],
+    "proef": "Controleer een restaurant zonder gerechten. Voeg een gerecht toe en controleer of de lijst en menustatus wijzigen.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Zonder gerechten: lijst toont het lege restaurant, menu 'Nog geen gerechten.'; gerecht toevoegen en 2x goedkeuren geeft approved_by_admin, verborgen restaurant wordt actief (restaurants_verborgen-rij weg), lijst leeg, menu '· 1'. Het overzicht toont geen afwijkende teller meer. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "menu-scraper",
+    "bestemming": "Datakwaliteit › Menu ophalen",
+    "mockup": "datakwaliteit/menu-ophalen",
+    "lokaal": [
+      "MenuScraper"
+    ],
+    "hoofdbranch": [
+      "MenuScraper"
+    ],
+    "proef": "Test een geldig en een onleesbaar testmenu. Controleer resultaat, fout en handmatige vervolgactie.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-restaurants.spec.ts › Menu ophalen: 2 aanroepen scrape-menu, beide 500; UI '2 fouten', '0 gelukt', eindmelding '0/2'; 2 menu_scrape_runs firecrawl_not_configured, 0 gerechten; in Menu uploaden badge 'Scrape mislukt' en vervolgactie open. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Geen FIRECRAWL_API_KEY in het testproject: een geldig menu ophalen kan niet worden aangetoond."
+  },
+  {
+    "id": "manual-menu",
+    "bestemming": "Datakwaliteit › Menu uploaden",
+    "mockup": "datakwaliteit/menu-uploaden",
+    "lokaal": [
+      "ManualMenuUpload"
+    ],
+    "hoofdbranch": [
+      "ManualMenuUpload"
+    ],
+    "proef": "Laad een testfoto en pdf, controleer verwerking en afhandeling van een ongeldig bestand.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-restaurants.spec.ts › Menu uploaden: ongeldig bestand geweigerd zonder serveraanroep; PNG naar parse-menu-image en PDF naar parse-menu-pdf (beide 500), UI toont de fout, 0 gerechten. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Geen LOVABLE_API_KEY in het testproject: een geslaagde verwerking kan niet worden aangetoond."
+  },
+  {
+    "id": "missing-website",
+    "bestemming": "Datakwaliteit › Website aanvullen",
+    "mockup": "datakwaliteit/website-aanvullen",
+    "lokaal": [
+      "MissingWebsiteUrls"
+    ],
+    "hoofdbranch": [
+      "MissingWebsiteUrls"
+    ],
+    "proef": "Open vanuit Vandaag. Vul de gecontroleerde website in, sla op, herlaad en controleer detail, telling en filter. Ongeldige invoer blijft ongewijzigd.",
+    "status": "geslaagd",
+    "bewijs": "admin-flows.spec.ts › Website aanvullen: veld leeg (geen voorgestelde URL), ongeldige invoer geweigerd zonder schrijfactie, geldige link via PATCH op exact één id met website_url=is.null, geen verrijkingsfunctie aangeroepen, filtertelling na herladen 46 → 45. Testomgeving: lokale nep-Supabase (e2e/admin/mock-supabase.mjs, 127.0.0.1), geen productie.",
+    "afwijking": ""
+  },
+  {
+    "id": "google-enrich",
+    "bestemming": "Datakwaliteit › Google-gegevens",
+    "mockup": "datakwaliteit/google-gegevens",
+    "lokaal": [
+      "GoogleEnrichManager"
+    ],
+    "hoofdbranch": [],
+    "proef": "Controleer de actuele toegestane bron van beoordelingen en tijden. Bewijs de vervangende route indien deze verwerking is gestopt. Start geen oude Google-taak.",
+    "status": "vervangen",
+    "bewijs": "admin-flows.spec.ts › Oude links › ?section=google-enrich → /admin/datakwaliteit; admin-access › verwijderde codes niet in menu.",
+    "afwijking": "GoogleEnrichManager verwijderd 15-11-2026 (559cf79): geen opslag van Google-inhoud. Opvolger: Datakwaliteit (overige aanvultaken). Rij Onvolledige Google-gegevens uit de mockup is daarom weggelaten. Geen oude Google-taak start."
+  },
+  {
+    "id": "photos",
+    "bestemming": "Datakwaliteit › Foto’s ophalen",
+    "mockup": "datakwaliteit/fotos-ophalen",
+    "lokaal": [
+      "PhotosManager"
+    ],
+    "hoofdbranch": [
+      "PhotosManager"
+    ],
+    "proef": "Beheer een toegestane testfoto en controleer de gewijzigde afbeelding in het detail. Respecteer de actuele fotobron.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Foto's: Google-ophalen staat stil (geen knop); upload via Foto toevoegen geeft 1 WebP in restaurant-images (HTTP 200 image/webp), detail toont hem na herladen, restaurant verdwijnt uit de lijst. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "geocode",
+    "bestemming": "Datakwaliteit › Coördinaten",
+    "mockup": "datakwaliteit/coordinaten",
+    "lokaal": [
+      "GeocodeManager"
+    ],
+    "hoofdbranch": [
+      "GeocodeManager"
+    ],
+    "proef": "Verwerk een geldig adres en een onvolledig adres. Controleer coördinaten, uitval en herhaalde verwerking.",
+    "status": "open",
+    "bewijs": "echt-restaurants.spec.ts › Coördinaten (2 proeven): geldig adres krijgt via geocode-restaurants en PDOK 52.0822/5.2397 en blijft verwerkt. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Serverfunctie _shared/pdokGeocode.ts accepteert een onvolledig adres (geen postcode, geen huisnummer) en geeft willekeurige coördinaten in de stad in plaats van een fout. Niet hersteld (serverfunctie). Proef staat als test.fail."
+  },
+  {
+    "id": "reservation-detect",
+    "bestemming": "Datakwaliteit › Reserveringslinks",
+    "mockup": "datakwaliteit/reserveringslinks",
+    "lokaal": [
+      "ReservationLinkDetector"
+    ],
+    "hoofdbranch": [
+      "ReservationLinkDetector"
+    ],
+    "proef": "Test herkenning van drie ondersteunde reserveeraanbieders en één onbekende bron. Bewaar geen foute link.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Reserveringslinks (2 proeven): Zenchef (zenchef_id 375166), TheFork en OpenTable herkend en opgeslagen, onbekende bron bewaart niets; Pauzeer stopt de volledige scan na precies 1 batch. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "ai-classify",
+    "bestemming": "Datakwaliteit › AI-classificatie",
+    "mockup": "datakwaliteit/ai-classificatie",
+    "lokaal": [
+      "AIMetadataEnrichment"
+    ],
+    "hoofdbranch": [
+      "AIMetadataEnrichment"
+    ],
+    "proef": "Controleer labels bij een geldige en een mislukte classificatie. Laat bestaand goedgekeurd werk intact.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-restaurants.spec.ts › AI-classificatie: classify-restaurants 500, foutmelding, knop weer actief; bestaande en goedgekeurde labels blijven intact. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Geen GEMINI_API_KEY of LOVABLE_API_KEY in het testproject: een geldige classificatie kan niet worden aangetoond."
+  },
+  {
+    "id": "link-health",
+    "bestemming": "Datakwaliteit › Dode links",
+    "mockup": "datakwaliteit/dode-links",
+    "lokaal": [
+      "LinkHealthChecker"
+    ],
+    "hoofdbranch": [
+      "LinkHealthChecker"
+    ],
+    "proef": "Gebruik een werkende en een defecte testlink. Controleer de uitkomst en een nieuwe controle na herstel.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Dode links (2 proeven, eindrun met verse testgegevens): defecte link staat in de lijst, werkende niet; nieuwe controle via de echte link-health-checker markeert werkende en defecte link juist en opnieuw na herstel; leegmaken en aanvullen halen hem eruit. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "broken-images",
+    "bestemming": "Datakwaliteit › Kapotte foto’s",
+    "mockup": "datakwaliteit/kapotte-fotos",
+    "lokaal": [
+      "BrokenImageChecker"
+    ],
+    "hoofdbranch": [
+      "BrokenImageChecker"
+    ],
+    "proef": "Signaleer een defecte foto, vervang deze en controleer of de melding verdwijnt.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › Kapotte foto's: scan vindt de defecte URL, verwijderen en nieuwe upload, nieuwe scan zonder melding; ook de foto voorbij restaurant 300 wordt gevonden. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "seo-health",
+    "bestemming": "Datakwaliteit › SEO-problemen",
+    "mockup": "datakwaliteit/seo-problemen",
+    "lokaal": [
+      "SeoHealthMonitor"
+    ],
+    "hoofdbranch": [
+      "SeoHealthMonitor"
+    ],
+    "proef": "Open de betrokken pagina via een melding en controleer de nieuwe uitkomst na herstel.",
+    "status": "geslaagd",
+    "bewijs": "echt-restaurants.spec.ts › SEO-problemen: melding is een link naar het restaurant of naar SEO-pagina's; meta title hersteld, na opnieuw scannen weg; 463/463 gescand. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "outreach",
+    "bestemming": "Berichten › Eigenaren benaderen",
+    "mockup": "berichten/eigenaren-benaderen",
+    "lokaal": [
+      "OutreachManager"
+    ],
+    "hoofdbranch": [
+      "OutreachManager"
+    ],
+    "proef": "Open postvak, opvolging, doelgroepen, instellingen en claimopvolging. Handel een antwoord af en controleer ook Vandaag en eventuele afmelding.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Eigenaren benaderen (3 proeven): afmelding afhandelen zet afgemeld_op, mail_status afgemeld, Vandaag n naar n-1; opvolging volgt de opgeslagen interval (14 naar 30); batch 37 opslaan houdt interval 30; testmail en mailvoorbeeld stoppen bij de mailgrens, 0 outreach_messages erbij. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "restaurant-mail",
+    "bestemming": "Berichten › Vrije mail",
+    "mockup": "berichten/vrije-mail",
+    "lokaal": [
+      "RestaurantBulkMailer"
+    ],
+    "hoofdbranch": [
+      "RestaurantBulkMailer"
+    ],
+    "proef": "Kies twee testontvangers en een afgemelde ontvanger. Controleer uitsluiting, inhoud, verzendstatus en geschiedenis via een testpostvak.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Vrije mail: filter stuurt city_ids; preview en testmail geven 500 'RESEND_API_KEY not configured'; bulk-knop blijft uit. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Serverfunctie send-restaurant-bulk-email controleert de mailsleutel vóór de preview, gebruikt exclude_unsubscribed niet en slaat verzendingen niet op. Zonder mailsleutel en zonder serverherstel niet aan te tonen."
+  },
+  {
+    "id": "newsletter",
+    "bestemming": "Berichten › Nieuwsbrief",
+    "mockup": "berichten/nieuwsbrief",
+    "lokaal": [
+      "NewsletterManager"
+    ],
+    "hoofdbranch": [
+      "NewsletterManager"
+    ],
+    "proef": "Bewerk een proefeditie en plaatsing. Controleer voorvertoning, opslag en gecontroleerde proefverzending.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Nieuwsbrief: editie aangemaakt (draft, stad, datum, intro), betaalde plaatsing approved en gekoppeld, 'Maak mail' maakt 1 email_campaigns-rij met plaatsing en intro, publiek alleen de eigen testlezer; verzenden 500, campagne blijft draft met sent_count 0. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Proefverzending vraagt een mailsleutel (RESEND_API_KEY ontbreekt in het testproject)."
+  },
+  {
+    "id": "upgrade-reviews",
+    "bestemming": "Berichten › Reviewverzoeken",
+    "mockup": "berichten/reviewverzoeken",
+    "lokaal": [
+      "UpgradeReviewRequests"
+    ],
+    "hoofdbranch": [
+      "UpgradeReviewRequests"
+    ],
+    "proef": "Test de doelgroep, een uitgesloten eigenaar en deduplicatie van een reviewverzoek.",
+    "status": "open",
+    "bewijs": "echt-berichten-omzet.spec.ts › Reviewverzoeken: Preview doet precies 1 aanroep met dry_run=1 (geen verzendaanroep meer), toont de fout, pagina crasht niet; review_request_sent_at ongemoeid. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Serverfunctie send-upgrade-review-request controleert de mailsleutel vóór de dry run en filtert nieuwsbriefplaatsingen op de onmogelijke status 'sent'. Niet hersteld (serverfunctie)."
+  },
+  {
+    "id": "reservation-outreach",
+    "bestemming": "Berichten › Reserveringsmail",
+    "mockup": "berichten/reserveringsmail",
+    "lokaal": [
+      "MissingReservationOutreach"
+    ],
+    "hoofdbranch": [
+      "MissingReservationOutreach"
+    ],
+    "proef": "Controleer dat alleen geschikte restaurants zonder link in de testselectie verschijnen. Controleer de opgeslagen verzending.",
+    "status": "geblokkeerd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Reserveringsmail: preview telt alleen geclaimde actieve restaurants met website en zonder link, gelijk aan de database, en n-1 na reservation_reminder_sent_at. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Verzenden niet aangeklikt: de selectie bevat vaste testeigenaren zonder @test.example-adres, en zonder mailsleutel is een opgeslagen verzending niet aan te tonen."
+  },
+  {
+    "id": "notifications",
+    "bestemming": "Berichten › Verzendwachtrij",
+    "mockup": "berichten/verzendwachtrij",
+    "lokaal": [
+      "NotificationManager"
+    ],
+    "hoofdbranch": [
+      "NotificationManager"
+    ],
+    "proef": "Controleer wachtend, gelukt en mislukt. Herhaal alleen een toegestane mislukte melding en voorkom dubbel verzenden.",
+    "status": "open",
+    "bewijs": "echt-berichten-omzet.spec.ts › Verzendwachtrij: lijst toont wachtend en verstuurd met ontvanger, tellers gelijk aan de database, verzenden zonder mailsleutel laat sent_at leeg. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "UI en schema kennen geen status 'mislukt' en geen opnieuw-proberen, dus 'herhaal een mislukte melding' is niet uitvoerbaar."
+  },
+  {
+    "id": "presale",
+    "bestemming": "Berichten › Voorverkoop",
+    "mockup": "berichten/voorverkoop",
+    "lokaal": [
+      "PresaleManager"
+    ],
+    "hoofdbranch": [
+      "PresaleManager"
+    ],
+    "proef": "Vergelijk de doelgroep van vóór de lancering met de bestaande selectie en controleer filters.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Voorverkoop: stad, filter en zoeken gelijk aan presale_targets; per restaurant 2 groepen; status 'gebeld' zet beide rijen van het restaurant, ander blijft nieuw, ook na herladen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "seo",
+    "bestemming": "Catalogus › SEO-pagina’s",
+    "mockup": "catalogus/seo-paginas",
+    "lokaal": [
+      "UitgelichtDishesManager",
+      "SeoLandingPagesManager"
+    ],
+    "hoofdbranch": [
+      "UitgelichtDishesManager",
+      "SeoLandingPagesManager"
+    ],
+    "proef": "Test gerecht per stad, snelle invoer en redactionele uitlichting. Controleer dat een betaalde plek ongewijzigd blijft.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › SEO-pagina's: uitlichting aan en uit, pagina bewerkt (H1, is_auto_generated false), snelle invoer maakt pagina en restaurantkoppeling (201, 'SEO pagina aangemaakt!'); betaalde founding_partner-order ongewijzigd. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "collections",
+    "bestemming": "Catalogus › Collecties",
+    "mockup": "catalogus/collecties",
+    "lokaal": [
+      "CollectionsManager"
+    ],
+    "hoofdbranch": [
+      "CollectionsManager"
+    ],
+    "proef": "Wijzig restaurants en volgorde in een testcollectie. Controleer na herladen en behoud Getest door Dishloopr waar aanwezig.",
+    "status": "open",
+    "bewijs": "echt-berichten-omzet.spec.ts › Collecties: restaurant toegevoegd en verwijderd, collectievolgorde 900 naar 901, na herladen gelijk, 'Getest op' blijft. Herstel: alleen het laatste zoekantwoord vult de keuzelijst (race gaf eerst een flaky fout, daarna 4/4 groen). Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "De UI heeft geen bediening om restaurants binnen een collectie van volgorde te wisselen."
+  },
+  {
+    "id": "package-orders",
+    "bestemming": "Omzet › Bestellingen",
+    "mockup": "omzet/bestellingen",
+    "lokaal": [
+      "PackageOrdersManager"
+    ],
+    "hoofdbranch": [
+      "PackageOrdersManager"
+    ],
+    "proef": "Controleer orders van alle actuele producten met hun werkelijke statussen, lever een testorder Menuservice en vergelijk Vandaag en bestelwaarde.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Bestellingen: 6 orders, elk product met juist bedrag en status (Actief, Te leveren, Proefperiode, Betaling achterstallig, Geannuleerd); bestelwaarde gelijk aan de DB-som; Menuservice leveren zet fulfillment done en verlaagt Vandaag en de metric met 1. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "featured-slots",
+    "bestemming": "Omzet › Plekken en tarieven",
+    "mockup": "omzet/plekken-en-tarieven",
+    "lokaal": [
+      "FeaturedSlotsManager",
+      "AmbiancePricingManager"
+    ],
+    "hoofdbranch": [],
+    "proef": "Controleer bezetting per pagina en tarief per sfeer of toon de actuele opvolger met bewijs. Geen tweede prijsbron.",
+    "status": "vervangen",
+    "bewijs": "admin-flows.spec.ts › Oude links › ?section=featured-slots → /admin/omzet/bestellingen.",
+    "afwijking": "FeaturedSlots/AmbiancePricing verwijderd 19-11-2026 (875d4cd): betaalde zichtbaarheid wordt per pagina door eigenaren gekocht. Opvolger: Omzet › Bestellingen en Plekken en tarieven (één prijsbron: paidPricing.ts)."
+  },
+  {
+    "id": "sponsored",
+    "bestemming": "Omzet › Archief › Gesponsorde producten",
+    "mockup": "omzet/archief-gesponsorde-producten",
+    "lokaal": [
+      "SponsoredProductsManager"
+    ],
+    "hoofdbranch": [],
+    "proef": "Volg een oude link en verifieer de toegestane historische inzage of gemotiveerde opvolger zonder een oude verkoop te activeren.",
+    "status": "vervangen",
+    "bewijs": "admin-flows.spec.ts › Oude links › ?section=sponsored → /admin/omzet/archief-oude-producten.",
+    "afwijking": "SponsoredProducts verwijderd 19-11-2026 (875d4cd). Opvolger: Omzet › Archief voor historische inzage; geen verkoop te activeren."
+  },
+  {
+    "id": "revenue",
+    "bestemming": "Omzet › Archief › Oude producten",
+    "mockup": "omzet/archief-oude-producten",
+    "lokaal": [
+      "RevenueDashboard"
+    ],
+    "hoofdbranch": [
+      "RevenueDashboard"
+    ],
+    "proef": "Controleer oude plekken, gerechten en nieuwsbriefplaatsingen. Geen dubbeltelling bij actuele orders.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Oude producten: Featured €120 (1 actief), nieuwsbrief €30 (2x, paid plus approved), MRR €150, precies 3 restaurantrijen, geen dubbeltelling met actuele orders. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "kpi",
+    "bestemming": "Inzichten › Kerncijfers",
+    "mockup": "inzichten/kerncijfers",
+    "lokaal": [
+      "KpiDashboard"
+    ],
+    "hoofdbranch": [
+      "KpiDashboard"
+    ],
+    "proef": "Vergelijk gekozen periode en aantallen met de bron en open de zeven onderdelen.",
+    "status": "geslaagd",
+    "bewijs": "admin-flows.spec.ts › Inzichten toont echte cijfers (99 zoekopdrachten, 12 zonder resultaat uit search_log_report) en Kerncijfers opent het volledige bestaande KPI-dashboard; zeven onderdelen bereikbaar via kaarten en tegels; beeld desk-inzichten. Testomgeving: lokale nep-Supabase (e2e/admin/mock-supabase.mjs, 127.0.0.1), geen productie.",
+    "afwijking": ""
+  },
+  {
+    "id": "search-analytics",
+    "bestemming": "Inzichten › Zoekopdrachten",
+    "mockup": "inzichten/zoekopdrachten",
+    "lokaal": [
+      "SearchAnalytics",
+      "SearchLogReport"
+    ],
+    "hoofdbranch": [
+      "SearchAnalytics",
+      "SearchLogReport"
+    ],
+    "proef": "Controleer populaire zoektermen, nulresultaten, klikken en zoeklogboek voor dezelfde periode.",
+    "status": "open",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Zoeklogboek per periode (7/30/1 dag) gelijk aan search_log_report; Geen resultaten telt nu alleen pogingen met 0 resultaten. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Populair en Geen resultaten (SearchAnalytics) hebben geen periodekeuze en tellen over alle tijd, dus niet gelijk aan het logboek voor dezelfde periode. Periodekeuze is nieuwe functionaliteit."
+  },
+  {
+    "id": "claim-analytics",
+    "bestemming": "Inzichten › Claimverloop",
+    "mockup": "inzichten/claimverloop",
+    "lokaal": [
+      "ClaimAnalytics"
+    ],
+    "hoofdbranch": [
+      "ClaimAnalytics"
+    ],
+    "proef": "Vergelijk aanvragen en goedkeuringen met beide claimbronnen zonder dubbeltelling. Test een lege periode.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Claimverloop: 30 dagen 9 totaal en 2 goedgekeurd = restaurant_claims 6/1 plus claim_requests 3/1; beide claimbronnen onder Recente claims; Kerncijfers 7 dagen klopt. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "geographic",
+    "bestemming": "Inzichten › Dekking per stad",
+    "mockup": "inzichten/dekking-per-stad",
+    "lokaal": [
+      "GeographicCoverage"
+    ],
+    "hoofdbranch": [
+      "GeographicCoverage"
+    ],
+    "proef": "Vergelijk dekking met het aantal in dezelfde stad en dezelfde restaurantselectie.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Dekking per stad: 4 / 3 actief / 2 geclaimd / 3 geocoded / 68% gelijk aan de database; detail toont dezelfde 4. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "users",
+    "bestemming": "Inzichten › Gebruikers",
+    "mockup": "inzichten/gebruikers",
+    "lokaal": [
+      "UsersList"
+    ],
+    "hoofdbranch": [
+      "UsersList"
+    ],
+    "proef": "Zoek een testgebruiker via lijst en Cmd+K. Beide openen hetzelfde profiel en behouden de terugweg.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Gebruikers: zoeken via de lijst en via Cmd+K opent hetzelfde profiel; Escape houdt URL en zoekveld. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "user-insights",
+    "bestemming": "Inzichten › Gebruikersgedrag",
+    "mockup": "inzichten/gebruikersgedrag",
+    "lokaal": [
+      "UserInsights"
+    ],
+    "hoofdbranch": [
+      "UserInsights"
+    ],
+    "proef": "Vergelijk activiteit en terugkeer voor twee perioden. Controleer een lege periode.",
+    "status": "open",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Gebruikersgedrag: Actief (30d) gelijk aan unieke reviewers; inactief na 90 dagen klopt. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Vaste vensters van 30 en 90 dagen zonder periodekeuze: twee perioden en een lege periode vergelijken kan niet (nieuwe functionaliteit)."
+  },
+  {
+    "id": "churn",
+    "bestemming": "Inzichten › Verlooprisico",
+    "mockup": "inzichten/verlooprisico",
+    "lokaal": [
+      "ChurnRiskDashboard"
+    ],
+    "hoofdbranch": [
+      "ChurnRiskDashboard"
+    ],
+    "proef": "Controleer de grens voor inactiviteit en open de juiste eigenaar.",
+    "status": "open",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Verlooprisico: grenzen 30 en 90 dagen kloppen (Hoog 90d, Medium 30d, 29d niet). Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "Rijen zijn niet klikbaar: de eigenaar of het restaurant openen kan niet (nieuwe functionaliteit)."
+  },
+  {
+    "id": "dishes",
+    "bestemming": "Catalogus › Gerechten",
+    "mockup": "catalogus/gerechten",
+    "lokaal": [
+      "DishesManager"
+    ],
+    "hoofdbranch": [
+      "DishesManager"
+    ],
+    "proef": "Bewerk een testgerecht en de bijbehorende indeling. Controleer bestaande koppelingen.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Gerecht bewerken: naam, keukens, synoniemen en vegetarisch opgeslagen, slug blijft, beide vestigingskoppelingen en de keukenkoppeling (cuisine_dishes) blijven, 1 logregel. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "restaurant-dishes",
+    "bestemming": "Catalogus › Bekend om",
+    "mockup": "catalogus/bekend-om",
+    "lokaal": [
+      "RestaurantDishesManager"
+    ],
+    "hoofdbranch": [
+      "RestaurantDishesManager"
+    ],
+    "proef": "Koppel een gerecht onder Bekend om en verwijder de koppeling. Controleer de juiste vestiging.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Bekend om: koppelen bij de juiste van 2 vestigingen (is_signature, verified_by_owner), '1/5 bekend om', verwijderen geeft 0. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "cities",
+    "bestemming": "Catalogus › Steden",
+    "mockup": "catalogus/steden",
+    "lokaal": [
+      "CitiesManager"
+    ],
+    "hoofdbranch": [
+      "CitiesManager"
+    ],
+    "proef": "Wijzig een teststad en controleer de gekoppelde regio en de keuzelijst.",
+    "status": "open",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Stad wijzigen: naam en land opgeslagen, slug blijft, province behouden, keuzelijst toont België na herladen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "De regio (cities.province) is in het beheerscherm nergens zichtbaar of te bewerken (nieuwe functionaliteit)."
+  },
+  {
+    "id": "settings",
+    "bestemming": "Systeem › Instellingen",
+    "mockup": "systeem/instellingen",
+    "lokaal": [
+      "SettingsManager"
+    ],
+    "hoofdbranch": [
+      "SettingsManager"
+    ],
+    "proef": "Sla een omkeerbare testinstelling op, controleer na herladen en herstel. Wijzig geen live startdatum.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Instellingen: eigen instelling aan naar uit, logregel, blijft na herladen, herstel naar aan; startdatum niet aangeraakt. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "roles",
+    "bestemming": "Systeem › Rollen",
+    "mockup": "systeem/rollen",
+    "lokaal": [
+      "UserRolesManager"
+    ],
+    "hoofdbranch": [
+      "UserRolesManager"
+    ],
+    "proef": "Controleer rolwijzigingen met testaccounts, inclusief geweigerde toegang. Laat echte accounts ongemoeid.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Rollen: zonder adminrol 403 en 'Toegang geweigerd'; toekennen via UI geeft toegang en logregel, intrekken neemt hem weg; testbeheerder ongemoeid. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "audit-trail",
+    "bestemming": "Systeem › Logboek",
+    "mockup": "systeem/logboek",
+    "lokaal": [
+      "AuditTrail"
+    ],
+    "hoofdbranch": [
+      "AuditTrail"
+    ],
+    "proef": "Zoek een bekende testactie en controleer actor, tijd en koppeling naar het juiste restaurant.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Logboek: testactie gevonden met filters, juiste actor, tijd en restaurant; ook op het tabblad Logboek van dat restaurant. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "error-logs",
+    "bestemming": "Systeem › Fouten",
+    "mockup": "systeem/fouten",
+    "lokaal": [
+      "ErrorLogsViewer"
+    ],
+    "hoofdbranch": [
+      "ErrorLogsViewer"
+    ],
+    "proef": "Controleer dat een bekende testfout met de juiste context bestaat en geen geheime gegevens toont.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Fouten (2 proeven): testfout met context te vinden; een echte crash op /afmelden?t=… slaat alleen /afmelden op (token in geen kolom) en toont het token 0 keer, ook bij oude rijen. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "rate-limits",
+    "bestemming": "Systeem › API-bescherming",
+    "mockup": "systeem/api-bescherming",
+    "lokaal": [
+      "RateLimitMonitor"
+    ],
+    "hoofdbranch": [
+      "RateLimitMonitor"
+    ],
+    "proef": "Controleer gebruik en limieten. Test de noodstop uitsluitend in een geïsoleerde testomgeving, inclusief herstel.",
+    "status": "open",
+    "bewijs": "echt-inzichten-systeem.spec.ts › API-bescherming: gebruik en top-callers gelijk aan rate_limit_log; noodstop opslaan en na herladen juiste stand; herstel. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": "De AI-noodstop werkt aan de serverkant niet: _shared/rateLimit.ts vergelijkt de tekstwaarde 'false' met boolean false, dus ai-recommendations geeft 429 in plaats van 503. Niet hersteld (serverfunctie)."
+  },
+  {
+    "id": "data-export",
+    "bestemming": "Systeem › CSV exporteren",
+    "mockup": "systeem/csv-exporteren",
+    "lokaal": [
+      "DataExportManager"
+    ],
+    "hoofdbranch": [
+      "DataExportManager"
+    ],
+    "proef": "Exporteer testgegevens en controleer toegestane kolommen, Nederlandse tekens, rijtelling en weigering zonder rechten.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › CSV: BOM, juiste kolommen, rijtelling gelijk aan count(), ’s-Hertogenbosch en Ë exact; profielen-export met bevestiging en PII-logregel; zonder adminrol geweigerd. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "test-visits",
+    "bestemming": "Catalogus › Testbezoeken",
+    "mockup": null,
+    "lokaal": [],
+    "hoofdbranch": [
+      "TestVisitsManager"
+    ],
+    "proef": "Beoordeel een testaanvraag voor Getest door Dishloopr en controleer de bijgewerkte status en eventuele koppeling met Collecties.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Testbezoek: goedkeuren zet status, datum, feedback en decided_at; verdwijnt uit Open; link naar Collecties. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "cuisines",
+    "bestemming": "Catalogus › Keukens",
+    "mockup": null,
+    "lokaal": [],
+    "hoofdbranch": [
+      "CuisineDishesManager"
+    ],
+    "proef": "Koppel een gerecht aan een keuken en controleer de keukenpagina. Maak de testkoppeling ongedaan.",
+    "status": "geslaagd",
+    "bewijs": "echt-inzichten-systeem.spec.ts › Keukens: gerecht koppelen zet het restaurant op de keukenpagina (page_restaurant_ids en /eten/…), ontkoppelen haalt het eraf. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  },
+  {
+    "id": "spotlight",
+    "bestemming": "Omzet › Stadsspotlight",
+    "mockup": null,
+    "lokaal": [],
+    "hoofdbranch": [
+      "SpotlightBookingsManager"
+    ],
+    "proef": "Open Stadsspotlight per stad en week. Controleer met proefboekingen dat bezetting en perioden kloppen.",
+    "status": "geslaagd",
+    "bewijs": "echt-berichten-omzet.spec.ts › Stadsspotlight: boekingen per week gelijk aan spotlight_taken (2 en 1), verlopen en geannuleerde boekingen niet getoond; annuleren zet cancelled en geeft de plek vrij. Testomgeving: geïsoleerd Supabase-testproject (productieschema, testgegevens).",
+    "afwijking": ""
+  }
+]

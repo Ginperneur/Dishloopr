@@ -95,6 +95,15 @@ export function ClaimAnalytics() {
       claimsQuery = claimsQuery.gte('created_at', dateFrom);
     }
 
+    // Legacy claim requests count too (status approved counts as goedgekeurd), so both claim sources show.
+    let legacyQuery = supabase
+      .from('claim_requests')
+      .select('id, status, created_at, restaurant_id')
+      .order('created_at', { ascending: false });
+    if (dateFrom) {
+      legacyQuery = legacyQuery.gte('created_at', dateFrom);
+    }
+
     // Fetch restaurants with source info
     let sourcesQuery = supabase
       .from('restaurants')
@@ -105,10 +114,12 @@ export function ClaimAnalytics() {
       sourcesQuery = sourcesQuery.gte('created_at', dateFrom);
     }
 
-    const [claimsRes, sourcesRes] = await Promise.all([claimsQuery, sourcesQuery]);
+    const [claimsRes, legacyRes, sourcesRes] = await Promise.all([claimsQuery, legacyQuery, sourcesQuery]);
+    const allClaims = [...(claimsRes.data || []), ...(legacyRes.data || [])]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
     // Get restaurant names for claims
-    const restaurantIds = [...new Set((claimsRes.data || []).map(c => c.restaurant_id))];
+    const restaurantIds = [...new Set(allClaims.map(c => c.restaurant_id))];
     let restaurantNames: Record<string, string> = {};
     if (restaurantIds.length > 0) {
       const { data: restaurants } = await supabase
@@ -118,7 +129,7 @@ export function ClaimAnalytics() {
       restaurantNames = Object.fromEntries((restaurants || []).map(r => [r.id, r.name]));
     }
 
-    setClaims((claimsRes.data || []).map(c => ({
+    setClaims(allClaims.map(c => ({
       ...c,
       restaurant_name: restaurantNames[c.restaurant_id] || 'Onbekend',
     })));

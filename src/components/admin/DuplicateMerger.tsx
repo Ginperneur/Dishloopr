@@ -27,6 +27,11 @@ interface DuplicateGroup {
   }[];
 }
 
+/** Stop a merge on the first failed step, so a duplicate is never deleted before its data moved. */
+function must(res: { error: { message: string } | null }) {
+  if (res.error) throw new Error(res.error.message);
+}
+
 export function DuplicateMerger() {
   const [loading, setLoading] = useState(true);
   const [groups, setGroups] = useState<DuplicateGroup[]>([]);
@@ -47,11 +52,12 @@ export function DuplicateMerger() {
       const { data } = await supabase
         .from('restaurants')
         .select('id, name, slug, address, is_active, review_count, rating, created_at, images, cities:city_id(name)')
+        .order('id')
         .range(from, from + 299);
       if (!data || data.length === 0) break;
       allRestaurants = allRestaurants.concat(data);
-      if (data.length < 1000) break;
-      from += 1000;
+      if (data.length < 300) break;
+      from += 300;
     }
 
     const nameMap = new Map<string, any[]>();
@@ -123,7 +129,7 @@ export function DuplicateMerger() {
       const keepRestaurant = group.restaurants.find(r => r.id === keepId)!;
       try {
         for (const removeId of removeIds) {
-          await supabase.from('reviews').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+          must(await supabase.from('reviews').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
         }
         for (const removeId of removeIds) {
           const { data: existingDishes } = await supabase.from('restaurant_dishes').select('dish_id').eq('restaurant_id', keepId);
@@ -131,23 +137,23 @@ export function DuplicateMerger() {
           const { data: moveDishes } = await supabase.from('restaurant_dishes').select('*').eq('restaurant_id', removeId);
           for (const dish of (moveDishes || [])) {
             if (!existingDishIds.has(dish.dish_id)) {
-              await supabase.from('restaurant_dishes').update({ restaurant_id: keepId }).eq('id', dish.id);
+              must(await supabase.from('restaurant_dishes').update({ restaurant_id: keepId }).eq('id', dish.id));
             } else {
-              await supabase.from('restaurant_dishes').delete().eq('id', dish.id);
+              must(await supabase.from('restaurant_dishes').delete().eq('id', dish.id));
             }
           }
         }
         for (const removeId of removeIds) {
-          await supabase.from('favorites').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+          must(await supabase.from('favorites').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
         }
         for (const removeId of removeIds) {
-          await supabase.from('menu_items').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+          must(await supabase.from('menu_items').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
         }
         for (const removeId of removeIds) {
-          await supabase.from('restaurants').delete().eq('id', removeId);
+          must(await supabase.from('restaurants').delete().eq('id', removeId));
         }
         const { count } = await supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('restaurant_id', keepId);
-        await supabase.from('restaurants').update({ review_count: count || 0 }).eq('id', keepId);
+        must(await supabase.from('restaurants').update({ review_count: count || 0 }).eq('id', keepId));
         await logActivity({
           actionType: 'deduplicate',
           entityType: 'restaurant',
@@ -175,14 +181,14 @@ export function DuplicateMerger() {
     const removeIds = group.restaurants.filter(r => r.id !== keepId).map(r => r.id);
     const keepRestaurant = group.restaurants.find(r => r.id === keepId)!;
 
-    if (!(await openConfirm(`Weet je zeker dat je ${removeIds.length} duplica(a)t(en) wilt samenvoegen naar \\"${keepRestaurant.name}\\"? Reviews, gerechten en favorieten worden overgezet.`))) return;
+    if (!(await openConfirm(`Weet je zeker dat je ${removeIds.length} duplica(a)t(en) wilt samenvoegen naar \\"${keepRestaurant.name}\\"? Reviews en gerechten worden overgezet. Favorieten van de duplicaten gaan verloren.`))) return;
 
     setMerging(group.key);
 
     try {
       // Move reviews
       for (const removeId of removeIds) {
-        await supabase.from('reviews').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+        must(await supabase.from('reviews').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
       }
 
       // Move restaurant_dishes (only if not already linked)
@@ -193,31 +199,31 @@ export function DuplicateMerger() {
         const { data: moveDishes } = await supabase.from('restaurant_dishes').select('*').eq('restaurant_id', removeId);
         for (const dish of (moveDishes || [])) {
           if (!existingDishIds.has(dish.dish_id)) {
-            await supabase.from('restaurant_dishes').update({ restaurant_id: keepId }).eq('id', dish.id);
+            must(await supabase.from('restaurant_dishes').update({ restaurant_id: keepId }).eq('id', dish.id));
           } else {
-            await supabase.from('restaurant_dishes').delete().eq('id', dish.id);
+            must(await supabase.from('restaurant_dishes').delete().eq('id', dish.id));
           }
         }
       }
 
       // Move favorites
       for (const removeId of removeIds) {
-        await supabase.from('favorites').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+        must(await supabase.from('favorites').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
       }
 
       // Move menu items
       for (const removeId of removeIds) {
-        await supabase.from('menu_items').update({ restaurant_id: keepId }).eq('restaurant_id', removeId);
+        must(await supabase.from('menu_items').update({ restaurant_id: keepId }).eq('restaurant_id', removeId));
       }
 
       // Delete duplicate restaurants
       for (const removeId of removeIds) {
-        await supabase.from('restaurants').delete().eq('id', removeId);
+        must(await supabase.from('restaurants').delete().eq('id', removeId));
       }
 
       // Update review count on kept restaurant
       const { count } = await supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('restaurant_id', keepId);
-      await supabase.from('restaurants').update({ review_count: count || 0 }).eq('id', keepId);
+      must(await supabase.from('restaurants').update({ review_count: count || 0 }).eq('id', keepId));
 
       await logActivity({
         actionType: 'deduplicate',

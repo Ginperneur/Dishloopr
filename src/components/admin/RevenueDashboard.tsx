@@ -39,7 +39,7 @@ export function RevenueDashboard() {
     ] = await Promise.all([
       supabase.from('featured_subscriptions').select('*, restaurants:restaurant_id(name)'),
       supabase.from('sponsored_purchases').select('*, restaurants:restaurant_id(name)'),
-      supabase.from('newsletter_placements').select('*, restaurants:restaurant_id(name)').eq('status', 'paid'),
+      supabase.from('newsletter_placements').select('*, restaurants:restaurant_id(name)').in('status', ['paid', 'approved', 'published']),
     ]);
 
     const subs = featuredSubs || [];

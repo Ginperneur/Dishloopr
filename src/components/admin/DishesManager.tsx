@@ -252,7 +252,7 @@ export function DishesManager({ onUpdate }: DishesManagerProps) {
       .from('dishes')
       .update({
         name: formattedName,
-        slug: generateSlug(formattedName),
+        // The slug stays: it is the public URL and cuisine_dishes links on it.
         synonyms: dish.synonyms?.map(s => s.toLowerCase()),
         cuisine_tags: dish.cuisine_tags?.map(c => c.toLowerCase()),
         is_active: dish.is_active,
