@@ -16,10 +16,15 @@ interface City {
 
 interface AddRestaurantModalProps {
   onSuccess: () => void;
+  /** Controlled from outside (admin shell button); without it the modal brings its own trigger. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function AddRestaurantModal({ onSuccess }: AddRestaurantModalProps) {
-  const [open, setOpen] = useState(false);
+export function AddRestaurantModal({ onSuccess, open: controlled, onOpenChange }: AddRestaurantModalProps) {
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const setOpen = (o: boolean) => { setOwn(o); onOpenChange?.(o); };
   const [cities, setCities] = useState<City[]>([]);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -134,12 +139,14 @@ export function AddRestaurantModal({ onSuccess }: AddRestaurantModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Nieuw Restaurant
-        </Button>
-      </DialogTrigger>
+      {controlled === undefined && (
+        <DialogTrigger asChild>
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Nieuw Restaurant
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Restaurant toevoegen</DialogTitle>

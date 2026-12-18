@@ -115,7 +115,9 @@ export function OutreachManager({ onOpenRestaurant }: { onOpenRestaurant?: (rest
   const saveSettings = async () => {
     if (!settings) return;
     setBusy('settings');
-    const { error } = await db.from('outreach_settings').update({ ...settings, updated_at: new Date().toISOString() }).eq('id', true);
+    // Only this form's own fields: the reminder fields belong to ClaimFollowupPanel and may have changed since load.
+    const { enabled, wave, batch_size, daily_cap, skip_natural_persons, menu_minimum, flyer_mode } = settings;
+    const { error } = await db.from('outreach_settings').update({ enabled, wave, batch_size, daily_cap, skip_natural_persons, menu_minimum, flyer_mode, updated_at: new Date().toISOString() }).eq('id', true);
     setBusy(null);
     if (error) toast.error(error.message); else { toast.success('Instellingen opgeslagen'); void refresh(); }
   };

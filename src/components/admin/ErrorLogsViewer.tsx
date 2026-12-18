@@ -80,7 +80,7 @@ export function ErrorLogsViewer() {
         return (
           l.message.toLowerCase().includes(q) ||
           (l.stack || '').toLowerCase().includes(q) ||
-          (l.route || '').toLowerCase().includes(q)
+          (l.route?.split('?')[0] || '').toLowerCase().includes(q)
         );
       }
       return true;
@@ -200,7 +200,7 @@ export function ErrorLogsViewer() {
                       <Badge variant={g.count > 5 ? 'destructive' : 'secondary'}>{g.count}</Badge>
                     </TableCell>
                     <TableCell className="font-mono text-xs max-w-md truncate">{g.sample.message}</TableCell>
-                    <TableCell className="hidden md:table-cell text-xs text-muted-foreground">{g.sample.route || '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell text-xs text-muted-foreground">{g.sample.route?.split('?')[0] || '—'}</TableCell>
                     <TableCell className="hidden md:table-cell text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(g.last), { addSuffix: true, locale: nl })}
                     </TableCell>
@@ -225,7 +225,7 @@ export function ErrorLogsViewer() {
           {selected && (
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2">
-                <div><span className="text-muted-foreground">Route:</span> {selected.route || '—'}</div>
+                <div><span className="text-muted-foreground">Route:</span> {selected.route?.split('?')[0] || '—'}</div>
                 <div><span className="text-muted-foreground">Versie:</span> {selected.app_version || '—'}</div>
                 <div className="col-span-2"><span className="text-muted-foreground">User-Agent:</span> {selected.user_agent || '—'}</div>
                 <div><span className="text-muted-foreground">Tijd:</span> {new Date(selected.created_at).toLocaleString('nl-NL')}</div>

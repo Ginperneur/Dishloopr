@@ -30,12 +30,7 @@ export function UpgradeReviewRequests() {
     setLoading(dryRun ? 'dry' : 'send');
     setResult(null);
     try {
-      const { data, error } = await supabase.functions.invoke('send-upgrade-review-request', {
-        body: {},
-        method: 'POST',
-        headers: {},
-      } as never);
-      // supabase-js doesn't support query params on invoke; fall back to fetch for dry run
+      // supabase-js doesn't support query params on invoke; the dry run uses fetch and must never reach the send path.
       if (dryRun) {
         const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-upgrade-review-request?dry_run=1`;
         const session = (await supabase.auth.getSession()).data.session;
@@ -47,11 +42,13 @@ export function UpgradeReviewRequests() {
             'Content-Type': 'application/json',
           },
         });
-        const json = (await res.json()) as RunResult;
+        const json = (await res.json().catch(() => ({}))) as RunResult & { error?: string };
+        if (!res.ok || !json.stats) throw new Error(json.error ?? `Preview mislukt (${res.status})`);
         setResult(json);
         toast({ title: 'Preview opgehaald', description: `${json.stats?.found ?? 0} kandidaten gevonden.` });
         return;
       }
+      const { data, error } = await supabase.functions.invoke('send-upgrade-review-request', { body: {}, method: 'POST' });
       if (error) throw error;
       setResult(data as RunResult);
       const s = (data as RunResult).stats;

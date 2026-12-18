@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +27,7 @@ interface DeadRow {
 export function LinkHealthChecker() {
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false); // read by the running loop
   const [batchSize, setBatchSize] = useState(50);
   const [recheckDays, setRecheckDays] = useState(30);
   const [stats, setStats] = useState({
@@ -99,11 +100,11 @@ export function LinkHealthChecker() {
 
   const runAll = async () => {
     setRunning(true);
-    setPaused(false);
+    setPaused(false); pausedRef.current = false;
     try {
       let consecutiveEmpty = 0;
       while (true) {
-        if (paused) break;
+        if (pausedRef.current) break;
         const s = await runBatch(false);
         if (s.processed === 0) {
           consecutiveEmpty++;
@@ -216,7 +217,7 @@ export function LinkHealthChecker() {
               Eén batch
             </Button>
             {running && (
-              <Button variant="outline" onClick={() => setPaused(true)} className="gap-2">
+              <Button variant="outline" onClick={() => { setPaused(true); pausedRef.current = true; }} className="gap-2">
                 <Pause className="h-4 w-4" /> Pauzeer
               </Button>
             )}

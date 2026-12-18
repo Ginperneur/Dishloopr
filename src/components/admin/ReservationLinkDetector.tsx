@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ type ResultRow = { id: string; name: string; status: string; provider?: string; 
 export function ReservationLinkDetector() {
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false); // read by the running loop
   const [stats, setStats] = useState({ processed: 0, found: 0, noProvider: 0, fetchFailed: 0, remaining: 0, total: 0 });
   const [recent, setRecent] = useState<ResultRow[]>([]);
   const [forceRefresh, setForceRefresh] = useState(false);
@@ -53,11 +54,11 @@ export function ReservationLinkDetector() {
 
   const runAll = async () => {
     setRunning(true);
-    setPaused(false);
+    setPaused(false); pausedRef.current = false;
     try {
       let consecutiveEmpty = 0;
       while (true) {
-        if (paused) break;
+        if (pausedRef.current) break;
         const summary = await runBatch();
         if (summary.processed === 0) {
           consecutiveEmpty++;
@@ -144,7 +145,7 @@ export function ReservationLinkDetector() {
               Eén batch (25)
             </Button>
             {running && (
-              <Button variant="outline" onClick={() => setPaused(true)} className="gap-2">
+              <Button variant="outline" onClick={() => { setPaused(true); pausedRef.current = true; }} className="gap-2">
                 <Pause className="h-4 w-4" /> Pauzeer
               </Button>
             )}

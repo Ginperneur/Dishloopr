@@ -1,0 +1,22 @@
+{
+ "cookies": [],
+ "origins": [
+  {
+   "origin": "http://localhost:8085",
+   "localStorage": [
+    {
+     "name": "sb-127-auth-token",
+     "value": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjE4OTM0NTYwMDAsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImVtYWlsIjoiYmVoZWVyQHRlc3QuZXhhbXBsZSJ9.test\",\"refresh_token\":\"test\",\"expires_at\":1893456000,\"expires_in\":3600,\"token_type\":\"bearer\",\"user\":{\"id\":\"00000000-0000-4000-8000-000000000001\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"beheer@test.example\",\"app_metadata\":{},\"user_metadata\":{}}}"
+    },
+    {
+     "name": "dl_cookie_consent_v1",
+     "value": "necessary"
+    },
+    {
+     "name": "dl_cookie_consent_v1_date",
+     "value": "2026-12-17T08:00:00.000Z"
+    }
+   ]
+  }
+ ]
+}

@@ -24,8 +24,6 @@ function part<M>(load: () => Promise<M>, pick: (m: M) => ComponentType<any>): La
 }
 
 const P = {
-  AdminToday: part(() => import('./AdminToday'), (m) => m.AdminToday),
-  RestaurantsList: part(() => import('./RestaurantsList'), (m) => m.RestaurantsList),
   UsersList: part(() => import('./UsersList'), (m) => m.UsersList),
   SupportConversationsManager: part(() => import('./SupportConversationsManager'), (m) => m.SupportConversationsManager),
   TagRequestsQueue: part(() => import('./TagRequestsQueue'), (m) => m.TagRequestsQueue),
@@ -103,10 +101,10 @@ const card = (C: Lazy): Section => ({
   parts: [C], render: () => <Card><CardContent className="pt-6"><C /></CardContent></Card>,
 });
 
+export const hasSection = (id: string) => id in SECTIONS;
+
 /** Every admin section by its `?section=` id. Each loads its own code only when opened. */
 const SECTIONS: Record<string, Section> = {
-  today: one(P.AdminToday, (c) => ({ ctx: c })),
-  restaurants: one(P.RestaurantsList, (c) => ({ ctx: c })),
   users: one(P.UsersList, (c) => ({ onOpenUser: c.onOpenUser })),
   support: one(P.SupportConversationsManager),
   'tag-requests': one(P.TagRequestsQueue),
@@ -189,9 +187,16 @@ const SECTIONS: Record<string, Section> = {
   cuisines: one(P.CuisineDishesManager),
 };
 
-export function renderSection(id: string, ctx: SectionContext): ReactNode {
+/** The existing screen of a destination, wired to the admin shell. */
+export function renderSection(id: string, api: { go: (id: string) => void; openRestaurant: (id: string) => void; openUser: (u: unknown) => void; changed: () => void }): ReactNode {
+  const ctx: SectionContext = {
+    onNavigate: (to) => api.go(to),
+    onOpenRestaurant: (r) => api.openRestaurant(typeof r === 'string' ? r : (r as { id: string }).id),
+    onOpenUser: api.openUser,
+    onChanged: api.changed,
+  };
   const s = SECTIONS[id];
-  return s ? s.render(ctx) : <p className="text-sm text-muted-foreground">Deze pagina bestaat niet meer.</p>;
+  return s ? s.render(ctx) : null;
 }
 
 /** Fetch a section's code before it is opened (on hover or focus), so the click shows it at once. */

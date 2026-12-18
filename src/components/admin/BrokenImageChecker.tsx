@@ -51,11 +51,12 @@ export function BrokenImageChecker() {
         .from('restaurants')
         .select('id, name, slug, images')
         .not('images', 'is', null)
+        .order('id')
         .range(from, from + 299);
       if (!data || data.length === 0) break;
       allRestaurants = allRestaurants.concat(data);
-      if (data.length < 1000) break;
-      from += 1000;
+      if (data.length < 300) break;
+      from += 300;
     }
 
     // Flatten to individual images

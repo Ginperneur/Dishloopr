@@ -1,0 +1,1974 @@
+/* Approved admin mockup styles (style.css + FunctionMenu.css), scoped to .dl-admin.
+   Generated from the handover; edit here, the mockup stays the visual reference. */
+.dl-admin {
+  --accent: #f26021;
+  --ink: hsl(220 30% 18%);
+  --muted: #596373;
+  --bg: #f7f4f1;
+  --panel: #fff;
+  --line: #e4e3e1;
+  --edge: #dbdcdc;
+  --soft: #f7f8f9;
+  --warm: #fff1e8;
+  --deep: #a63a0a;
+  --red: #af262c;
+  --redbg: #ffeded;
+  --green: #146247;
+  --greenbg: #e6f6ed;
+  --amber: #884500;
+  --amberbg: #fff1d2;
+  --blue: #245ba6;
+  --bluebg: #eaf1ff;
+  --focus: #205eaf;
+  --ring: 0 1px 3px #24140006;
+  --side: 222px;
+  --gutter: clamp(20px, 2.4vw, 40px);
+  font-size: 16px;
+}
+.dark .dl-admin {
+  color-scheme: dark;
+  --ink: #f2f4fb;
+  --bg: #111620;
+  --panel: #1b2230;
+  --soft: #232d3c;
+  --line: #323d4d;
+  --edge: #495769;
+  --muted: #b3bece;
+  --deep: #ffae7a;
+  --warm: #42291f;
+  --red: #ffb1ab;
+  --redbg: #48252f;
+  --green: #90e0bf;
+  --greenbg: #1a3b33;
+  --amber: #ffd48d;
+  --amberbg: #46371d;
+  --blue: #abcbff;
+  --bluebg: #203858;
+  --focus: #a6cfff;
+}
+.dl-admin {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 500 14px/1.45 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.dl-admin) h1,
+:where(.dl-admin) h2,
+:where(.dl-admin) h3,
+:where(.dl-admin) .measure strong,
+:where(.dl-admin) .metrics strong,
+:where(.dl-admin) .number,
+:where(.dl-admin) .dialogtitle {
+  font-family: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 1.16;
+}
+:where(.dl-admin) h1 {
+  font-size: 34px;
+  font-weight: 800;
+}
+:where(.dl-admin) h2,
+:where(.dl-admin) .dialogtitle {
+  font-size: 21px;
+}
+:where(.dl-admin) h3 {
+  font-size: 17px;
+}
+:where(.dl-admin) p {
+  line-height: 1.6;
+}
+:where(.dl-admin) b,
+:where(.dl-admin) strong,
+:where(.dl-admin) th {
+  font-weight: 700;
+}
+:where(.dl-admin) small,
+:where(.dl-admin) .muted,
+:where(.dl-admin) .pair small,
+:where(.dl-admin) .meta > span,
+:where(.dl-admin) .hint,
+:where(.dl-admin) .foot,
+:where(.dl-admin) .blank p,
+:where(.dl-admin) .line small {
+  color: var(--muted);
+}
+:where(.dl-admin) small {
+  font-size: 12px;
+}
+:where(.dl-admin) svg {
+  flex: none;
+  stroke-width: 1.85;
+}
+:where(.dl-admin) button,
+:where(.dl-admin) a,
+:where(.dl-admin) input,
+:where(.dl-admin) select,
+:where(.dl-admin) textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.dl-admin) button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:where(.dl-admin) button:not(:disabled),
+:where(.dl-admin) a,
+:where(.dl-admin) select {
+  cursor: pointer;
+}
+:where(.dl-admin) button:focus-visible,
+:where(.dl-admin) a:focus-visible,
+:where(.dl-admin) input:focus-visible,
+:where(.dl-admin) textarea:focus-visible,
+:where(.dl-admin) select:focus-visible,
+:where(.dl-admin) .btn:focus-visible,
+:where(.dl-admin) .tab:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px !important;
+  box-shadow: none;
+}
+:where(.dl-admin) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  height: auto;
+  line-height: 1.25;
+  font: 650 13px/1.3 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.012em;
+  padding: 8px 13px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  box-shadow: 0 1px 2px #151e2906;
+  white-space: nowrap;
+}
+:where(.dl-admin) .btn:hover,
+:where(.dl-admin) .icon:hover,
+:where(.dl-admin) .navitem:hover,
+:where(.dl-admin) .railbtn:hover,
+:where(.dl-admin) .filterline button:hover,
+:where(.dl-admin) .sort:hover,
+:where(.dl-admin) .tile:hover,
+:where(.dl-admin) .directory button:hover,
+:where(.dl-admin) .inmail:hover,
+:where(.dl-admin) .persona:hover {
+  background: var(--soft);
+}
+:where(.dl-admin) .btn.primary {
+  background: var(--accent);
+  border-color: #d94b0c;
+  color: #191812;
+}
+:where(.dl-admin) .btn.primary:hover {
+  background: #ff783d;
+}
+:where(.dl-admin) .btn.danger,
+:where(.dl-admin) .bad {
+  color: var(--red);
+}
+:where(.dl-admin) .btn.danger {
+  background: var(--redbg);
+  border-color: var(--red);
+}
+:where(.dl-admin) .good {
+  color: var(--green);
+}
+:where(.dl-admin) .btn.soft {
+  box-shadow: none;
+  background: var(--soft);
+  border-color: var(--line);
+}
+:where(.dl-admin) .btn[aria-pressed='true'],
+:where(.dl-admin) .filterline button[aria-pressed='true'] {
+  background: var(--warm);
+  color: var(--deep);
+  border-color: var(--accent);
+}
+:where(.dl-admin) .icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+:where(.dl-admin) .tag {
+  vertical-align: middle;
+  border: 0;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 12px/1.3 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  padding: 4px 8px;
+  white-space: nowrap;
+  width: fit-content;
+  height: 24px;
+}
+:where(.dl-admin) .tag svg {
+  width: 14px;
+  height: 14px;
+}
+:where(.dl-admin) .green {
+  background: var(--greenbg);
+  color: var(--green);
+}
+:where(.dl-admin) .amber {
+  background: var(--amberbg);
+  color: var(--amber);
+}
+:where(.dl-admin) .red {
+  background: var(--redbg);
+  color: var(--red);
+}
+:where(.dl-admin) .grey {
+  background: var(--soft);
+  color: var(--muted);
+}
+:where(.dl-admin) .blue {
+  background: var(--bluebg);
+  color: var(--blue);
+}
+:where(.dl-admin) .orange {
+  background: var(--warm);
+  color: var(--deep);
+}
+:where(.dl-admin) .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: currentColor;
+  flex: none;
+}
+:where(.dl-admin) .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+:where(.dl-admin) .gap4 {
+  gap: 18px;
+}
+:where(.dl-admin) .row,
+:where(.dl-admin) .line,
+:where(.dl-admin) .actions,
+:where(.dl-admin) .meta,
+:where(.dl-admin) .foot,
+:where(.dl-admin) .boxhead,
+:where(.dl-admin) .toolsrow,
+:where(.dl-admin) .bulk,
+:where(.dl-admin) .progressline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+:where(.dl-admin) .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--deep);
+  line-height: 1.45;
+  min-height: 26px;
+}
+:where(.dl-admin) .link:hover,
+:where(.dl-admin) .place:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(.dl-admin) .link.bad {
+  color: var(--red);
+}
+:where(.dl-admin) .dl-aside {
+  background: var(--panel);
+  width: var(--side);
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+  padding: 0 14px;
+  z-index: 20;
+}
+:where(.dl-admin) .brand {
+  height: 74px;
+  padding: 0 12px;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+}
+:where(.dl-admin) .word {
+  width: 152px;
+  height: auto;
+}
+:where(.dl-admin) .dl-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 26px 0;
+}
+:where(.dl-admin) .navitem,
+:where(.dl-admin) .persona {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0 13px;
+  gap: 12px;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 14px;
+}
+:where(.dl-admin) .navitem.selected,
+:where(.dl-admin) .navitem.selected:hover,
+:where(.dl-admin) .chosen,
+:where(.dl-admin) .railbtn.chosen:hover {
+  color: var(--deep);
+  background: var(--warm);
+  font-weight: 700;
+}
+:where(.dl-admin) .navitem.selected svg,
+:where(.dl-admin) .railbtn.chosen svg {
+  stroke-width: 2.2;
+}
+:where(.dl-admin) .count {
+  font-size: 12px;
+  min-width: 21px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  text-align: center;
+  margin-left: auto;
+  background: var(--redbg);
+  color: var(--red);
+}
+:where(.dl-admin) .selected .count {
+  background: #b9371e;
+  color: white;
+}
+:where(.dl-admin) .sidebottom {
+  margin-top: auto;
+  padding-bottom: 14px;
+}
+:where(.dl-admin) .persona {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px 6px 6px;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--ink);
+}
+:where(.dl-admin) .persona > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+:where(.dl-admin) .avatar {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 700;
+  font-size: 13px;
+}
+:where(.dl-admin) .body {
+  margin-left: var(--side);
+}
+:where(.dl-admin) .dl-header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  gap: 18px;
+}
+:where(.dl-admin) .searchbox,
+:where(.dl-admin) .insearch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 38px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--soft);
+}
+:where(.dl-admin) .searchbox {
+  width: min(440px, 54%);
+}
+:where(.dl-admin) .searchbox kbd {
+  margin-left: auto;
+}
+:where(.dl-admin) kbd {
+  min-width: 20px;
+  display: inline-block;
+  text-align: center;
+  border-radius: 5px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 1px 0 var(--edge);
+  background: var(--panel);
+  color: var(--muted);
+  font: 600 11px/19px 'DM Sans', system-ui;
+  padding: 0 5px;
+}
+:where(.dl-admin) .dl-main {
+  padding: 27px var(--gutter) 54px;
+  max-width: 1550px;
+  margin: 0 auto;
+  min-width: 0;
+}
+:where(.dl-admin) .head {
+  margin-bottom: 23px;
+}
+:where(.dl-admin) .head > .muted,
+:where(.dl-admin) .head .muted {
+  font-size: 13.5px;
+}
+:where(.dl-admin) .box {
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--ring);
+  min-width: 0;
+  color: var(--ink);
+  overflow: hidden;
+}
+:where(.dl-admin) .boxhead {
+  min-height: 65px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.dl-admin) .boxhead h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+:where(.dl-admin) .boxhead .muted {
+  font-size: 13px;
+}
+:where(.dl-admin) .number {
+  background: var(--soft);
+  font-size: 14px;
+  min-width: 25px;
+  padding: 4px 7px;
+  text-align: center;
+  border-radius: 7px;
+  color: var(--muted);
+}
+:where(.dl-admin) .workgrid {
+  display: grid;
+  grid-template-columns: clamp(258px, 20.8vw, 302px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+:where(.dl-admin) .hint {
+  display: flex;
+  gap: 5px;
+}
+:where(.dl-admin) .rail {
+  padding-bottom: 10px;
+}
+:where(.dl-admin) .rail section {
+  padding: 12px 9px 0;
+}
+:where(.dl-admin) .rail section + section {
+  margin-top: 7px;
+  border-top: 1px solid var(--line);
+}
+:where(.dl-admin) .eyebrow,
+:where(.dl-admin) .groupstrip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 11px/1.4 'DM Sans', system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  color: var(--muted);
+  padding: 2px 11px 6px;
+}
+:where(.dl-admin) .tone0 {
+  color: var(--red);
+}
+:where(.dl-admin) .tone1 {
+  color: var(--amber);
+}
+:where(.dl-admin) .tone2 {
+  color: var(--green);
+}
+:where(.dl-admin) .railbtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 11px;
+  min-height: 39px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 13.5px;
+  text-align: left;
+}
+:where(.dl-admin) .railbtn:not(.chosen) svg {
+  color: var(--muted);
+}
+:where(.dl-admin) .railbtn b {
+  margin-left: auto;
+  font-size: 13px;
+  min-width: 21px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 6px;
+}
+:where(.dl-admin) .railbtn .backlog {
+  color: var(--muted);
+  background: var(--soft);
+  padding: 0 5px;
+}
+:where(.dl-admin) .sort {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+  padding: 4px 0 4px 14px;
+}
+:where(.dl-admin) .crow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 18px minmax(155px, 1.48fr) minmax(115px, 1.1fr) 0.72fr 84px 30px;
+  padding: 12px 17px 12px 20px;
+  gap: 12px;
+  min-height: 70px;
+}
+:where(.dl-admin) .claimhead,
+:where(.dl-admin) .tbl th,
+:where(.dl-admin) .qhead {
+  background: var(--soft);
+  font-size: 12px !important;
+  font-weight: 650;
+  color: var(--muted);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  min-height: 40px;
+}
+:where(.dl-admin) .claim,
+:where(.dl-admin) .foot,
+:where(.dl-admin) .line + .line,
+:where(.dl-admin) .item + .item,
+:where(.dl-admin) .tile + .tile,
+:where(.dl-admin) .progressline + .progressline {
+  border-top: 1px solid var(--line);
+}
+:where(.dl-admin) .claim.opened {
+  box-shadow: inset 3px 0 var(--accent);
+}
+:where(.dl-admin) .opened .crow {
+  padding-top: 16px;
+}
+:where(.dl-admin) .tick {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+  accent-color: var(--deep);
+  cursor: pointer;
+}
+:where(.dl-admin) .tick:disabled {
+  opacity: 0.45;
+}
+:where(.dl-admin) .place {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+:where(.dl-admin) .place img,
+:where(.dl-admin) .portrait {
+  height: 40px;
+  width: 40px;
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--soft);
+}
+:where(.dl-admin) .pair {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:where(.dl-admin) .pair b {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+:where(.dl-admin) .place b,
+:where(.dl-admin) .inmail b {
+  font-size: 14px;
+  font-weight: 700;
+}
+:where(.dl-admin) .crow > div:nth-child(4) b {
+  font-weight: 550;
+}
+:where(.dl-admin) .proof {
+  margin: 2px 20px 17px 50px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 13px;
+}
+:where(.dl-admin) .checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 17px;
+  margin: 14px 0 16px;
+}
+:where(.dl-admin) .checks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 550;
+}
+:where(.dl-admin) .checks svg {
+  width: 15px;
+  height: 15px;
+  color: var(--green);
+}
+:where(.dl-admin) .actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+:where(.dl-admin) .proof .actions {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+:where(.dl-admin) .foot {
+  padding: 13px 20px;
+  justify-content: flex-start;
+  font-size: 12px;
+}
+:where(.dl-admin) .item {
+  padding: 18px 20px;
+}
+:where(.dl-admin) .item p {
+  margin: 12px 0 16px;
+  max-width: 70ch;
+}
+:where(.dl-admin) .field,
+:where(.dl-admin) select,
+:where(.dl-admin) .insearch {
+  min-height: 38px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 14px;
+  max-width: 100%;
+}
+:where(.dl-admin) .field {
+  width: 100%;
+  min-width: 0;
+}
+:where(.dl-admin) .label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+:where(.dl-admin) .label .field,
+:where(.dl-admin) select {
+  font-weight: 500;
+}
+:where(.dl-admin) .insearch {
+  flex: 1;
+  min-width: 160px;
+}
+:where(.dl-admin) .insearch input {
+  width: 100%;
+  background: transparent;
+  outline: 0;
+}
+:where(.dl-admin) .insearch input:focus-visible {
+  outline: 0 !important;
+}
+:where(.dl-admin) .insearch:focus-within {
+  outline: 2px solid var(--focus);
+}
+:where(.dl-admin) input::placeholder,
+:where(.dl-admin) textarea::placeholder {
+  color: var(--muted);
+}
+:where(.dl-admin) .filterline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+:where(.dl-admin) .filterline button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12.5px;
+  border: 1px solid var(--line);
+}
+:where(.dl-admin) .bulk {
+  padding: 10px 18px;
+  background: var(--warm);
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 650;
+  justify-content: flex-start;
+}
+:where(.dl-admin) .tbl {
+  font-size: 13.5px;
+  text-align: left;
+  min-width: 100%;
+  width: 100%;
+}
+:where(.dl-admin) .tbl td,
+:where(.dl-admin) .tbl th {
+  padding: 12px 18px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+:where(.dl-admin) .tbl td:last-child,
+:where(.dl-admin) .tbl th:last-child {
+  text-align: right;
+}
+:where(.dl-admin) .tbl th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+:where(.dl-admin) .tbl tr:last-child td {
+  border-bottom: 0;
+}
+:where(.dl-admin) .tbl tbody tr:hover {
+  background: var(--soft);
+}
+:where(.dl-admin) .tbl tr:has(.tick:checked) {
+  background: var(--warm);
+}
+:where(.dl-admin) .tbl .place {
+  min-width: 165px;
+}
+:where(.dl-admin) .list .tbl td,
+:where(.dl-admin) .list .tbl th {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+:where(.dl-admin) .list .tbl :is(th, td):first-child {
+  padding-left: 18px;
+}
+:where(.dl-admin) .list .tbl :is(th, td):last-child {
+  padding-right: 18px;
+}
+:where(.dl-admin) .tabs {
+  background: transparent;
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 23px;
+  overflow: auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+  padding: 0;
+}
+:where(.dl-admin) .tab {
+  padding: 11px 2px 12px;
+  font: 600 14px/1.5 'DM Sans', system-ui;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+:where(.dl-admin) .tab[data-state='active'] {
+  border-color: var(--accent);
+  color: var(--deep);
+  box-shadow: none;
+}
+:where(.dl-admin) .tab:focus-visible {
+  outline-offset: -3px !important;
+}
+:where(.dl-admin) .fixedactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  z-index: 8;
+  top: 0;
+  padding: 12px 0;
+  background: var(--bg);
+  flex-wrap: wrap;
+}
+:where(.dl-admin) .portrait {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+}
+:where(.dl-admin) .cover {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 9px;
+}
+:where(.dl-admin) .metrics,
+:where(.dl-admin) .cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:where(.dl-admin) .metrics > div,
+:where(.dl-admin) .measure {
+  display: flex;
+  flex-direction: column;
+  padding: 17px 20px;
+  gap: 5px;
+  align-items: flex-start;
+  text-align: left;
+}
+:where(.dl-admin) .metrics > div + div {
+  border-left: 1px solid var(--line);
+}
+:where(.dl-admin) .metrics strong,
+:where(.dl-admin) .measure strong {
+  font-size: 29px;
+  font-weight: 750;
+}
+:where(.dl-admin) .metrics > div > span,
+:where(.dl-admin) .measure > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+:where(.dl-admin) .duo,
+:where(.dl-admin) .inboxgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+:where(.dl-admin) .cards {
+  gap: 14px;
+}
+:where(.dl-admin) .measure > span {
+  width: 100%;
+  justify-content: space-between;
+}
+:where(.dl-admin) .measure:hover {
+  border-color: var(--accent);
+}
+:where(.dl-admin) .meta {
+  font-size: 13.5px;
+  gap: 6px;
+  min-height: 28px;
+}
+:where(.dl-admin) .meta strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+:where(.dl-admin) .line {
+  padding: 13px 20px;
+  flex-wrap: nowrap;
+}
+:where(.dl-admin) .line > svg,
+:where(.dl-admin) .tile > svg {
+  color: var(--muted);
+  width: 17px;
+}
+:where(.dl-admin) .line .pair,
+:where(.dl-admin) .tile .pair {
+  flex: 1;
+}
+:where(.dl-admin) .line small {
+  overflow-wrap: anywhere;
+}
+:where(.dl-admin) .tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+  padding: 16px 20px;
+}
+:where(.dl-admin) .tile .pair small {
+  font-size: 13px;
+}
+:where(.dl-admin) .progressline {
+  padding: 13px 20px;
+  gap: 16px;
+}
+:where(.dl-admin) .progressline > span {
+  font-weight: 600;
+}
+:where(.dl-admin) .progressline progress {
+  flex: 1;
+  min-width: 50px;
+  height: 9px;
+  border-radius: 7px;
+  overflow: hidden;
+  accent-color: var(--accent);
+  background: var(--soft);
+}
+:where(.dl-admin) progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+:where(.dl-admin) progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 5px;
+}
+:where(.dl-admin) .quality {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: minmax(210px, 2fr) 1fr 1fr 119px;
+  padding: 8px 20px;
+  font-size: 13.5px;
+  border-top: 1px solid var(--line);
+}
+:where(.dl-admin) .quality b {
+  font-weight: 600;
+}
+:where(.dl-admin) .quality.qhead {
+  border-top: none;
+}
+:where(.dl-admin) .groupstrip {
+  padding: 10px 20px;
+  background: var(--soft);
+  border-top: 1px solid var(--line);
+}
+:where(.dl-admin) .inboxgrid {
+  grid-template-columns: minmax(190px, 32%) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+:where(.dl-admin) .inboxgrid > div:first-child {
+  border-right: 1px solid var(--line);
+}
+:where(.dl-admin) .inmail {
+  display: block;
+  padding: 18px 16px;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+:where(.dl-admin) .inmail > small {
+  display: block;
+  margin-top: 8px;
+}
+:where(.dl-admin) .inmail.chosen {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--warm);
+}
+:where(.dl-admin) .bars,
+:where(.dl-admin) .chart {
+  display: flex;
+  padding: 22px 20px;
+  min-height: 238px;
+  gap: 14px;
+}
+:where(.dl-admin) .bars {
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+:where(.dl-admin) .bars > div {
+  display: grid;
+  grid-template-columns: 90px 1fr 30px;
+  align-items: center;
+  font-size: 13px;
+  gap: 10px;
+}
+:where(.dl-admin) .bars span,
+:where(.dl-admin) .chart i,
+:where(.dl-admin) .bars i {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--soft);
+  display: block;
+}
+:where(.dl-admin) .bars i,
+:where(.dl-admin) .chart i {
+  background: var(--accent);
+}
+:where(.dl-admin) .chart {
+  align-items: flex-end;
+  justify-content: space-evenly;
+}
+:where(.dl-admin) .chart > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  flex: 1;
+}
+:where(.dl-admin) .chart i {
+  width: 75%;
+  border-radius: 5px 5px 2px 2px;
+}
+:where(.dl-admin) .blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 45px 20px;
+  text-align: center;
+  min-height: 340px;
+  gap: 13px;
+  flex-direction: column;
+}
+:where(.dl-admin) .skeleton {
+  width: 90%;
+}
+:where(.dl-admin) .skeleton div {
+  border-radius: 7px;
+  height: 30px;
+  background: var(--soft);
+  margin: 7px 0;
+}
+:where(.dl-admin) .dialog {
+  background: var(--panel);
+  color: var(--ink);
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 20px 80px #0e192c30;
+  width: min(510px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+:where(.dl-admin) .dialogtitle {
+  font-size: 21px;
+  padding-right: 24px;
+}
+:where(.dl-admin) .fixed.inset-0.z-50 {
+  background: #0d15295e;
+  backdrop-filter: blur(2px);
+}
+:where(.dl-admin) .dialog.tools {
+  width: min(1130px, 96vw);
+}
+:where(.dl-admin) .directory {
+  column-count: 4;
+  column-gap: 18px;
+}
+:where(.dl-admin) .directory > div {
+  break-inside: avoid;
+  padding: 0 0 17px;
+}
+:where(.dl-admin) .directory h3 {
+  margin: 0 7px 6px;
+  font-size: 16px;
+}
+:where(.dl-admin) .directory button {
+  font-size: 13px;
+  text-align: left;
+  min-height: 29px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  width: 100%;
+  display: block;
+}
+:where(.dl-admin) .dialog.phone {
+  width: 422px;
+  padding: 15px;
+  max-height: 96dvh;
+}
+:where(.dl-admin) .dialog.phone iframe {
+  display: block;
+  width: 390px;
+  border: 0;
+  min-height: min(844px, calc(96dvh - 128px));
+  border-radius: 10px;
+  outline: 1px solid var(--line);
+}
+:where(.dl-admin) .dialog.search {
+  width: min(590px, 94vw);
+  padding: 18px 18px 10px;
+}
+:where(.dl-admin) .cmdlist {
+  max-height: min(55dvh, 500px);
+}
+:where(.dl-admin) [cmdk-item] {
+  gap: 10px;
+  cursor: pointer;
+  padding: 9px;
+}
+:where(.dl-admin) [cmdk-item] svg {
+  width: 17px;
+  height: 17px;
+}
+:where(.dl-admin) [cmdk-item][aria-selected='true'] {
+  background: var(--warm);
+  color: var(--deep);
+}
+:where(.dl-admin) [cmdk-group-heading] {
+  color: var(--muted);
+  font-weight: 700;
+}
+:where(.dl-admin) .notice {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--panel);
+  padding: 10px 12px 10px 18px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 12px;
+  z-index: 80;
+  font-size: 13px;
+  max-width: calc(100vw - 24px);
+  width: max-content;
+  box-shadow: 0 6px 20px #1112;
+}
+:where(.dl-admin) .notice .icon {
+  color: inherit;
+}
+:where(.dl-admin) .notice .icon:hover {
+  background: transparent;
+}
+:where(.dl-admin) .mob {
+  display: none;
+}
+
+@media (max-width: 1250px) {
+  .dl-admin {
+    --side: 198px;
+    --gutter: 22px;
+  }
+  :where(.dl-admin) .workgrid {
+    gap: 15px;
+    grid-template-columns: 243px minmax(0, 1fr);
+  }
+  :where(.dl-admin) .crow {
+    grid-template-columns: 16px minmax(135px, 1.3fr) minmax(95px, 1fr) 70px 78px 30px;
+    padding: 12px;
+    gap: 8px;
+  }
+  :where(.dl-admin) .proof {
+    margin: 0 12px 12px 36px;
+  }
+  :where(.dl-admin) .place img {
+    width: 34px;
+    height: 34px;
+  }
+  :where(.dl-admin) .place {
+    gap: 7px;
+  }
+  :where(.dl-admin) .boxhead {
+    padding: 14px;
+  }
+  :where(.dl-admin) .railbtn {
+    font-size: 13px;
+    gap: 8px;
+  }
+  :where(.dl-admin) .dl-aside {
+    padding: 0 10px;
+  }
+  :where(.dl-admin) .navitem {
+    padding: 0 10px;
+    gap: 9px;
+  }
+  :where(.dl-admin) .metrics > div,
+  :where(.dl-admin) .measure {
+    padding: 14px;
+  }
+  :where(.dl-admin) .tabs {
+    gap: 14px;
+  }
+}
+@media (max-width: 1120px) {
+  .dl-admin {
+    --side: 0px;
+  }
+  :where(.dl-admin) .body {
+    margin-left: 0;
+  }
+  :where(.dl-admin) .dl-aside {
+    display: none;
+  }
+  :where(.dl-admin) .moblogo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :where(.dl-admin) .word {
+    width: 121px;
+  }
+  :where(.dl-admin) .searchbox {
+    width: min(390px, 48%);
+  }
+  :where(.dl-admin) .workgrid {
+    grid-template-columns: 242px minmax(0, 1fr);
+  }
+  :where(.dl-admin) .directory {
+    column-count: 3;
+  }
+}
+@media (max-width: 940px) {
+  :where(.dl-admin) .crow {
+    grid-template-columns: 16px minmax(119px, 1.2fr) 1fr 79px 28px;
+  }
+  :where(.dl-admin) .crow > *:nth-child(4) {
+    display: none;
+  }
+  :where(.dl-admin) .workgrid {
+    grid-template-columns: 221px minmax(0, 1fr);
+  }
+  :where(.dl-admin) .railbtn {
+    font-size: 12px;
+    gap: 6px;
+    padding: 0 7px;
+  }
+  :where(.dl-admin) .boxhead .muted {
+    font-size: 12px;
+  }
+  :where(.dl-admin) .proof {
+    margin: 0 10px 12px;
+    padding: 12px;
+  }
+  :where(.dl-admin) .proof .actions .link {
+    width: 100%;
+  }
+  :where(.dl-admin) .searchbox {
+    display: none;
+  }
+  :where(.dl-admin) .mob {
+    display: flex;
+  }
+  :where(.dl-admin) .mobqueues {
+    display: none;
+  }
+  :where(.dl-admin) .sort {
+    font-size: 12px;
+  }
+  :where(.dl-admin) .queue .boxhead {
+    gap: 6px;
+  }
+  :where(.dl-admin) .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .dl-admin {
+    --gutter: 15px;
+  }
+  :where(.dl-admin) .desk {
+    display: none;
+  }
+  :where(.dl-admin) .dl-header {
+    height: 61px;
+    gap: 8px;
+    padding: 0 12px 0 7px;
+  }
+  :where(.dl-admin) .word {
+    width: 114px;
+  }
+  :where(.dl-admin) .moblogo {
+    gap: 3px;
+  }
+  :where(.dl-admin) .test.btn {
+    padding: 7px 10px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  :where(.dl-admin) .mobqueues {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+    justify-content: space-between;
+  }
+  :where(.dl-admin) .mobqueues button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    min-height: 41px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+    flex: auto;
+  }
+  :where(.dl-admin) .mobqueues button:first-child {
+    color: var(--deep);
+    font-weight: 700;
+  }
+  :where(.dl-admin) .dl-main {
+    padding-top: 19px;
+    padding-bottom: 75px;
+  }
+  :where(.dl-admin) h1 {
+    font-size: 28px;
+  }
+  :where(.dl-admin) h2 {
+    font-size: 19px;
+  }
+  :where(.dl-admin) .head {
+    margin-bottom: 13px;
+    gap: 12px;
+  }
+  :where(.dl-admin) .head .muted {
+    font-size: 13px;
+  }
+  :where(.dl-admin) .btn {
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  :where(.dl-admin) .head > .flex {
+    width: 100%;
+  }
+  :where(.dl-admin) .head > .flex > .btn {
+    flex: auto;
+  }
+  :where(.dl-admin) .workgrid,
+  :where(.dl-admin) .duo,
+  :where(.dl-admin) .inboxgrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  :where(.dl-admin) .rail {
+    display: none;
+  }
+  :where(.dl-admin) .rail.show {
+    display: block;
+  }
+  :where(.dl-admin) .railbtn {
+    min-height: 44px;
+    font-size: 14px;
+    gap: 12px;
+    padding: 0 10px;
+  }
+  :where(.dl-admin) .hint {
+    display: none;
+  }
+  :where(.dl-admin) .queue .boxhead {
+    padding: 13px 14px;
+    min-height: 56px;
+    gap: 8px;
+  }
+  :where(.dl-admin) .boxhead {
+    min-height: 52px;
+    padding: 14px;
+  }
+  :where(.dl-admin) .queue .boxhead > div {
+    gap: 7px;
+  }
+  :where(.dl-admin) .sort {
+    font-size: 0;
+    gap: 0;
+    padding: 5px 2px 5px 9px;
+  }
+  :where(.dl-admin) .sort svg {
+    width: 17px;
+  }
+  :where(.dl-admin) .claimhead {
+    display: none;
+  }
+  :where(.dl-admin) .claim .crow {
+    grid-template-columns: 1fr auto 30px;
+    padding: 13px 10px 10px 14px;
+    gap: 7px;
+    min-height: 78px;
+  }
+  :where(.dl-admin) .crow > div:first-child {
+    grid-row: 2;
+    grid-column: 3;
+    justify-self: center;
+  }
+  :where(.dl-admin) .crow > .place {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 9px;
+  }
+  :where(.dl-admin) .place img {
+    width: 36px;
+    height: 36px;
+  }
+  :where(.dl-admin) .crow > div:nth-child(3) {
+    grid-row: 2;
+    grid-column: 1/3;
+  }
+  :where(.dl-admin) .crow > div:nth-child(3) .pair {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-left: 1px;
+  }
+  :where(.dl-admin) .crow > div:nth-child(3) .pair b {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  :where(.dl-admin) .crow > .tag {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  :where(.dl-admin) .crow > .icon {
+    grid-row: 1;
+    grid-column: 3;
+    width: 30px;
+  }
+  :where(.dl-admin) .tick {
+    width: 20px;
+    height: 20px;
+  }
+  :where(.dl-admin) .tag {
+    font-size: 11.5px;
+  }
+  :where(.dl-admin) .proof {
+    padding: 13px;
+    margin: 0 10px 12px;
+  }
+  :where(.dl-admin) .proof .muted {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  :where(.dl-admin) .proof > div:first-child {
+    gap: 10px;
+  }
+  :where(.dl-admin) .proof .actions {
+    gap: 7px;
+  }
+  :where(.dl-admin) .proof .actions .link {
+    width: 100%;
+  }
+  :where(.dl-admin) .checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin: 12px 0;
+  }
+  :where(.dl-admin) .proof .actions .btn {
+    flex: 1;
+  }
+  :where(.dl-admin) .foot {
+    padding: 12px 14px;
+  }
+  :where(.dl-admin) .item,
+  :where(.dl-admin) .line {
+    padding: 14px;
+  }
+  :where(.dl-admin) .line {
+    gap: 7px;
+  }
+  :where(.dl-admin) .line small {
+    font-size: 11.5px;
+  }
+  :where(.dl-admin) .line > small {
+    flex: none;
+  }
+  :where(.dl-admin) .notice {
+    bottom: 14px;
+  }
+  :where(.dl-admin) .inboxgrid > div:first-child {
+    border-right: none;
+  }
+  :where(.dl-admin) .inmail {
+    padding: 14px;
+  }
+  :where(.dl-admin) .metrics,
+  :where(.dl-admin) .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+  :where(.dl-admin) .cards {
+    gap: 10px;
+  }
+  :where(.dl-admin) .measure,
+  :where(.dl-admin) .metrics > div {
+    padding: 13px;
+  }
+  :where(.dl-admin) .measure strong,
+  :where(.dl-admin) .metrics strong {
+    font-size: 24px;
+  }
+  :where(.dl-admin) .metrics > div:nth-child(odd) {
+    border-left: 0;
+  }
+  :where(.dl-admin) .metrics > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  :where(.dl-admin) .fixedactions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 5px;
+    padding: 9px 0;
+    margin-top: -8px;
+  }
+  :where(.dl-admin) .fixedactions .btn {
+    min-width: 0;
+    padding: 6px 3px;
+    font-size: 11.5px;
+    flex-direction: column;
+    gap: 3px;
+    white-space: normal;
+  }
+  :where(.dl-admin) .fixedactions .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.dl-admin) .tabs {
+    flex-wrap: wrap;
+    gap: 3px 12px;
+    padding: 0;
+  }
+  :where(.dl-admin) .tab {
+    font-size: 12.5px;
+    white-space: normal;
+    padding: 8px 0;
+  }
+  :where(.dl-admin) .portrait {
+    width: 48px;
+    height: 48px;
+  }
+  :where(.dl-admin) .meta {
+    font-size: 13px;
+  }
+  :where(.dl-admin) .directory {
+    column-count: 2;
+    column-gap: 8px;
+  }
+  :where(.dl-admin) .directory button {
+    font-size: 13px;
+    min-height: 39px;
+  }
+  :where(.dl-admin) .dialog {
+    padding: 17px;
+    gap: 12px;
+  }
+  :where(.dl-admin) .dialog.tools {
+    padding: 15px 10px;
+  }
+  :where(.dl-admin) .toolsrow {
+    gap: 8px;
+  }
+  :where(.dl-admin) .insearch {
+    flex-basis: 100%;
+  }
+  :where(.dl-admin) .toolsrow > select {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  :where(.dl-admin) .filterline button {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 37px;
+  }
+  :where(.dl-admin) .bulk {
+    padding: 10px;
+  }
+  :where(.dl-admin) .bulk .btn {
+    padding: 6px;
+    font-size: 12px;
+  }
+  :where(.dl-admin) .quality {
+    padding: 9px 13px;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 4px 8px;
+  }
+  :where(.dl-admin) .quality:not(.qhead) > :first-child {
+    grid-column: 1/3;
+  }
+  :where(.dl-admin) .quality:not(.qhead) > :last-child {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  :where(.dl-admin) .quality:not(.qhead) > :nth-child(2) {
+    font-size: 12px;
+  }
+  :where(.dl-admin) .quality.qhead {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  :where(.dl-admin) .quality.qhead > :first-child {
+    display: none;
+  }
+  :where(.dl-admin) .quality.qhead > :nth-child(3) {
+    margin-right: auto;
+  }
+  :where(.dl-admin) .progressline {
+    gap: 10px;
+    padding: 12px;
+  }
+  :where(.dl-admin) .progressline > span {
+    width: 100%;
+  }
+  :where(.dl-admin) .list .tbl {
+    width: 100%;
+    display: block;
+  }
+  :where(.dl-admin) .list .tbl thead,
+  :where(.dl-admin) .list .tbl tbody {
+    display: block;
+  }
+  :where(.dl-admin) .list .tbl tr {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 4px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  :where(.dl-admin) .list .tbl tr > * {
+    display: block;
+    padding: 0 !important;
+    border: none;
+    white-space: normal;
+    font-size: 12px;
+    text-align: left !important;
+  }
+  :where(.dl-admin) .list .tbl tr > *:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(4) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(5) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  :where(.dl-admin) .list .tbl tr > *:nth-child(7) {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  :where(.dl-admin) .list .tbl thead tr th:nth-child(n + 3) {
+    display: none;
+  }
+  :where(.dl-admin) .list .tbl .place {
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  :where(.dl-admin) .word {
+    width: 99px;
+  }
+  :where(.dl-admin) .test.btn svg {
+    display: none;
+  }
+  :where(.dl-admin) .mobqueues button {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  :where(.dl-admin) .mobqueues svg:first-child {
+    display: none;
+  }
+  :where(.dl-admin) .place b {
+    font-size: 13px;
+  }
+  :where(.dl-admin) .crow .place img {
+    width: 30px;
+    height: 30px;
+  }
+  :where(.dl-admin) .proof {
+    margin: 0 6px 9px;
+    padding: 10px;
+  }
+  :where(.dl-admin) .proof .actions .btn {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  :where(.dl-admin) .checks span {
+    font-size: 11px;
+  }
+  :where(.dl-admin) .directory {
+    column-count: 1;
+  }
+  :where(.dl-admin) .head .btn {
+    font-size: 12px;
+    padding: 8px;
+  }
+  :where(.dl-admin) .fixedactions .btn {
+    font-size: 10.5px;
+  }
+  :where(.dl-admin) .tbl td,
+  :where(.dl-admin) .tbl th {
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.dl-admin) * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:where(.dl-admin) .dialog.kaart {
+  width: min(880px, 94vw);
+}
+:where(.dl-admin) .routegrid {
+  overflow: auto;
+  min-height: 180px;
+}
+:where(.dl-admin) .routegrid > div,
+:where(.dl-admin) .routegrid button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+:where(.dl-admin) .routegrid > div {
+  background: var(--soft);
+  position: sticky;
+  top: 0;
+}
+:where(.dl-admin) .routegrid button:hover {
+  background: var(--warm);
+}
+:where(.dl-admin) .routegrid button b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--deep);
+}
+:where(.dl-admin) .statlink {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+:where(.dl-admin) .statlink svg {
+  color: var(--deep);
+}
+:where(.dl-admin) .statlink:hover {
+  text-decoration: underline;
+}
+:where(.dl-admin) .dl-main:focus {
+  outline: none;
+}
+:where(.dl-admin) .field,
+:where(.dl-admin) select,
+:where(.dl-admin) .insearch {
+  border-color: color-mix(in srgb, var(--muted) 78%, var(--panel));
+}
+:where(.dl-admin) .filterline button:focus-visible,
+:where(.dl-admin) .railbtn:focus-visible,
+:where(.dl-admin) .directory button:focus-visible,
+:where(.dl-admin) .routegrid button:focus-visible,
+:where(.dl-admin) .tile:focus-visible,
+:where(.dl-admin) .place:focus-visible {
+  outline-offset: -3px !important;
+}
+:where(.dl-admin) .progressline > progress {
+  flex-basis: 100px;
+}
+@media (max-width: 760px) {
+  :where(.dl-admin) .routegrid > div,
+  :where(.dl-admin) .routegrid button {
+    font-size: 12px;
+    padding: 8px 3px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+  :where(.dl-admin) .routegrid b svg {
+    display: none;
+  }
+  :where(.dl-admin) .dialog.phone {
+    max-width: 100%;
+  }
+  :where(.dl-admin) .dialog .btn {
+    white-space: normal;
+  }
+  :where(.dl-admin) .claim .crow > div:nth-child(3) {
+    padding-right: 4px;
+  }
+  :where(.dl-admin) .fixedactions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:where(.dl-admin) .dialog.tools {
+  overflow: hidden;
+  gap: 14px;
+  max-height: 90dvh;
+}
+:where(.dl-admin) .dialog.tools .dialogtitle {
+  flex: none;
+}
+:where(.dl-admin) .fnSearch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 0 6px 0 13px;
+  color: var(--muted);
+  flex: none;
+}
+:where(.dl-admin) .fnSearch:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+:where(.dl-admin) .fnSearch input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  min-height: 40px;
+}
+:where(.dl-admin) .fnSearch input:focus,
+:where(.dl-admin) .fnSearch input:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+:where(.dl-admin) .fnCount {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  flex: none;
+}
+:where(.dl-admin) .fnScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 2px;
+}
+:where(.dl-admin) .fnResults {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+:where(.dl-admin) .fnResults:empty {
+  padding: 0;
+}
+:where(.dl-admin) .fnResults button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 13px;
+  min-height: 52px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+:where(.dl-admin) .fnResults button > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 13px;
+  overflow-wrap: anywhere;
+}
+:where(.dl-admin) .fnResults button:hover {
+  background: var(--soft);
+}
+:where(.dl-admin) .fnResults button[aria-selected='true'] {
+  background: var(--warm);
+  color: var(--deep);
+  box-shadow: inset 3px 0 var(--accent);
+}
+:where(.dl-admin) .fnResults button[aria-selected='true'] small {
+  color: inherit;
+}
+:where(.dl-admin) .fnEmpty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  :where(.dl-admin) .dialog.tools {
+    max-height: 88dvh;
+    gap: 12px;
+    padding: 17px 13px;
+  }
+  :where(.dl-admin) .fnSearch input {
+    font-size: 16px;
+  }
+  :where(.dl-admin) .fnResults button > span {
+    flex-direction: column;
+    gap: 1px;
+  }
+  :where(.dl-admin) .fnResults button {
+    padding: 11px 12px;
+  }
+  :where(.dl-admin) .fnSearch .icon {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  :where(.dl-admin) .fnEmpty .link {
+    min-height: 40px;
+  }
+  :where(.dl-admin) .dialog.tools .directory button {
+    min-height: 44px;
+  }
+  :where(.dl-admin) .dialog.tools .directory {
+    overflow-wrap: anywhere;
+  }
+}

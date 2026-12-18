@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Zap, Loader2, Check, Store, Eye, EyeOff, MapPin, Tag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,11 +23,13 @@ export function BulkActionsManager() {
   const [cities, setCities] = useState<any[]>([]);
   const { logActivity } = useActivityLog();
 
+  // The city list is needed before the first load: it is the filter that picks what to load.
+  useEffect(() => {
+    void supabase.from('cities').select('id, name').eq('is_active', true).order('name').then(({ data }) => setCities(data || []));
+  }, []);
+
   const fetchRestaurants = async () => {
     setLoading(true);
-    // Fetch cities
-    const { data: cityData } = await supabase.from('cities').select('id, name').eq('is_active', true).order('name');
-    setCities(cityData || []);
 
     let query = supabase
       .from('restaurants')
@@ -69,10 +71,10 @@ export function BulkActionsManager() {
     let updated = 0;
     for (let i = 0; i < ids.length; i += 200) {
       const chunk = ids.slice(i, i + 200);
-      const { error } = await supabase
-        .from('restaurants')
-        .update({ [field]: value } as never)
-        .in('id', chunk);
+      // Hiding and showing go through the same RPC as the Restaurants page, so restaurants_verborgen stays in step.
+      const { error } = field === 'is_active'
+        ? await supabase.rpc('admin_set_restaurants_hidden' as never, { p_ids: chunk, p_hidden: !value } as never)
+        : await supabase.from('restaurants').update({ [field]: value } as never).in('id', chunk);
       if (!error) updated += chunk.length;
     }
 

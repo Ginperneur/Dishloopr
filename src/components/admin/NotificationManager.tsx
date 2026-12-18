@@ -32,7 +32,7 @@ export function NotificationManager() {
     setLoading(true);
     let query = supabase
       .from('notification_queue')
-      .select('*, profile:profiles(name, email), restaurant:restaurants(name)')
+      .select('*, restaurant:restaurants(name)')
       .order('created_at', { ascending: false })
       .limit(100);
 
@@ -40,7 +40,15 @@ export function NotificationManager() {
     if (filter === 'sent') query = query.not('sent_at', 'is', null);
 
     const { data, error } = await query;
-    if (!error) setQueue((data || []) as unknown as QueueItem[]);
+    if (error) toast.error(error.message);
+    else {
+      // notification_queue has no foreign key to profiles (user_id points at auth.users), so join here.
+      const rows = (data || []) as unknown as QueueItem[];
+      const ids = [...new Set(rows.map(r => r.user_id))];
+      const { data: profiles } = ids.length ? await supabase.from('profiles').select('id, name, email').in('id', ids) : { data: [] };
+      const byId = new Map((profiles ?? []).map(p => [p.id, p]));
+      setQueue(rows.map(r => ({ ...r, profile: byId.get(r.user_id) })));
+    }
 
     // Stats
     const [{ count: total }, { count: pending }, { count: sent }] = await Promise.all([
