@@ -159,11 +159,13 @@ serve(async (req) => {
         const { error: claimError } = await supabaseAdmin
           .from("restaurant_claims")
           .update({
-            status: "pending_admin_review",
+            // 'pending' with a stamped proof is how every claim waits for review (see isClaimInReview);
+            // the table's status check has no 'pending_admin_review', so that value failed every paid claim.
+            status: "pending",
             verification_method: "micro_payment",
             verification_completed_at: new Date().toISOString(),
             verification_proof: {
-              method: "micro_payment", stripe_session_id: session.id, payment_intent: session.payment_intent,
+              method: "micro_payment", submitted_at: new Date().toISOString(), stripe_session_id: session.id, payment_intent: session.payment_intent,
               name_match: nameMatches, payer_name: payerName, restaurant_name: restaurantName, already_owned: alreadyOwned,
             },
             admin_notes: `Betaling van €1 ontvangen. Naam op de betaling: "${payerName}". Restaurant: "${restaurantName}". `

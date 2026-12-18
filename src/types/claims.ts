@@ -7,6 +7,13 @@ export type ManagerRole = 'viewer' | 'editor' | 'finance' | 'primary_owner';
 
 export type ClaimStatus = 'pending' | 'email_verified' | 'phone_verified' | 'verified' | 'rejected' | 'superseded' | 'pending_admin_review';
 
+/** Submitted and waiting for an admin. verify-claim and stripe-webhook keep such claims on status 'pending'
+ * (the only open statuses the table allows) and stamp the proof when the owner hands in evidence. */
+export const isClaimInReview = (claim: { status: string; verification_proof?: unknown }) => {
+  const proof = (claim.verification_proof ?? {}) as Record<string, unknown>;
+  return claim.status === 'pending' && Boolean(proof.submitted_at || proof.submitted_for_review_at);
+};
+
 export interface RestaurantClaim {
   id: string;
   restaurant_id: string;

@@ -145,7 +145,7 @@ import { PackagesSummary } from '@/components/owner/PackagesSummary';
 import { AccountSettings } from '@/components/owner/AccountSettings';
 import { useMarketInsights } from '@/hooks/useMarketInsights';
 import { useRestaurantDishes } from '@/hooks/useRestaurantDishes';
-import { type ClaimPermissions } from '@/types/claims';
+import { type ClaimPermissions, isClaimInReview } from '@/types/claims';
 import { PendingClaimCodes } from '@/components/claims/PendingClaimCodes';
 import { OWNER_TABS, resolveOwnerTab, type OwnerTab } from '@/lib/ownerTabs';
 import { pageTasks, type PageTask } from '@/lib/pageScore';
@@ -231,7 +231,7 @@ export default function OwnerDashboard() {
     ? userClaims.find(c => c.restaurant_id === selectedRestaurant.id && !['superseded', 'rejected'].includes(c.status))
     : undefined;
   const activeClaimId = activeClaim?.id;
-  const isPendingAdminReview = activeClaim?.status === 'pending_admin_review';
+  const isPendingAdminReview = activeClaim ? isClaimInReview(activeClaim) : false;
 
   useEffect(() => {
     document.title = 'Owner dashboard | Dishloopr';
@@ -583,7 +583,7 @@ export default function OwnerDashboard() {
                         <p className="text-sm font-medium">{isPendingAdminReview ? 'In afwachting van controle' : 'Beperkte toegang'}</p>
                         <p className="text-xs text-muted-foreground">
                           {isPendingAdminReview
-                            ? 'We hebben je aanvraag ontvangen en controleren hem meestal binnen 1 werkdag.'
+                            ? 'We hebben je aanvraag ontvangen en controleren hem binnen 2 werkdagen.'
                             : 'Verifieer dat je de eigenaar bent, dan kun je alles op je pagina zelf aanpassen.'}
                         </p>
                       </div>

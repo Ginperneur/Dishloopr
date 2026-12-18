@@ -27,12 +27,16 @@ async function open(page: Page, path: string) {
   await page.goto(path);
 }
 
-const claimRestaurant = () => api(`/rest/v1/restaurants?id=eq.${restaurant.id}`, { method: 'PATCH', body: JSON.stringify({ claimed_by_owner_id: userId, claim_status: 'claimed_unverified' }) });
+// Owner of an unverified restaurant without a submitted claim.
+async function claimRestaurant() {
+  await api(`/rest/v1/restaurants?id=eq.${restaurant.id}`, { method: 'PATCH', body: JSON.stringify({ claimed_by_owner_id: userId, claim_status: 'claimed_unverified' }) });
+  await api(`/rest/v1/restaurant_claims?user_id=eq.${userId}`, { method: 'DELETE' });
+}
 
 test.beforeAll(async () => {
   userId = (await api('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password, email_confirm: true }) })).id;
   [restaurant] = await api('/rest/v1/restaurants?select=id,name,claim_status&is_active=eq.true&claimed_by_owner_id=is.null&order=id&limit=1');
-  await api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: restaurant.id, user_id: userId, status: 'pending', verification_method: 'manual_proof' }) });
+  await api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: restaurant.id, user_id: userId, status: 'pending', verification_method: 'manual_proof', verification_proof: { method: 'manual_proof', submitted_at: new Date().toISOString() } }) });
   const res = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
   session = await res.json();
   if (!res.ok) throw new Error('Inloggen mislukt');
@@ -76,3 +80,25 @@ for (const [label, path] of [['Voeg restaurant toe', '/add-restaurant'], ['Open 
     await expect(page).toHaveURL(new RegExp(path + '$'));
   });
 }
+
+test('€1-betaling: de webhook-update past in de tabel en de eigenaar ziet "in afwachting"', async ({ page }) => {
+  await claimRestaurant();
+  // Owner picked the payment method but has not paid yet: nothing is in review.
+  const [claim] = await api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: restaurant.id, user_id: userId, status: 'pending', verification_method: 'micro_payment' }) });
+  await open(page, '/owner-dashboard');
+  await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toHaveCount(0);
+
+  // The old webhook status breaks the table's status check, so every paid claim failed.
+  await expect(api(`/rest/v1/restaurant_claims?id=eq.${claim.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'pending_admin_review' }) })).rejects.toThrow(/restaurant_claims_status_check/);
+  // Same update as stripe-webhook now sends.
+  const ts = new Date().toISOString();
+  await api(`/rest/v1/restaurant_claims?id=eq.${claim.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'pending', verification_method: 'micro_payment', verification_completed_at: ts, verification_proof: { method: 'micro_payment', submitted_at: ts, stripe_session_id: 'cs_test_proef' } }) });
+
+  await page.reload();
+  await expect(page.getByText('In afwachting van controle')).toBeVisible();
+  await expect(page.getByText(/controleren hem binnen 2 werkdagen/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/eigenaar/betaling-in-afwachting.png' });
+});
