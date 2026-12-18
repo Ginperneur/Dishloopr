@@ -666,6 +666,13 @@
       "when": 1797400335681,
       "tag": "0097_record_search_restaurants_definition",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797622790182,
+      "tag": "0098_restaurant_positions_city_scan",
+      "breakpoints": true
     }
   ]
 }
