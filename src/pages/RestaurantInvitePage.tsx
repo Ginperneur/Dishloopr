@@ -18,7 +18,8 @@ type Position = { page_slug: string; dish_name: string; position: number; total:
 type Invite = {
   hidden: boolean;
   restaurant: { id: string; name: string; slug: string; address: string | null; city: string | null; photo: string | null; claimed: boolean };
-  positions: Position[];
+  // null: restaurant_positions failed (it can hit the statement timeout); the rest of the invite still shows.
+  positions: Position[] | null;
   missing: { key: string; label: string }[];
 };
 
@@ -47,7 +48,6 @@ async function loadInvite(slug: string): Promise<Invite | null> {
     supabase.rpc('restaurant_positions', { p_slug: slug }),
   ]);
   if (dishes.error) throw dishes.error;
-  if (positions.error) throw positions.error;
   return {
     hidden: false,
     restaurant: {
@@ -56,7 +56,7 @@ async function loadInvite(slug: string): Promise<Invite | null> {
     },
     // Only pages where the restaurant is in the first ten results; the function returns every page
     // (best first) for the Uitgelicht page picker.
-    positions: (positions.data ?? []).filter(p => p.position <= 10).slice(0, 10),
+    positions: positions.error ? null : (positions.data ?? []).filter(p => p.position <= 10).slice(0, 10),
     missing: missingItems({ dishPrices: (dishes.data ?? []).map(d => d.price), opening_hours: r.opening_hours,
       images: r.images, ambience_tags: r.ambience_tags, parking_info: r.parking_info }),
   };
@@ -138,6 +138,8 @@ export default function RestaurantInvitePage() {
           <Box title="Hier word je gevonden">
             {hidden ? (
               <p className="pad">Er zijn nog geen actuele posities. Voeg na verificatie je menu toe.</p>
+            ) : data.positions === null ? (
+              <p className="pad">Je posities zijn nu niet beschikbaar. Probeer het later opnieuw.</p>
             ) : data.positions.length === 0 ? (
               <p className="pad">Je staat nog niet in de eerste tien resultaten van een gerechtpagina.</p>
             ) : (
