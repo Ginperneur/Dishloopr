@@ -23,18 +23,6 @@ interface UseClaimVerificationResult {
   // Complete verification
   completeVerification: (claimId: string, proof: Record<string, unknown>) => Promise<boolean>;
   
-  // Get DNS verification details
-  getDnsVerificationDetails: (restaurantId: string) => Promise<{ txtRecord: string; domain: string } | null>;
-  
-  // Get HTML verification details
-  getHtmlVerificationDetails: (restaurantId: string) => Promise<{ fileName: string; fileContent: string } | null>;
-  
-  // Verify DNS record
-  verifyDnsRecord: (claimId: string, domain: string) => Promise<boolean>;
-  
-  // Verify HTML file
-  verifyHtmlFile: (claimId: string, url: string) => Promise<boolean>;
-  
   // Reset state
   reset: () => void;
 }
@@ -227,90 +215,6 @@ export function useClaimVerification(): UseClaimVerificationResult {
     }
   }, [user]);
 
-  const getDnsVerificationDetails = useCallback(async (
-    restaurantId: string
-  ): Promise<{ txtRecord: string; domain: string } | null> => {
-    if (!user) return null;
-
-    try {
-      // Get restaurant website
-      const { data: restaurant } = await supabase
-        .from('restaurants')
-        .select('website_url')
-        .eq('id', restaurantId)
-        .single();
-
-      if (!restaurant?.website_url) return null;
-
-      // Extract domain from URL
-      const url = new URL(restaurant.website_url);
-      const domain = url.hostname;
-
-      // Generate unique verification code
-      const verificationCode = `dishloopr-verify=${user.id.slice(0, 8)}`;
-
-      setState(prev => ({
-        ...prev,
-        verificationData: { domain, txtRecord: verificationCode },
-      }));
-
-      return { txtRecord: verificationCode, domain };
-    } catch (error) {
-      console.error('Error getting DNS verification details:', error);
-      return null;
-    }
-  }, [user]);
-
-  const getHtmlVerificationDetails = useCallback(async (
-    restaurantId: string
-  ): Promise<{ fileName: string; fileContent: string } | null> => {
-    if (!user) return null;
-
-    try {
-      const fileName = `dishloopr-${user.id.slice(0, 8)}.html`;
-      const fileContent = `<!-- Dishloopr Verification -->\n<meta name="dishloopr-site-verification" content="${user.id}" />`;
-
-      setState(prev => ({
-        ...prev,
-        verificationData: { fileName, fileContent },
-      }));
-
-      return { fileName, fileContent };
-    } catch (error) {
-      console.error('Error getting HTML verification details:', error);
-      return null;
-    }
-  }, [user]);
-
-  const verifyDnsRecord = useCallback(async (
-    claimId: string, 
-    domain: string
-  ): Promise<boolean> => {
-    // In production, this would call an edge function to verify DNS
-    // For now, we'll simulate verification
-    toast.info('DNS verificatie wordt gecontroleerd...');
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // For demo purposes, always succeed
-    return completeVerification(claimId, { method: 'dns_txt', domain });
-  }, [completeVerification]);
-
-  const verifyHtmlFile = useCallback(async (
-    claimId: string, 
-    url: string
-  ): Promise<boolean> => {
-    // In production, this would call an edge function to verify HTML file
-    toast.info('HTML bestand wordt gecontroleerd...');
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // For demo purposes, always succeed
-    return completeVerification(claimId, { method: 'html_file', url });
-  }, [completeVerification]);
-
   const reset = useCallback(() => {
     setState({
       isVerifying: false,
@@ -325,10 +229,6 @@ export function useClaimVerification(): UseClaimVerificationResult {
     requiresVerification,
     startVerification,
     completeVerification,
-    getDnsVerificationDetails,
-    getHtmlVerificationDetails,
-    verifyDnsRecord,
-    verifyHtmlFile,
     reset,
   };
 }

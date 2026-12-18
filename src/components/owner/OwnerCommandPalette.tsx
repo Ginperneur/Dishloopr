@@ -144,14 +144,14 @@ export function OwnerCommandPalette({
           )}
           <CommandItem
             value="add-restaurant"
-            onSelect={() => run(() => navigate('/restaurant-toevoegen'))}
+            onSelect={() => run(() => navigate('/add-restaurant'))}
           >
             <Plus className="mr-2 h-4 w-4" />
             <span>Voeg restaurant toe</span>
           </CommandItem>
           <CommandItem
             value="search-public"
-            onSelect={() => run(() => navigate('/zoeken'))}
+            onSelect={() => run(() => navigate('/search'))}
           >
             <Search className="mr-2 h-4 w-4" />
             <span>Open zoekpagina</span>

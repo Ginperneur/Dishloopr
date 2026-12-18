@@ -1,0 +1,78 @@
+import { test, expect, type Page } from '@playwright/test';
+import { randomBytes, randomUUID } from 'node:crypto';
+
+// One throwaway owner per run: a manual claim first, then an unverified claimed restaurant.
+const { TEST_SUPABASE_URL: url = '', TEST_SUPABASE_ANON_KEY: anon = '', TEST_SUPABASE_SERVICE_KEY: service = '' } = process.env;
+const ref = new URL(url).hostname.split('.')[0];
+const email = `eigenaar-proef-${randomUUID().slice(0, 8)}@test.example`;
+const password = randomBytes(18).toString('base64url');
+let userId = '', session: unknown, restaurant: { id: string; name: string; claim_status: string | null };
+
+async function api(path: string, init: RequestInit = {}) {
+  const res = await fetch(url + path, { ...init, headers: { apikey: service, authorization: `Bearer ${service}`, 'content-type': 'application/json', prefer: 'return=representation', ...init.headers } });
+  const body = res.status === 204 ? null : await res.json();
+  if (!res.ok) throw new Error(`${path}: ${res.status} ${JSON.stringify(body)}`);
+  return body;
+}
+
+async function open(page: Page, path: string) {
+  await page.addInitScript(([key, value]) => {
+    localStorage.setItem(key, value);
+    localStorage.setItem('dl_cookie_consent_v1', 'necessary');
+    localStorage.setItem('dl_cookie_consent_v1_date', new Date().toISOString());
+    const id = JSON.parse(value).user.id;
+    localStorage.setItem('dishloopr.owner-tour.' + id, 'done');
+    localStorage.setItem('onboarding-shown-' + id, 'true');
+  }, [`sb-${ref}-auth-token`, JSON.stringify(session)]);
+  await page.goto(path);
+}
+
+const claimRestaurant = () => api(`/rest/v1/restaurants?id=eq.${restaurant.id}`, { method: 'PATCH', body: JSON.stringify({ claimed_by_owner_id: userId, claim_status: 'claimed_unverified' }) });
+
+test.beforeAll(async () => {
+  userId = (await api('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password, email_confirm: true }) })).id;
+  [restaurant] = await api('/rest/v1/restaurants?select=id,name,claim_status&is_active=eq.true&claimed_by_owner_id=is.null&order=id&limit=1');
+  await api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: restaurant.id, user_id: userId, status: 'pending', verification_method: 'manual_proof' }) });
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
+  session = await res.json();
+  if (!res.ok) throw new Error('Inloggen mislukt');
+});
+
+test.afterAll(async () => {
+  if (restaurant) await api(`/rest/v1/restaurants?id=eq.${restaurant.id}`, { method: 'PATCH', body: JSON.stringify({ claimed_by_owner_id: null, claim_status: restaurant.claim_status }) });
+  if (userId) {
+    await api(`/rest/v1/restaurant_claims?user_id=eq.${userId}`, { method: 'DELETE' });
+    await api(`/auth/v1/admin/users/${userId}`, { method: 'DELETE' });
+  }
+});
+
+test('handmatige claim toont status in plaats van een leeg dashboard', async ({ page }) => {
+  await open(page, '/owner-dashboard');
+  await expect(page.getByRole('heading', { name: 'Claim in behandeling' })).toBeVisible();
+  await expect(page.getByText(restaurant.name)).toBeVisible();
+  await expect(page.getByText(/binnen 2 werkdagen/)).toBeVisible();
+  await expect(page.getByText('Geen restaurants gevonden')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/eigenaar/claim-in-behandeling.png', fullPage: true });
+});
+
+test('verificatiedialoog zonder nepmethoden en zonder verrekenbelofte', async ({ page }) => {
+  await claimRestaurant();
+  await open(page, '/owner-dashboard');
+  await page.getByRole('button', { name: 'Verifieer', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Micro-betaling')).toBeVisible();
+  await expect(dialog).not.toContainText(/DNS|HTML|verrekend|Snelst/);
+  await expect(dialog.getByText('Betaal €1 via Stripe. Daarna controleren wij je aanvraag.')).toBeVisible();
+  await page.screenshot({ path: 'test-results/eigenaar/verificatiedialoog.png' });
+});
+
+for (const [label, path] of [['Voeg restaurant toe', '/add-restaurant'], ['Open zoekpagina', '/search']] as const) {
+  test(`Snel zoeken: ${label} gaat naar ${path}`, async ({ page }) => {
+    await claimRestaurant();
+    await open(page, '/owner-dashboard');
+    await expect(page.getByRole('button', { name: 'Verifieer', exact: true })).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.getByRole('option', { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(path + '$'));
+  });
+}

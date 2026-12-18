@@ -414,15 +414,16 @@ export default function OwnerDashboard() {
           noindex
         />
         <div className="container py-16 text-center">
-          <PendingClaimCodes />
-          <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-          <h1 className="text-2xl font-bold mb-2">Geen restaurants gevonden</h1>
-          <p className="text-muted-foreground mb-6">
-            Je hebt nog geen restaurants geclaimd. Claim je restaurant om toegang te krijgen tot het dashboard.
-          </p>
-          <Button asChild>
-            <Link to="/claim">Claim je restaurant</Link>
-          </Button>
+          <PendingClaimCodes fallback={<>
+            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h1 className="text-2xl font-bold mb-2">Geen restaurants gevonden</h1>
+            <p className="text-muted-foreground mb-6">
+              Je hebt nog geen restaurants geclaimd. Claim je restaurant om toegang te krijgen tot het dashboard.
+            </p>
+            <Button asChild>
+              <Link to="/claim">Claim je restaurant</Link>
+            </Button>
+          </>} />
         </div>
       </Layout>
     );
