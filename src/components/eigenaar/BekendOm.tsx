@@ -1,6 +1,6 @@
 // "Bekend om" and "Voorgesteld gerecht" boxes of the owner mockup on real restaurant_dishes rows.
-// The database allows one signature dish per restaurant (unique index uniq_signature_per_restaurant),
-// so a second star swaps after confirmation, for free and Pro alike.
+// One dish free, five with Pro (trigger enforce_signature_dish_limit). With one dish a second star
+// swaps after confirmation; Pro at five removes a star first.
 import { useState } from 'react';
 import { ArrowRight, Check, Star } from 'lucide-react';
 import { toast } from 'sonner';
@@ -9,8 +9,6 @@ import { useRestaurantDishes } from '@/hooks/useRestaurantDishes';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { B, Box, Tag } from './ui';
 
-const LIMIT = 1;
-
 export function BekendOm({ restaurantId, isPro, onMore }: { restaurantId: string; isPro: boolean; onMore: () => void }) {
   const { dishes, verifyDish, rejectDish, refetch, loading } = useRestaurantDishes({ restaurantId });
   const [swap, setSwap] = useState<{ id: string; name: string } | null>(null);
@@ -18,32 +16,41 @@ export function BekendOm({ restaurantId, isPro, onMore }: { restaurantId: string
   const confirmed = dishes.filter(d => (d.status === 'verified_by_owner' || d.status === 'approved_by_admin') && d.dish?.name);
   const suggested = dishes.filter(d => d.status === 'suggested' && d.dish?.name);
   const starred = confirmed.filter(d => (d as { is_signature?: boolean }).is_signature);
+  const limit = isPro ? 5 : 1;
 
   const set = async (id: string, on: boolean) => {
     setBusy(true);
-    if (on && starred.length) {
+    if (on && limit === 1 && starred.length) {
       const { error } = await supabase.from('restaurant_dishes').update({ is_signature: false }).eq('restaurant_id', restaurantId).eq('is_signature', true);
       if (error) { setBusy(false); toast.error('Je keuze is niet opgeslagen. Probeer het opnieuw.'); return; }
     }
     const { error } = await supabase.from('restaurant_dishes').update({ is_signature: on }).eq('id', id);
     setBusy(false);
     setSwap(null);
-    if (error) { toast.error('Je keuze is niet opgeslagen. Probeer het opnieuw.'); return; }
+    if (error) {
+      const max = /signature_limit:(\d+)/.exec(error.message)?.[1];
+      toast.error(max ? `Je kunt ${max === '1' ? 'één gerecht' : `${max} gerechten`} kiezen. Haal eerst een ster weg.` : 'Je keuze is niet opgeslagen. Probeer het opnieuw.');
+      refetch();
+      return;
+    }
     const name = confirmed.find(d => d.id === id)?.dish?.name;
     toast.success(!on ? 'Keuze verwijderd' : swap ? 'Gerecht vervangen' : `${name} staat nu onder Bekend om`);
     refetch();
   };
   const star = (id: string, name: string, on: boolean) => {
     if (on) return set(id, false);
-    if (starred.length >= LIMIT) return setSwap({ id, name });
+    if (starred.length >= limit) {
+      if (limit === 1) return setSwap({ id, name });
+      return toast.info(`Je hebt al ${limit} gerechten onder Bekend om. Haal eerst een ster weg.`);
+    }
     return set(id, true);
   };
 
   return (
     <>
-      <Box title="Bekend om" extra={<Tag t="warm"><Star />{starred.length} van {LIMIT}</Tag>}>
+      <Box title="Bekend om" extra={<Tag t="warm"><Star />{starred.length} van {limit}</Tag>}>
         <div className="inner">
-          <p>Tik op de ster bij het gerecht waarvoor gasten bij je komen.</p>
+          <p>{limit === 1 ? 'Tik op de ster bij het gerecht waarvoor gasten bij je komen.' : `Tik op de ster bij de gerechten waarvoor gasten bij je komen, tot ${limit}.`}</p>
           {loading ? <p role="status">Gerechten laden</p> : confirmed.length === 0 ? (
             <p>Nog geen bevestigde gerechten. Voeg je menu toe of bevestig een voorgesteld gerecht.</p>
           ) : (
