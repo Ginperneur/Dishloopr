@@ -146,7 +146,7 @@ export default function OwnerDashboard() {
   const [searchParams] = useSearchParams();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
-  const { refreshStatus: refreshProStatus, restore } = useOwnerProCheckout();
+  const { refreshStatus: refreshProStatus, restore, openPortal } = useOwnerProCheckout();
   const web = sellsWebPackages();
   const { restaurants, selectedRestaurant, setSelectedRestaurant, reviews, analytics, loading, failed, reload, respondToReview, cityName } = useOwnerDashboard();
   const { getPermissions, userClaims, refetch: refreshClaims } = useRestaurantClaims();
@@ -805,7 +805,11 @@ export default function OwnerDashboard() {
         <EventsCalendarView restaurantId={r.id} />
       </>);
       case 'rapport': return <PaidPlacementReport restaurantId={r.id} />;
-      case 'pro': return isPro || !web ? <ProSubscriptionCard /> : <UpgradeToProCard restaurantId={r.id} />;
+      // Not Pro: the buy card (Stripe on the web, App Store or Google Play in the apps).
+      // Pro in the apps: manage it in the store; the Stripe card only knows web subscriptions.
+      case 'pro': return !isPro ? <UpgradeToProCard restaurantId={r.id} />
+        : web ? <ProSubscriptionCard />
+        : <B onClick={openPortal}>Abonnement beheren</B>;
       case 'tag-aanvraag': return <TagRequestForm restaurantId={r.id} />;
       case 'collecties': return verified(<OwnerCollectionStatus restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} onGo={(id: string) => go(resolveKey(id))} />);
     }

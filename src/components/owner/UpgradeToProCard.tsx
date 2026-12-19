@@ -50,7 +50,7 @@ export function UpgradeToProCard({ restaurantId }: { restaurantId: string }) {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Button
                 className="flex-1 sm:flex-none"
                 onClick={() => startCheckout('monthly')}
