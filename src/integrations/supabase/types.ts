@@ -9002,6 +9002,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_team_invites: { Args: Record<PropertyKey, never>; Returns: number }
       admin_apply_restaurant_categorization: {
         Args: { _data: Json }
         Returns: number
@@ -9523,6 +9524,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      has_owner_access: {
+        Args: { _restaurant_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_restaurant_access: {
         Args: {
           _min_role?: Database["public"]["Enums"]["manager_role"]
@@ -9555,6 +9560,10 @@ export type Database = {
       is_moderator_or_admin: { Args: { _user_id: string }; Returns: boolean }
       is_owner_pro: { Args: { _user_id: string }; Returns: boolean }
       is_primary_owner: {
+        Args: { _restaurant_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_team_member: {
         Args: { _restaurant_id: string; _user_id: string }
         Returns: boolean
       }

@@ -680,6 +680,13 @@
       "when": 1797676613202,
       "tag": "0099_signature_dish_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797683473229,
+      "tag": "0100_team_access",
+      "breakpoints": true
     }
   ]
 }
