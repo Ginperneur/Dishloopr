@@ -96,7 +96,24 @@ export interface ClaimPermissions {
   canViewTagPerformance: boolean;
   canViewCompetitiveData: boolean;
   isVerifiedOwner: boolean;
+  /** Accepted team member of a Pro restaurant: content rights, no payments, team or Pro. */
+  isTeamMember?: boolean;
 }
+
+export const TEAM_MEMBER_PERMISSIONS: ClaimPermissions = {
+  canViewPublicData: true,
+  canViewRestrictedDashboard: true,
+  canProposeEdits: true,
+  canPublishEdits: true,
+  canReplyToReviews: true,
+  canPurchaseListings: false,
+  canInviteManagers: false,
+  canViewDishAnalytics: true,
+  canViewTagPerformance: true,
+  canViewCompetitiveData: true,
+  isVerifiedOwner: true,
+  isTeamMember: true,
+};
 
 export function getClaimPermissions(claimStatus: RestaurantClaimStatus, userRole?: ManagerRole): ClaimPermissions {
   const basePermissions: ClaimPermissions = {

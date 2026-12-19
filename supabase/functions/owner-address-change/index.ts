@@ -37,10 +37,10 @@ Deno.serve(async (req) => {
 
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const [{ data: owns }, { data: isAdmin }] = await Promise.all([
-      db.rpc("is_verified_owner", { _user_id: user.id, _restaurant_id: restaurant_id }),
+      db.rpc("has_owner_access", { _user_id: user.id, _restaurant_id: restaurant_id }),
       db.rpc("has_role", { _user_id: user.id, _role: "admin" }),
     ]);
-    if (owns !== true && isAdmin !== true) return json({ error: "Alleen de geverifieerde eigenaar kan het adres wijzigen" }, 403);
+    if (owns !== true && isAdmin !== true) return json({ error: "Alleen de eigenaar of een teamlid kan het adres wijzigen" }, 403);
 
     const { data: r } = await db.from("restaurants").select("id, name, address, city_id, geo_lat, geo_lng").eq("id", restaurant_id).single();
     if (!r) return json({ error: "Restaurant niet gevonden" }, 404);

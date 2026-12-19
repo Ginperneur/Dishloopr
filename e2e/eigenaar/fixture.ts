@@ -81,3 +81,18 @@ export async function open(page: Page, o: Owner, path: string, opts: { dark?: bo
   }, [`sb-${ref}-auth-token`, JSON.stringify(o.session), opts.dark ? '1' : ''] as const);
   await page.goto(path);
 }
+
+/** A signed-in account without restaurants (a colleague to invite), with a confirmed email. */
+export async function colleague(name = 'Daan Kramer'): Promise<Owner & { email: string }> {
+  const me = await user(name);
+  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email: me.email, password: me.password }) });
+  const session = await res.json();
+  if (!res.ok) throw new Error('Inloggen mislukt');
+  return {
+    userId: me.id, email: me.email, session, restaurants: [],
+    teardown: async () => {
+      await api(`/rest/v1/restaurant_team_members?invited_email=eq.${encodeURIComponent(me.email)}`, { method: 'DELETE' });
+      await api(`/auth/v1/admin/users/${me.id}`, { method: 'DELETE' });
+    },
+  };
+}

@@ -4,6 +4,7 @@ import { template as eventReport } from './event-report.tsx'
 import { template as foundingReport } from './founding-report.tsx'
 import { template as promoAuction } from './promo-auction.tsx'
 import { template as adminDigest } from './admin-digest.tsx'
+import { template as teamInvite } from './team-invite.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -28,4 +29,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'founding-report': foundingReport,
   'promo-auction': promoAuction,
   'admin-digest': adminDigest,
+  'team-invite': teamInvite,
 }

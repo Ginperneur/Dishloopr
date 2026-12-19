@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
     const { data: hasAccess } = await admin.rpc('has_restaurant_access', {
       _user_id: user.id, _restaurant_id: restaurantId, _min_role: 'viewer',
     });
-    if (!hasAccess) {
+    const { data: team } = hasAccess ? { data: false } : await admin.rpc('is_team_member', { _user_id: user.id, _restaurant_id: restaurantId });
+    if (!hasAccess && team !== true) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
