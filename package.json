@@ -92,6 +92,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@apple/app-store-server-library": "3.1.0",
     "@capacitor/android": "^8.0.0",
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.0.0",
