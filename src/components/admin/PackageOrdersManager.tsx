@@ -152,7 +152,7 @@ export function PackageOrdersManager() {
       <Card>
         <CardHeader>
           <CardTitle>Uitgelicht en Menuservice</CardTitle>
-          <CardDescription>Bestellingen komen binnen via Stripe. Max. 5 Uitgelicht-plekken per gerechtpagina. Gekocht tot en met 5 januari 2027 geeft de Founding Partner-status.</CardDescription>
+          <CardDescription>Bestellingen komen binnen via Stripe. Max. 5 Uitgelicht-plekken per gerechtpagina. Gekocht vóór 5 januari 2027 geeft de Founding Partner-status.</CardDescription>
         </CardHeader>
         <CardContent>
           {sorted.length === 0 ? (

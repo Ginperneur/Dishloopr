@@ -27,10 +27,6 @@ export const PAID: Key[] = ['uit', 'top', 'groei', 'dominant', 'collectie', 'sta
 /** Prices that depend on the page, shown as "Vanaf" (mockup `basePrice`). */
 export const BASE: Key[] = ['uit', 'top', 'groei', 'dominant', 'collectie'];
 
-// ponytail: the extra-tag price lives only in create-tag-checkout (unit_amount 500) and TagManager;
-// move it into paidPricing.ts when that shared file is next edited.
-export const TAG_CENTS = 500;
-
 /** Starting price per product in cents excl. btw; null means the price follows a bid (promo_market_status). */
 export const START_CENTS: Record<Key, number | null> = {
   gratis: 0,
@@ -43,7 +39,7 @@ export const START_CENTS: Record<Key, number | null> = {
   stad: PRICES.spotlightWeek,
   nieuws: PRICES.newsletterPer1000,
   event: PRICES.event,
-  tags: TAG_CENTS,
+  tags: PRICES.tag,
   vraag: null,
   menu: PRICES.menuMonth,
 };

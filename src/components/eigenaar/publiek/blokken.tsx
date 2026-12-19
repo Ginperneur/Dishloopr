@@ -38,7 +38,7 @@ export function FoundingBlock() {
       <div>
         <b>Founding Partner</b>
         <p>
-          Koop Uitgelicht tot en met 5 januari 2027 bij een looptijd van minimaal {FOUNDING_MIN_MONTHS} maanden. Je betaalt
+          Koop Uitgelicht vóór 5 januari 2027 bij een looptijd van minimaal {FOUNDING_MIN_MONTHS} maanden. Je betaalt
           dan {euroCents(PRICES.uitgelicht.founding)} per maand of {euroCents(PRICES.uitgelicht.foundingYear)} per jaar, excl. btw,
           tot en met 31 december 2027. In die periode valt je plek buiten de veiling. Je houdt de status Founding Partner.
         </p>

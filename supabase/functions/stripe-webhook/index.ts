@@ -139,23 +139,30 @@ serve(async (req) => {
 
         const restaurantName = restaurant?.name?.toLowerCase().trim() || "";
 
-        // Get payer name from Stripe session
-        let payerName = "";
-        if (session.customer_details?.name) {
-          payerName = session.customer_details.name.toLowerCase().trim();
-        } else if (session.customer) {
-          const customer = await stripe.customers.retrieve(session.customer as string);
-          if (customer && !customer.deleted && customer.name) {
-            payerName = customer.name.toLowerCase().trim();
+        // The bank account that paid: iDEAL and Bancontact report the holder's name as the bank knows it.
+        // The checkout allows only those two, so the admin can match the account with the business.
+        let bank: { type: string; holder: string; iban_last4: string | null; bank: string | null } | null = null;
+        if (session.payment_intent) {
+          const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string, { expand: ["latest_charge"] });
+          const details = (pi.latest_charge as Stripe.Charge | null)?.payment_method_details;
+          const b = details?.ideal ?? details?.bancontact;
+          if (details && b) {
+            bank = {
+              type: details.type,
+              holder: (b.verified_name ?? "").trim(),
+              iban_last4: b.iban_last4 ?? null,
+              bank: ("bank" in b ? b.bank : null) ?? ("bank_name" in b ? b.bank_name : null) ?? null,
+            };
           }
         }
+        const holder = bank?.holder.toLowerCase() ?? "";
 
-        logStep("Name matching", { hasPayerName: payerName.length > 0, restaurantName });
+        logStep("Bank account", { type: bank?.type ?? null, hasHolder: holder.length > 0 });
 
-        // The payer types this name on the Stripe page, so it proves nothing on its own: a match is
-        // only a hint for the admin. Every micro-payment claim waits for admin review; nothing is
-        // granted automatically (no verified status, owner role, manager row or credit here).
-        const nameMatches = restaurantName.length >= 3 && payerName.length > 0 && payerName.includes(restaurantName);
+        // A match is only a hint for the admin: the business may trade under another name than its
+        // bank account. Every micro-payment claim waits for admin review; nothing is granted
+        // automatically (no verified status, owner role, manager row or credit here).
+        const nameMatches = restaurantName.length >= 3 && holder.length > 0 && (holder.includes(restaurantName) || restaurantName.includes(holder));
         const { error: claimError } = await supabaseAdmin
           .from("restaurant_claims")
           .update({
@@ -166,10 +173,13 @@ serve(async (req) => {
             verification_completed_at: new Date().toISOString(),
             verification_proof: {
               method: "micro_payment", submitted_at: new Date().toISOString(), stripe_session_id: session.id, payment_intent: session.payment_intent,
-              name_match: nameMatches, payer_name: payerName, restaurant_name: restaurantName, already_owned: alreadyOwned,
+              bank, name_match: nameMatches, restaurant_name: restaurantName, already_owned: alreadyOwned,
             },
-            admin_notes: `Betaling van €1 ontvangen. Naam op de betaling: "${payerName}". Restaurant: "${restaurantName}". `
-              + (nameMatches ? "De namen komen overeen, maar die naam typt de betaler zelf: controleer het eigendom." : "De namen komen niet overeen.")
+            admin_notes: (bank
+              ? `€1 betaald via ${bank.type === "ideal" ? "iDEAL" : "Bancontact"}${bank.bank ? ` (${bank.bank})` : ""}${bank.iban_last4 ? `, rekening eindigend op ${bank.iban_last4}` : ""}. Rekeninghouder volgens de bank: "${bank.holder || "onbekend"}". `
+              : "€1 betaald, maar Stripe gaf geen bankgegevens. ")
+              + `Restaurant: "${restaurantName}". `
+              + (nameMatches ? "De namen komen overeen." : "Vergelijk de rekeninghouder met het KvK-uittreksel of de bedrijfsnaam.")
               + (alreadyOwned ? " Let op: dit restaurant heeft al een geverifieerde eigenaar." : ""),
           })
           .eq("id", claimId);

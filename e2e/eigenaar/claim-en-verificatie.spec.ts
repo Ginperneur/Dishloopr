@@ -59,14 +59,15 @@ test('handmatige claim toont status in plaats van een leeg dashboard', async ({ 
   await page.screenshot({ path: 'test-results/eigenaar/claim-in-behandeling.png', fullPage: true });
 });
 
-test('Verifieer je restaurant opent de claimpagina met alleen code en bewijsstuk', async ({ page }) => {
+test('Verifieer je restaurant opent de claimpagina met code, bewijsstuk en €1 via de bank', async ({ page }) => {
   await claimRestaurant();
   await open(page, '/eigenaar/vandaag');
   await page.getByRole('button', { name: 'Verifieer je restaurant' }).first().click();
   await expect(page).toHaveURL(/\/claim\/[^/]+$/);
   await expect(page.getByRole('heading', { name: 'Bevestig je toegang' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: /Upload een bewijsstuk/ })).toBeVisible();
-  await expect(page.locator('main')).not.toContainText(/Google|DNS|HTML|Micro-betaling|€ ?1\b|verrekend/);
+  await expect(page.getByRole('button', { name: /Betaal €1 met je zakelijke rekening/ })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/Google|DNS|HTML|Micro-betaling|verrekend/);
   await page.screenshot({ path: 'test-results/eigenaar/verificatie-methodekeuze.png' });
 });
 

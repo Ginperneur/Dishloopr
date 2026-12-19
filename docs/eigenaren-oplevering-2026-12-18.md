@@ -140,7 +140,7 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 
 | Blokkade | Wat ontbreekt | Risico | Herhalen |
 |---|---|---|---|
-| Stripe (F140-F143, F146, F159, A018) | Een gerechtpagina met 10 of meer restaurants in het testproject | Op 19-12-2026 met Stripe-testsleutels doorlopen en geslaagd: tag, Menuservice, evenement, Stadsspotlight, nieuwsbrief, Owner Pro, Facturen en opzeggen in het portaal (e2e/eigenaar/stripe-test.spec.ts). Daarbij gevonden en opgelost: de webhook sloeg geen enkele pakketbestelling op (42P10). Nog niet bewezen: Uitgelicht, Topplek, bod, Groei, Dominant, Collectieplek, routing en losse betalingen | Merge PR #112 en laat Lovable `stripe-webhook` opnieuw deployen. Vul het testproject met een betaalde pagina om de rest te doorlopen |
+| Stripe (F143, F146, F159, A018) | Collecties en routing-plekken in het testproject | Op 19-12-2026 met Stripe-testsleutels doorlopen en geslaagd: tag, Menuservice, Uitgelicht, Topplek, bod op een volle Topplek, Groei, Dominant, evenement, Stadsspotlight, nieuwsbrief, Owner Pro, Facturen, opzeggen in het portaal en de €1-claim via iDEAL (e2e/eigenaar/stripe-test.spec.ts, claim-betaling.spec.ts). Daarbij gevonden en opgelost: de webhook sloeg geen pakketbestelling op (42P10). Nog niet bewezen: Collectieplek, Vraag doorsturen, jaarroutes | Vul het testproject met een collectie en routing-plekken om de rest te doorlopen |
 | Mail (F037, F045, F060, A007, A008, A011) | Verzendsleutel en een testpostvak | Codeverzending, goedkeuringsmail en het hervatten van een code zijn niet bewezen. De limieten (30 min, 5 pogingen, 60 s) zijn wel unit-getest | Zet de mailsleutel naar een testdomein en doorloop `/claim/:slug` met code |
 | App-aankoop (F157, A021) | iOS- of Android-sandboxaccount | Herstellen, maand, jaar en verlopen in de app zijn niet bewezen | Test met TestFlight of een interne Play-test met een sandboxaccount |
 | Bekend om, vijf bij Pro (F096, A015) | Databasebesluit: unieke index `uniq_signature_per_restaurant` | Pro krijgt één gerecht in plaats van vijf | Index aanpassen na jouw besluit. De UI ondersteunt nu één gerecht |
@@ -148,10 +148,10 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 
 ## Besluiten die bij jou liggen
 
-1. **€1-verificatie:** volgens de overdracht vervalt die voor nieuwe aanvragen. Dat is nu zo gebouwd. Een al betaalde aanvraag loopt via de webhook gewoon door. PR #105 herstelde deze route net; wil je hem houden, dan moet de oude dialoog terug.
-2. **Founding-grens:** de mockup zegt "vóór 5 januari 2027", de code rekent "tot en met 5 januari 2027". De tekst volgt nu de code. Kies welke klopt.
+1. **€1-verificatie:** besloten 19-12-2026: blijft. Betalen alleen met iDEAL of Bancontact, de rekeninghouder volgens de bank gaat naar de beheerder, die altijd beoordeelt.
+2. **Founding-grens:** besloten 19-12-2026: vóór 5 januari 2027, dus 4 januari is de laatste dag. Code, database en teksten volgen dit.
 3. **Bekend om met vijf gerechten bij Pro:** vraagt een wijziging van de database-index.
-4. **Tagprijs €5** staat als losse constante, niet in `paidPricing.ts`. Verplaatsen raakt prijsbeleid; dat is niet zonder akkoord gedaan.
+4. **Tagprijs €5:** besloten 19-12-2026: staat nu alleen in `paidPricing.ts` (`PRICES.tag`).
 
 **Overige opmerkingen:**
 - Schemadrift: `request_restaurant_optout` bestaat in productie, maar staat in geen enkele migratie.

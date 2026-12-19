@@ -34,7 +34,7 @@ serve(async (req) => {
     const user = data.user;
     if (!user?.email) throw new Error("User not authenticated");
 
-    const { claimId, restaurantId, restaurantName } = await req.json();
+    const { claimId, restaurantId } = await req.json();
     if (!claimId || !restaurantId) throw new Error("Missing claimId or restaurantId");
 
     const adminClient = createClient(
@@ -55,6 +55,9 @@ serve(async (req) => {
       });
     }
 
+    const { data: restaurant } = await adminClient.from("restaurants").select("slug").eq("id", restaurantId).maybeSingle();
+    if (!restaurant?.slug) throw new Error("Restaurant not found");
+
     logStep("Creating verification checkout", { claimId, restaurantId, userId: user.id });
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
@@ -67,18 +70,18 @@ serve(async (req) => {
 
     const session = await stripe.checkout.sessions.create(await withVat(stripe, {
       customer: customerId,
-      payment_method_types: ["card", "ideal", "bancontact"],
-      line_items: [
-        {
-          price: "price_1T0P5q3EXkDnjHC3AS9m5BR8",
-          quantity: 1,
-        },
-      ],
+      // Bank payments only: iDEAL and Bancontact report the account holder's name as the bank
+      // knows it (verified_name), which the admin compares with the business. A card name is typed.
+      payment_method_types: ["ideal", "bancontact"],
+      line_items: [{
+        quantity: 1,
+        price_data: { currency: "eur", unit_amount: 100, tax_behavior: "exclusive" as const, product_data: { name: "Verificatie restaurantclaim" } },
+      }],
       mode: "payment",
       // A receipt with the business details, like every other Dishloopr payment.
       ...billingParams({ mode: "payment", customerId, description: "Verificatie restaurantclaim" }),
-      success_url: `${origin}/owner-dashboard?verification=success&claimId=${encodeURIComponent(claimId)}`,
-      cancel_url: `${origin}/owner-dashboard?verification=cancelled`,
+      success_url: `${origin}/claim/${encodeURIComponent(restaurant.slug)}?betaald=1`,
+      cancel_url: `${origin}/claim/${encodeURIComponent(restaurant.slug)}`,
       metadata: {
         type: "micro_payment_verification",
         claim_id: claimId,

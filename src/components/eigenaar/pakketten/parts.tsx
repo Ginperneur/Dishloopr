@@ -37,7 +37,8 @@ export function Field({ label, children }: { label: ReactNode; children: ReactNo
   return <label className="field">{label}{children}</label>;
 }
 
-const windowEnd = FOUNDING_WINDOW_END.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
+// The window closes at the end of FOUNDING_WINDOW_END, so "vóór" names the day after it.
+const windowEnd = new Date(FOUNDING_WINDOW_END.getTime() + 1000).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 
 export function Founding() {
   return (
@@ -46,7 +47,7 @@ export function Founding() {
       <div>
         <b>Founding Partner</b>
         <p>
-          Koop Uitgelicht tot en met {windowEnd} bij een looptijd van minimaal {FOUNDING_MIN_MONTHS} maanden. Je houdt de status
+          Koop Uitgelicht vóór {windowEnd} bij een looptijd van minimaal {FOUNDING_MIN_MONTHS} maanden. Je houdt de status
           en krijgt korting tot en met 31 december 2027.
         </p>
       </div>

@@ -32,7 +32,7 @@ export function ClaimReviewQueue({ onUpdate }: { onUpdate?: () => void }) {
     const { data, error } = await supabase
       .from('restaurant_claims')
       .select('id, user_id, status, verification_method, verification_proof, created_at, restaurant:restaurants(id, name, slug, website_url)')
-      .eq('verification_method', 'manual_proof' as any)
+      .in('verification_method', ['manual_proof', 'micro_payment'] as any)
       .eq('status', 'pending')
       .order('created_at', { ascending: true });
     if (error) { toast.error(error.message); setLoading(false); return; }
@@ -87,13 +87,21 @@ export function ClaimReviewQueue({ onUpdate }: { onUpdate?: () => void }) {
                   ) : <span className="font-semibold">Onbekend restaurant</span>}
                   <p className="text-xs text-muted-foreground">Ingediend {new Date(p.submitted_at || c.created_at).toLocaleString('nl-NL')}</p>
                 </div>
-                <Badge variant="secondary">Handmatig</Badge>
+                <Badge variant="secondary">{c.verification_method === 'micro_payment' ? '€1 via bank' : 'Handmatig'}</Badge>
               </div>
+              {c.verification_method === 'micro_payment' ? (
+                <div className="text-sm grid sm:grid-cols-3 gap-2">
+                  <div><span className="text-muted-foreground">Rekeninghouder (bank): </span>{p.bank?.holder || 'onbekend'}</div>
+                  <div><span className="text-muted-foreground">Rekening: </span>{p.bank ? `${p.bank.type === 'ideal' ? 'iDEAL' : 'Bancontact'}${p.bank.bank ? `, ${p.bank.bank}` : ''}${p.bank.iban_last4 ? `, eindigt op ${p.bank.iban_last4}` : ''}` : 'geen gegevens'}</div>
+                  <div><span className="text-muted-foreground">Naam gelijk: </span>{p.name_match ? 'ja' : 'nee, vergelijk met KvK'}</div>
+                </div>
+              ) : (
               <div className="text-sm grid sm:grid-cols-3 gap-2">
                 <div><span className="text-muted-foreground">Naam: </span>{p.full_name}</div>
                 <div><span className="text-muted-foreground">Functie: </span>{p.job_title}</div>
                 <div><span className="text-muted-foreground">Telefoon: </span>{p.phone}</div>
               </div>
+              )}
               {p.ai_screening && (
                 <div className={`rounded-md border p-3 text-sm ${p.ai_screening.verdict === 'auto_approve' ? 'border-green-500/40 bg-green-500/5' : 'border-orange-500/30 bg-orange-500/5'}`}>
                   <p className="font-medium">
