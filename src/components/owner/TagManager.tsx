@@ -11,6 +11,7 @@ import { CHECKOUT_ENABLED, COMING_SOON_LABEL, COMING_SOON_TOAST } from '@/lib/ch
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { openCheckout, sellsWebPackages } from '@/lib/native';
 import { useProPrices } from '@/hooks/useProPrices';
+import { PRICES, euroCents } from '@/lib/paidPricing';
 
 const VALID_CUISINES = [
   "Italiaans", "Japans", "Chinees", "Indiaas", "Mexicaans", "Thais", "Grieks",
@@ -180,7 +181,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
         </CardTitle>
         <CardDescription>
           {web
-            ? `Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags kosten €5 per maand per tag (max 3), of zitten bij Owner Pro (${proPrices.monthly}) inbegrepen. Prijzen excl. btw.`
+            ? `Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags kosten ${euroCents(PRICES.tag)} per maand per tag (max 3), of zitten bij Owner Pro (${proPrices.monthly}) inbegrepen. Prijzen excl. btw.`
             : 'Kies per categorie zelf 1 gratis tag die het best bij je zaak past. Extra tags zitten bij Owner Pro inbegrepen.'}
         </CardDescription>
       </CardHeader>
@@ -276,7 +277,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
                         ) : (
                           <ShoppingCart className="h-3 w-3 mr-1" />
                         )}
-                        {hasPro ? 'Toevoegen, inbegrepen bij Pro' : CHECKOUT_ENABLED.tag ? '€5/mnd excl. btw' : COMING_SOON_LABEL}
+                        {hasPro ? 'Toevoegen, inbegrepen bij Pro' : CHECKOUT_ENABLED.tag ? `${euroCents(PRICES.tag)}/mnd excl. btw` : COMING_SOON_LABEL}
                       </Button>
                       <Button
                         size="sm"
@@ -318,8 +319,7 @@ export function TagManager({ restaurant, onUpdate }: TagManagerProps) {
             <div className="space-y-1">
               <p className="text-sm font-medium">Owner Pro, {proPrices.monthly} {proPrices.vatNote}</p>
               <p className="text-xs text-muted-foreground">
-                Met Owner Pro kun je onbeperkt tags beheren, krijg je toegang tot geavanceerde inzichten en meer.
-                Alle extra tags zijn inbegrepen.
+                Met Owner Pro zijn de {MAX_EXTRA} extra tags per categorie inbegrepen en krijg je toegang tot geavanceerde inzichten en meer.
               </p>
             </div>
           </div>

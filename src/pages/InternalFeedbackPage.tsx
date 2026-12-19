@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -41,9 +41,9 @@ export default function InternalFeedbackPage() {
     <div className="min-h-[100svh] flex items-center justify-center p-4 bg-gradient-to-br from-primary/5 to-background">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-center">
+          <h1 className="text-2xl font-semibold leading-none tracking-tight text-center">
             {submitted ? 'Bedankt!' : `Feedback voor ${restaurant?.name || '...'}`}
-          </CardTitle>
+          </h1>
         </CardHeader>
         <CardContent>
           {submitted ? (

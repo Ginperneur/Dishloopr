@@ -25,6 +25,8 @@ export const PRICES = {
   event: 500,
   menuMonth: 1900,
   menuOnce: 7900,
+  /** An extra tag per month (create-tag-checkout charges the same 500 cents unless STRIPE_TAG_PRICE_ID is set). */
+  tag: 500,
 } as const;
 
 export type PlacePackage = 'uitgelicht' | 'groei' | 'topplek' | 'dominant';
