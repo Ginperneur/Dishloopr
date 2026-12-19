@@ -91,6 +91,9 @@ export function useOwnerDashboard() {
       return;
     }
 
+    // Link team invitations for this confirmed email first, so a new team member sees the restaurant.
+    await (supabase as any).rpc('accept_team_invites').then(() => undefined, () => undefined);
+
     // Fetch via claimed_by_owner_id
     const { data: claimedData, error: claimedError } = await supabase
       .from('restaurants')
@@ -102,14 +105,21 @@ export function useOwnerDashboard() {
       .from('restaurant_managers')
       .select('restaurant_id')
       .eq('user_id', user.id);
-    if (claimedError || managerError) { setFailed(true); setLoading(false); return; }
+    // And via accepted team membership (restaurant_team_members; access needs Owner Pro, checked below).
+    const { data: teamData, error: teamError } = await (supabase as any)
+      .from('restaurant_team_members')
+      .select('restaurant_id')
+      .eq('user_id', user.id)
+      .eq('status', 'accepted')
+      .neq('role', 'owner');
+    if (claimedError || managerError || teamError) { setFailed(true); setLoading(false); return; }
+    const teamIds = new Set<string>((teamData ?? []).map((t: { restaurant_id: string }) => t.restaurant_id));
 
     let allRestaurants = claimedData || [];
 
     // Fetch restaurants from manager assignments that aren't already in the list
-    if (managerData && managerData.length > 0) {
-      const managerRestaurantIds = managerData
-        .map(m => m.restaurant_id)
+    if ((managerData && managerData.length > 0) || teamIds.size > 0) {
+      const managerRestaurantIds = [...new Set([...(managerData ?? []).map(m => m.restaurant_id), ...teamIds])]
         .filter(id => !allRestaurants.some(r => r.id === id));
 
       if (managerRestaurantIds.length > 0) {
@@ -120,7 +130,10 @@ export function useOwnerDashboard() {
         if (extraError) { setFailed(true); setLoading(false); return; }
 
         if (extraRestaurants) {
-          allRestaurants = [...allRestaurants, ...extraRestaurants];
+          // A team-only restaurant shows while it is verified and has Owner Pro, the same rule as is_team_member.
+          const visible = extraRestaurants.filter(x => !teamIds.has(x.id) || (managerData ?? []).some(m => m.restaurant_id === x.id)
+            || (x.claim_status === 'verified_owner' && (x.owner_tier === 'pro' || x.owner_pro_override)));
+          allRestaurants = [...allRestaurants, ...visible];
         }
       }
     }

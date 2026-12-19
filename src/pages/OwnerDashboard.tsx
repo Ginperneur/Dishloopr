@@ -128,6 +128,10 @@ const TASK_KEY: Record<string, string> = {
 const RETURN_PARAMS = ['verification', 'claimId', 'newsletter', 'placementId', 'pro_checkout', 'featured', 'listing', 'sponsored',
   'event_checkout', 'simulation', 'promo', 'tag_added', 'payment', 'package_checkout', 'spotlight', 'section', 'tab'];
 
+// Screens a team member does not open: payments and packages, Owner Pro, the team, paid requests and
+// guest return actions. The database refuses these to team members as well.
+const OWNER_ONLY = new Set(['zichtbaarheid', 'aanbod', 'rapport', 'facturen', 'team', 'test', 'kalender', 'pro', 'tag-aanvraag',
+  'collecties', 'simulatie', 'reserveren', 'zenchef', 'terug', 'codes', 'deals', 'stempelkaart', 'samen', 'analyse-18']);
 const today = () => {
   const s = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return s[0].toUpperCase() + s.slice(1);
@@ -142,7 +146,7 @@ export default function OwnerDashboard() {
   const [searchParams] = useSearchParams();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
-  const { refreshStatus: refreshProStatus, restore } = useOwnerProCheckout();
+  const { refreshStatus: refreshProStatus, restore, openPortal } = useOwnerProCheckout();
   const web = sellsWebPackages();
   const { restaurants, selectedRestaurant, setSelectedRestaurant, reviews, analytics, loading, failed, reload, respondToReview, cityName } = useOwnerDashboard();
   const { getPermissions, userClaims, refetch: refreshClaims } = useRestaurantClaims();
@@ -278,6 +282,9 @@ export default function OwnerDashboard() {
   }, []);
 
   const isVerified = permissions?.isVerifiedOwner ?? false;
+  // Team members (Owner Pro) work on the page, guests and results; the rest stays with the owner.
+  const team = permissions?.isTeamMember === true;
+  const allowed = (k: string) => !team || !OWNER_ONLY.has(k);
   const permsLoading = !!selectedRestaurant && permissions === null;
   const r = selectedRestaurant as AnyRestaurant | null;
   const hidden = !!r && !r.is_active;
@@ -399,10 +406,21 @@ export default function OwnerDashboard() {
   const verified = (node: ReactNode) => (isVerified ? node : gated());
   const serviceOf = (k: string) => CONTENT.find(c => c[0] === k) ?? [k, titleOf(k), ''];
   const linkRow = (k: string, I?: typeof House) => {
+    if (!allowed(k)) return null;
     const x = serviceOf(k);
     return <Row key={k} i={I} label={x[1]} action={() => go(k)} tail={x[3] && !isPro ? <Tag>Pro</Tag> : undefined} />;
   };
-  const tabs = (list: [string, string][]) => <TabsBar list={list} value={key} set={(k) => go(k)} />;
+  const tabs = (list: [string, string][]) => <TabsBar list={list.filter(([k]) => allowed(k))} value={key} set={(k) => go(k)} />;
+  const ownerOnly = () => (
+    <Box cls="locked">
+      <div className="pad stack">
+        <LockKeyhole size={28} />
+        <h2>Dit beheert de eigenaar</h2>
+        <p>Als teamlid werk je aan Mijn pagina, Gasten en Resultaat. Betalingen, Owner Pro en het team regelt de eigenaar van {r?.name ?? 'dit restaurant'}.</p>
+        <B kind="primary" onClick={() => go('vandaag')}>Naar Vandaag</B>
+      </div>
+    </Box>
+  );
   const grade = (all = false) => {
     const done = tasks.filter(t => t.done).length;
     const score = Math.round((done * 100) / tasks.length);
@@ -697,7 +715,7 @@ export default function OwnerDashboard() {
     return verified(isPro || j === 0 ? list[j]?.() : upgrade());
   };
   const result = () => {
-    const rows = (a: number, b: number) => ANALYTICS.slice(a, b).map(([l, t], j) => (
+    const rows = (a: number, b: number) => ANALYTICS.slice(a, b).map(([l, t], j) => !allowed('analyse-' + (j + a)) ? null : (
       <Row key={l} label={l} desc={t} action={() => go('analyse-' + (j + a))} tail={isPro || j + a === 0 ? <ChevronRight /> : <Tag>Pro</Tag>} />
     ));
     const analytic = key.startsWith('analyse-') ? Number(key.slice(8)) : null;
@@ -787,7 +805,11 @@ export default function OwnerDashboard() {
         <EventsCalendarView restaurantId={r.id} />
       </>);
       case 'rapport': return <PaidPlacementReport restaurantId={r.id} />;
-      case 'pro': return isPro || !web ? <ProSubscriptionCard /> : <UpgradeToProCard restaurantId={r.id} />;
+      // Not Pro: the buy card (Stripe on the web, App Store or Google Play in the apps).
+      // Pro in the apps: manage it in the store; the Stripe card only knows web subscriptions.
+      case 'pro': return !isPro ? <UpgradeToProCard restaurantId={r.id} />
+        : web ? <ProSubscriptionCard />
+        : <B onClick={openPortal}>Abonnement beheren</B>;
       case 'tag-aanvraag': return <TagRequestForm restaurantId={r.id} />;
       case 'collecties': return verified(<OwnerCollectionStatus restaurantId={r.id} restaurantSlug={r.slug} restaurantName={r.name} onGo={(id: string) => go(resolveKey(id))} />);
     }
@@ -891,6 +913,7 @@ export default function OwnerDashboard() {
     </div>
   );
   const screen = (): ReactNode => {
+    if (!allowed(key)) return <div className="narrow stack"><Heading title={titleOf(key)} />{ownerOnly()}</div>;
     if (key === 'instellingen') return settings();
     if (['account', 'meldingen', 'team'].includes(key)) return detail('instellingen', 'Instellingen', settingsService(key));
     if (area === 'vandaag') return todayScreen();
@@ -940,7 +963,7 @@ export default function OwnerDashboard() {
         </CommandGroup>
         {groups.map(([g, items]) => (
           <CommandGroup heading={g} key={g}>
-            {items.filter(([k]) => web || !needsWeb(k)).map(([k, l, t, pr]) => (
+            {items.filter(([k]) => (web || !needsWeb(k)) && allowed(k)).map(([k, l, t, pr]) => (
               <CommandItem key={k} value={[l, KEYWORDS[k], g, t ?? ''].join(' ')} onSelect={() => go(k)}>
                 <span>{l}</span>
                 {pr && !isPro ? <Tag>Pro</Tag> : <ChevronRight size={16} />}
@@ -964,7 +987,7 @@ export default function OwnerDashboard() {
   // ---------- shell ----------
   const nav = () => (
     <nav className="major" aria-label="Hoofdnavigatie">
-      {PAGES.map(([k, l]) => {
+      {PAGES.filter(([k]) => allowed(k)).map(([k, l]) => {
         const I = NAV_ICONS[k];
         return (
           <button key={k} type="button" aria-current={area === k ? 'page' : undefined} onClick={() => go(k)}>
@@ -1018,7 +1041,7 @@ export default function OwnerDashboard() {
             <Row i={Settings} label="Instellingen" active={area === 'instellingen'} action={() => go('instellingen')} />
             <button type="button" className="user" onClick={() => go('account')}>
               <b>{initials || '?'}</b>
-              <span>{ownerFull ?? 'Account'}<small>{permsLoading ? '\u00a0' : isVerified ? 'Eigenaar' : 'Beperkte toegang'}</small></span>
+              <span>{ownerFull ?? 'Account'}<small>{permsLoading ? '\u00a0' : team ? 'Teamlid' : isVerified ? 'Eigenaar' : 'Beperkte toegang'}</small></span>
               <ChevronRight size={17} />
             </button>
           </div>
