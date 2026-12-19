@@ -70,6 +70,11 @@ serve(async (req) => {
       allowed = hasAccess === true;
     }
     if (!allowed) {
+      // Team members of a Pro restaurant (restaurant_team_members) edit the menu too.
+      const { data: team } = await supabase.rpc('is_team_member', { _user_id: user.id, _restaurant_id: restaurantId });
+      allowed = team === true;
+    }
+    if (!allowed) {
       return new Response(JSON.stringify({ error: 'Forbidden: no access to this restaurant' }), {
         status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

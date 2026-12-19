@@ -1,7 +1,25 @@
 # Oplevering eigenarenpagina's en eigenaarsdashboard
 
 Datum: 18 december 2026
-Status: **gedeeltelijk geverifieerd** (bijgewerkt 19 december 2026)
+Status: **gedeeltelijk geverifieerd** (bijgewerkt 19 december 2026, middag)
+
+## Update 19 december 2026, middag: Bekend om en team gebouwd
+
+- **Bekend om (F096, A015), geslaagd op het testproject:**
+  - gratis houdt één ster, ook via de API;
+  - Pro kiest tot vijf, en de sterren blijven na herladen staan;
+  - na het einde van Pro blijft er één over.
+  - Proeven: `supabase/tests/signature-limit-sql.ts` (15/15) en `e2e/eigenaar/bekend-om-pro.spec.ts`.
+  - PR #110.
+- **Teamtoegang (F154), geslaagd op het testproject.** Wat werkt:
+  - de Pro-eigenaar nodigt uit;
+  - de collega logt in met dat e-mailadres en ziet het restaurant als Teamlid;
+  - een teamlid beheert Mijn pagina, Gasten (reviews en privéfeedback) en Resultaat;
+  - betalingen, Zichtbaarheid, Owner Pro, het team en de terugkeeracties blijven bij de eigenaar, in de database en op het scherm;
+  - stopt Pro, dan stopt ook de toegang.
+  - Proef: `e2e/eigenaar/team.spec.ts`.
+- **A023 blijft geblokkeerd:** de echte aankomst van de uitnodigingsmail is niet gecontroleerd. Die mail loopt via Lovable-mail en werkt alleen op productie.
+- Regressie: alle eigenaarsproeven slagen (88). Een schermproef (1440px donker) faalde één keer en slaagde bij herhalen 16/16.
 
 ## Update 19 december 2026
 

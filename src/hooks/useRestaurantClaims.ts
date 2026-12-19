@@ -6,7 +6,8 @@ import {
   RestaurantClaimStatus, 
   ManagerRole,
   ClaimPermissions,
-  getClaimPermissions 
+  getClaimPermissions,
+  TEAM_MEMBER_PERMISSIONS,
 } from '@/types/claims';
 import { toast } from 'sonner';
 
@@ -248,8 +249,13 @@ export function useRestaurantClaims(): UseRestaurantClaimsResult {
 
   const getPermissions = useCallback(async (restaurantId: string): Promise<ClaimPermissions> => {
     const { status, userRole } = await getRestaurantClaimStatus(restaurantId);
+    if (status === 'verified_owner' && !userRole && user) {
+      // Team member (restaurant_team_members, Pro only): the server checks the same rule.
+      const { data: team } = await (supabase as any).rpc('is_team_member', { _user_id: user.id, _restaurant_id: restaurantId });
+      if (team === true) return TEAM_MEMBER_PERMISSIONS;
+    }
     return getClaimPermissions(status, userRole || undefined);
-  }, [getRestaurantClaimStatus]);
+  }, [getRestaurantClaimStatus, user]);
 
   const logClaimActivity = useCallback(async (params: {
     restaurantId?: string;
