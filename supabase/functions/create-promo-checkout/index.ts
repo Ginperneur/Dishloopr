@@ -66,8 +66,8 @@ Deno.serve(async (req) => {
       metadata: meta,
       subscription_data: { metadata: meta, description: label },
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60 + 60,
-      success_url: `${origin}/owner-dashboard?tab=promotions&promo=success`,
-      cancel_url: `${origin}/owner-dashboard?tab=promotions`,
+      success_url: `${origin}/eigenaar/aanbod?promo=success`,
+      cancel_url: `${origin}/eigenaar/aanbod`,
     }));
     return json({ url: session.url });
   } catch (e) {

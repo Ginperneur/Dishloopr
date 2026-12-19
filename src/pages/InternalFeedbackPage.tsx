@@ -79,7 +79,7 @@ export default function InternalFeedbackPage() {
                 {submitting ? 'Verzenden…' : 'Versturen'}
               </Button>
               <p className="text-xs text-muted-foreground text-center">
-                Dit is privé feedback voor de eigenaar — niet publiek zichtbaar op Dishloopr.
+                Dit is privé feedback voor de eigenaar en is niet zichtbaar op Dishloopr.
               </p>
             </div>
           )}

@@ -27,7 +27,7 @@ export async function sendMenuReadyMail(
       <p>${first ? `Hoi ${escapeHtml(first)},` : "Hoi,"}</p>
       <p>We hebben ${count} gerechten van <b>${escapeHtml(restaurant.name)}</b> online gezet en vertaald naar het Engels, Duits en Frans.
       Kijk even of alles klopt en zet hem dan live. Daarna kun je de QR-code printen en de widget op je eigen website zetten.</p>
-      <p><a href="https://dishloopr.com/owner-dashboard?section=promotions" style="display:inline-block;background:#F26522;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Controleer je menukaart</a></p>
+      <p><a href="https://dishloopr.com/eigenaar/zichtbaarheid" style="display:inline-block;background:#F26522;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Controleer je menukaart</a></p>
       <p style="color:#999;font-size:12px">Dishloopr</p></div>`,
   });
 }

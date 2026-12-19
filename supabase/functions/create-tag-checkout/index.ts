@@ -140,8 +140,8 @@ Deno.serve(async (req) => {
       },
       // Encode: values like "Luxe avond uit" or "Vis & Zeevruchten" made this an invalid URL,
       // which Stripe refused, so the owner only saw a generic error.
-      success_url: `${origin}/owner-dashboard?tag_added=${encodeURIComponent(tag_value)}`,
-      cancel_url: `${origin}/owner-dashboard`,
+      success_url: `${origin}/eigenaar/aanbod?tag_added=${encodeURIComponent(tag_value)}`,
+      cancel_url: `${origin}/eigenaar/aanbod`,
     }));
 
     return new Response(JSON.stringify({ url: session.url }), {

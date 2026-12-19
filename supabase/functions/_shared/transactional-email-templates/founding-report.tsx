@@ -11,8 +11,8 @@ const FoundingReport = ({
   ownerName = '',
   monthLabel = 'vorige maand',
   rows = [] as FoundingReportRow[],
-  dashboardUrl = 'https://dishloopr.com/owner-dashboard',
-  preferencesUrl = 'https://dishloopr.com/owner-dashboard',
+  dashboardUrl = 'https://dishloopr.com/eigenaar/zichtbaarheid',
+  preferencesUrl = 'https://dishloopr.com/eigenaar/zichtbaarheid',
 }: { ownerName?: string; monthLabel?: string; rows?: FoundingReportRow[]; dashboardUrl?: string; preferencesUrl?: string }) => {
   const totals = rows.reduce((t, r) => ({ impressions: t.impressions + r.impressions, clicks: t.clicks + r.clicks }), { impressions: 0, clicks: 0 })
   return (

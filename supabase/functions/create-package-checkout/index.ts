@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
       ...(option.interval
         ? { subscription_data: { metadata, description: `${productName}: ${restaurant.name}`.slice(0, 500) } }
         : { payment_intent_data: { metadata, description: `${option.name}: ${restaurant.name}`.slice(0, 500) } }),
-      success_url: `${origin}/owner-dashboard?package_checkout=success`,
+      success_url: `${origin}/eigenaar/zichtbaarheid?package_checkout=success`,
       cancel_url: `${origin}/voor-restaurants/pakketten?slug=${encodeURIComponent(restaurant.slug)}`,
     }));
 

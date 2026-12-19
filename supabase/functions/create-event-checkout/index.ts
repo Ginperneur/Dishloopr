@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
       ...billingParams({ mode: "subscription", customerId }),
       metadata,
       subscription_data: { metadata, description: `Evenement: ${event.title}`.slice(0, 500) },
-      success_url: `${origin}/owner-dashboard?event_checkout=success`,
-      cancel_url: `${origin}/owner-dashboard?event_checkout=cancelled`,
+      success_url: `${origin}/eigenaar/kalender?event_checkout=success`,
+      cancel_url: `${origin}/eigenaar/kalender?event_checkout=cancelled`,
     }));
 
     return json({ url: session.url });

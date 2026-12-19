@@ -12,8 +12,8 @@ const EventReport = ({
   ownerName = '',
   monthLabel = 'vorige maand',
   restaurants = [] as EventReportRestaurant[],
-  dashboardUrl = 'https://dishloopr.com/owner-dashboard',
-  preferencesUrl = 'https://dishloopr.com/owner-dashboard',
+  dashboardUrl = 'https://dishloopr.com/eigenaar/kalender',
+  preferencesUrl = 'https://dishloopr.com/eigenaar/kalender',
 }: { ownerName?: string; monthLabel?: string; restaurants?: EventReportRestaurant[]; dashboardUrl?: string; preferencesUrl?: string }) => {
   const totals = restaurants.flatMap(r => r.events).reduce((t, e) => ({ impressions: t.impressions + e.impressions, views: t.views + e.views }), { impressions: 0, views: 0 })
   return (
