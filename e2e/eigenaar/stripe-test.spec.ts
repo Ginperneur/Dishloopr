@@ -8,8 +8,9 @@ import { owner, open, api, type Owner } from './fixture';
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
 
 let o: Owner;
-test.beforeAll(async () => { o = await owner(); });
+test.beforeAll(async () => { o = await owner(); await seedPage(); });
 test.afterAll(async () => {
+  if (o) await clearPage();
   if (o) await api(`/rest/v1/owner_pro_subscriptions?user_id=eq.${o.userId}`, { method: 'DELETE' });
   await o?.teardown();
 });
@@ -110,25 +111,111 @@ test('Menuservice eenmalig: kassa vanaf de pakketpagina, webhook maakt een beste
     (v: { package: string }[]) => v.some(x => x.package === 'menu_service'), 'Menuservice');
   expect(rows.find((x: { package: string }) => x.package === 'menu_service').fulfillment_status).toMatch(/^(todo|in_progress)$/);
   await api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&stripe_session_id=not.is.null`, { method: 'DELETE' });
+  // The webhook started run-menu-service, which leaves a menu import row for the restaurant.
+  await api(`/rest/v1/restaurant_menus?restaurant_id=eq.${r.id}`, { method: 'DELETE' });
 });
 
 test('Uitgelicht per maand: kassa vanaf de pakketpagina, webhook maakt de bestelling voor die pagina', async ({ page }) => {
+  try {
+    expect(await buyPlace(page, 'uitgelicht', 'founding_partner')).toMatchObject({ page_slug: PAGE, status: 'active', plan: 'month' });
+  } finally { await clearOrders(); }
+});
+
+// A dish page (Miso ramen) in the owner's city with the owner's restaurant and 11 others, so places can
+// be bought. Created here and removed again in clearPage(); the test project has no landing pages.
+const DISH = '0000000c-0000-4000-8000-000000000002';
+const PAGE = 'miso-ramen-proef';
+const seeded: { links: string[]; restore: { id: string; status: string }[] } = { links: [], restore: [] };
+async function seedPage() {
   const r = o.restaurants[0];
-  await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=uitgelicht`);
-  const pageSelect = page.locator('select').first();
-  const none = page.getByText(/staat nog niet op een pagina met betaalde plekken/);
-  await expect(pageSelect.or(none)).toBeVisible({ timeout: 20_000 });
-  test.skip(await none.isVisible(), 'Geblokkeerd: het testproject heeft geen gerechtpagina met 10 of meer restaurants, dus geen Uitgelicht-plek om te kopen');
-  const slug = await pageSelect.inputValue();
+  const [{ city_id }] = await api(`/rest/v1/restaurants?id=eq.${r.id}&select=city_id`);
+  await api(`/rest/v1/dishes?id=eq.${DISH}`, { method: 'PATCH', body: JSON.stringify({ canonical_slug: 'miso-ramen' }) });
+  await api('/rest/v1/uitgelicht_dishes', { method: 'POST', body: JSON.stringify({ dish_slug: 'miso-ramen', enabled: true }) });
+  const others = await api(`/rest/v1/restaurants?select=id&is_active=eq.true&city_id=eq.${city_id}&id=neq.${r.id}&order=id&limit=11`);
+  for (const id of [r.id, ...others.map((x: { id: string }) => x.id)]) {
+    const [link] = await api(`/rest/v1/restaurant_dishes?restaurant_id=eq.${id}&dish_id=eq.${DISH}&select=id,status`);
+    if (!link) {
+      const [made] = await api('/rest/v1/restaurant_dishes', { method: 'POST', body: JSON.stringify({ restaurant_id: id, dish_id: DISH, status: 'approved_by_admin', source: 'admin' }) });
+      seeded.links.push(made.id);
+    } else if (!['approved_by_admin', 'verified_by_owner'].includes(link.status)) {
+      seeded.restore.push(link);
+      await api(`/rest/v1/restaurant_dishes?id=eq.${link.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved_by_admin' }) });
+    }
+  }
+  await api('/rest/v1/seo_landing_pages', { method: 'POST', body: JSON.stringify({ slug: PAGE, dish_id: DISH, city_id, meta_title: 'Miso ramen (proef)', meta_description: 'Proefpagina in het testproject.', h1_title: 'Miso ramen', page_kind: 'dish', is_active: true }) });
+}
+async function clearPage() {
+  await api(`/rest/v1/promo_bids?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+  await api(`/rest/v1/package_orders?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+  await api(`/rest/v1/seo_landing_pages?slug=eq.${PAGE}`, { method: 'DELETE' });
+  for (const id of seeded.links) await api(`/rest/v1/restaurant_dishes?id=eq.${id}`, { method: 'DELETE' });
+  for (const l of seeded.restore) await api(`/rest/v1/restaurant_dishes?id=eq.${l.id}`, { method: 'PATCH', body: JSON.stringify({ status: l.status }) });
+  await api('/rest/v1/uitgelicht_dishes?dish_slug=eq.miso-ramen', { method: 'DELETE' });
+  await api(`/rest/v1/dishes?id=eq.${DISH}`, { method: 'PATCH', body: JSON.stringify({ canonical_slug: null }) });
+}
+
+/** Buys `pakket` on the proof page and returns the order. */
+async function buyPlace(page: Page, pakket: string, pkg: string) {
+  const r = o.restaurants[0];
+  await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=${pakket}`);
+  await expect(page.locator('select').first()).toHaveValue(PAGE, { timeout: 20_000 });
   await page.getByLabel('Ik heb de pagina en de kosten gecontroleerd.').check();
-  const back = await pay(page, () => page.getByRole('button', { name: /Verder naar Stripe/ }).click());
-  await expect(back).toHaveURL(/localhost/);
+  await pay(page, () => page.getByRole('button', { name: /Verder naar Stripe/ }).click());
   const rows = await until(
-    () => api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&stripe_session_id=not.is.null&select=package,page_slug,status,plan`),
-    (v: { package: string }[]) => v.some(x => x.package === 'founding_partner'), 'Uitgelicht');
-  expect(rows.find((x: { package: string }) => x.package === 'founding_partner')).toMatchObject({ page_slug: slug, status: 'active', plan: 'month' });
-  await back.screenshot({ path: 'test-results/eigenaar/stripe-uitgelicht-terug.png', fullPage: true });
-  await api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&stripe_session_id=not.is.null`, { method: 'DELETE' });
+    () => api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&stripe_session_id=not.is.null&select=id,package,page_slug,status,plan`),
+    (v: { package: string }[]) => v.some(x => x.package === pkg), pkg);
+  return rows.find((x: { package: string }) => x.package === pkg);
+}
+async function clearOrders() {
+  await api(`/rest/v1/package_orders?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+  // Groei and Dominant include Pro: recompute it, as a cancelled bundle would.
+  await api('/rest/v1/rpc/sync_owner_pro_restaurants', { method: 'POST', body: JSON.stringify({ _user_id: o.userId }) });
+}
+
+test('Topplek: kassa vanaf de pakketpagina, webhook maakt de bestelling', async ({ page }) => {
+  try {
+    expect(await buyPlace(page, 'topplek', 'topplek')).toMatchObject({ page_slug: PAGE, status: 'active' });
+  } finally { await clearOrders(); }
+});
+
+test('Topplek vol: het scherm vraagt een bod en bewaart het, zonder betaling', async ({ page }) => {
+  const r = o.restaurants[0];
+  // Another restaurant on the page holds the Topplek: the same order row a paid checkout writes.
+  const [holder] = await api(`/rest/v1/restaurant_dishes?dish_id=eq.0000000c-0000-4000-8000-000000000002&restaurant_id=neq.${r.id}&select=restaurant_id&limit=1`);
+  await api('/rest/v1/package_orders', { method: 'POST', body: JSON.stringify({ restaurant_id: holder.restaurant_id, package: 'topplek', plan: 'month', status: 'active', page_slug: PAGE, stripe_session_id: `cs_test_proef_${Date.now()}`, amount_cents: 19900, current_period_end: new Date(Date.now() + 30 * 86_400_000).toISOString() }) });
+  try {
+    await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=topplek`);
+    await expect(page.getByText(/Vol · Minimumbod/)).toBeVisible({ timeout: 20_000 });
+    const field = page.getByLabel(/Je bod in euro/);
+    const bid = Number(await field.getAttribute('min')) + 5;
+    await field.fill(String(bid));
+    await page.getByLabel('Ik heb de pagina en de kosten gecontroleerd.').check();
+    await page.getByRole('button', { name: 'Bod plaatsen' }).click();
+    await expect(page.getByText(/Bod geplaatst/)).toBeVisible({ timeout: 15_000 });
+    const bids = await api(`/rest/v1/promo_bids?restaurant_id=eq.${r.id}&page_slug=eq.${PAGE}&select=amount_cents,status`);
+    expect(bids).toEqual([expect.objectContaining({ amount_cents: Math.round(bid * 100), status: 'open' })]);
+  } finally {
+    await api(`/rest/v1/promo_bids?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+    await clearOrders();
+  }
+});
+
+test('Groei: kassa vanaf de pakketpagina, webhook maakt de bundel', async ({ page }) => {
+  try {
+    expect(await buyPlace(page, 'groei', 'groei')).toMatchObject({ page_slug: PAGE, status: 'active' });
+    // Pro is part of the bundle.
+    const [r] = await api(`/rest/v1/restaurants?id=eq.${o.restaurants[0].id}&select=owner_tier`);
+    expect(r.owner_tier).toBe('pro');
+  } finally { await clearOrders(); }
+});
+
+test('Dominant: kassa vanaf de pakketpagina, webhook maakt de bundel', async ({ page }) => {
+  try {
+    expect(await buyPlace(page, 'dominant', 'dominant')).toMatchObject({ page_slug: PAGE, status: 'active' });
+    // Pro is part of the bundle.
+    const [r] = await api(`/rest/v1/restaurants?id=eq.${o.restaurants[0].id}&select=owner_tier`);
+    expect(r.owner_tier).toBe('pro');
+  } finally { await clearOrders(); }
 });
 
 test('Evenement: €5 per maand via de kassa, webhook zet het online', async ({ page }) => {

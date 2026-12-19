@@ -162,7 +162,8 @@ Deno.serve(async (req) => {
         return json({
           claimStatus: r.claim_status, isOwner, websiteDomain: domain,
           openClaim: open ? { id: open.id, status: open.status, method: open.verification_method,
-            manualSubmitted: (open.verification_proof as any)?.method === "manual_proof",
+            // A paid €1 claim waits for review like uploaded proof.
+            manualSubmitted: ["manual_proof", "micro_payment"].includes((open.verification_proof as any)?.method),
             codeState: { id: open.id, email: proof?.email || '', sentAt: proof?.sent_at || null, attempts: secret?.attempts || 0, expiresAt: secret?.expires_at || null } } : null,
         });
       }
@@ -196,7 +197,8 @@ Deno.serve(async (req) => {
 
       if (action === "admin_approve") {
         if (r?.claim_status === "verified_owner") return json({ error: "Restaurant heeft al een eigenaar" }, 409);
-        const email = await promote(c, "manual_proof", { ...(c.verification_proof as object), approved_by: user.id }, "admin");
+        const method = (c.verification_proof as any)?.method === "micro_payment" ? "micro_payment" : "manual_proof";
+        const email = await promote(c, method, { ...(c.verification_proof as object), approved_by: user.id }, "admin");
         if (email) await sendMail(email, `Je claim voor ${r?.name ?? "je restaurant"} is goedgekeurd`,
           mailShell("Claim goedgekeurd", `<p>Goed nieuws: je bent nu de geverifieerde eigenaar van <b>${name}</b> op Dishloopr.</p><p><a href="${site}/owner-dashboard?welcome=1" style="color:#F26522">Ga naar je dashboard</a></p>`));
         return json({ success: true });

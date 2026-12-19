@@ -3,7 +3,8 @@
  * The database prices each page by demand (pp_list_price); these are the starting points and
  * the bundle surcharges, the same numbers create-package-checkout uses.
  */
-export const FOUNDING_WINDOW_END = new Date('2027-01-05T23:59:59+01:00');
+/** Last moment of the Founding Partner window: buy before 5 January 2027, so 4 January is the last day. */
+export const FOUNDING_WINDOW_END = new Date('2027-01-04T23:59:59+01:00');
 export const foundingWindowOpen = () => new Date() <= FOUNDING_WINDOW_END;
 
 /** Terms an owner picks before paying for Uitgelicht or Groei; same list as create-package-checkout. */

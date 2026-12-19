@@ -107,12 +107,12 @@ export const freeBullets = [
 const PAID: Record<OutreachSegment, { lead: string; places: string; more: string }> = {
   zichtbaar: {
     lead: "Dat kan, maar het hoeft nooit.",
-    places: "Bovenaan de gerechtpagina's in jullie stad staan 1 Topplek en 3 plekken Uitgelicht, ook bovenaan bij zoeken en op de kaart. Nemen jullie Uitgelicht uiterlijk 5 januari voor minimaal 6 maanden, dan worden jullie Founding Partner: jullie betalen €59 per maand in plaats van €99 (of €590 per jaar in plaats van €990), excl. btw, tot en met 31 december 2027. De plek staat direct live en de Founding Partner-badge blijft voor altijd op jullie pagina.",
+    places: "Bovenaan de gerechtpagina's in jullie stad staan 1 Topplek en 3 plekken Uitgelicht, ook bovenaan bij zoeken en op de kaart. Nemen jullie Uitgelicht vóór 5 januari voor minimaal 6 maanden, dan worden jullie Founding Partner: jullie betalen €59 per maand in plaats van €99 (of €590 per jaar in plaats van €990), excl. btw, tot en met 31 december 2027. De plek staat direct live en de Founding Partner-badge blijft voor altijd op jullie pagina.",
     more: "Verder kunnen jullie met <b>Owner Pro</b> (€29 per maand) zien op welke gerechten gasten jullie vinden en hoeveel er bellen of reserveren, en zetten jullie een special of evenement op Dishloopr voor €5 per maand.",
   },
   onzichtbaar_menu: {
     lead: "Dat kan zodra je zichtbaar bent, en het hoeft nooit.",
-    places: "Bovenaan de gerechtpagina's in je stad staan 1 Topplek en 3 plekken Uitgelicht, ook bovenaan bij zoeken en op de kaart. Neem je Uitgelicht uiterlijk 5 januari voor minimaal 6 maanden, dan word je Founding Partner: je betaalt €59 per maand in plaats van €99 (of €590 per jaar in plaats van €990), excl. btw, tot en met 31 december 2027. Je plek staat direct live en de Founding Partner-badge blijft voor altijd op je pagina.",
+    places: "Bovenaan de gerechtpagina's in je stad staan 1 Topplek en 3 plekken Uitgelicht, ook bovenaan bij zoeken en op de kaart. Neem je Uitgelicht vóór 5 januari voor minimaal 6 maanden, dan word je Founding Partner: je betaalt €59 per maand in plaats van €99 (of €590 per jaar in plaats van €990), excl. btw, tot en met 31 december 2027. Je plek staat direct live en de Founding Partner-badge blijft voor altijd op je pagina.",
     more: "Verder kun je met <b>Owner Pro</b> (€29 per maand) zien op welke gerechten gasten jou vinden en hoeveel er bellen of reserveren, en zet je een special of evenement op Dishloopr voor €5 per maand.",
   },
 };

@@ -124,7 +124,7 @@ export default function TermsPage() {
                   Uitgelicht-plekken, alleen op pagina’s met minstens 10 restaurants. Wie vóór deze regel een plek
                   had, houdt die. Een betaalde plek verandert de volgorde van de overige restaurants niet. Wij
                   geven geen garantie op aantallen bezoekers. Dishloopr heeft op 1 december 2026 een soft launch;
-                  wie Uitgelicht afneemt uiterlijk op 5 januari 2027 met een looptijd van minimaal 6 maanden (of een
+                  wie Uitgelicht afneemt vóór 5 januari 2027 met een looptijd van minimaal 6 maanden (of een
                   jaarabonnement) wordt Founding Partner en
                   betaalt de actieprijs tot en met 31 december 2027, waarna automatisch de normale prijs gaat
                   gelden. De Founding Partner-badge blijft daarna op de pagina staan, ook als het abonnement

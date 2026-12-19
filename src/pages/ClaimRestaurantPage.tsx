@@ -1,9 +1,10 @@
 // Claim of one restaurant, as in the approved owner mockup (handover bron/app.jsx, claims() and statusClaim()).
 // Real wiring only: verify-claim for status, claim start, domain code and manual proof; proof files go to the
-// claim-proofs bucket. The mockup's example code, example proof and example dates are left out.
+// claim-proofs bucket. On the web an owner can also pay €1 from the business bank account (create-verification-checkout);
+// the bank's account holder name then goes to the admin for review. The mockup's example code, example proof and example dates are left out.
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ChevronLeft, Clock3, Eye, FileText, Loader2, Mail, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronLeft, Clock3, Eye, FileText, Landmark, Loader2, Mail, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { ClaimCodeForm, claimCall as call, type ClaimCodeState } from '@/components/claims/ClaimCodeForm';
 import { PublicOwnerShell } from '@/components/eigenaar/PublicOwnerShell';
@@ -14,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { sendAnalyticsEvent } from '@/lib/cookieConsent';
 import { optimizedImage } from '@/lib/imageUrl';
+import { sellsWebPackages } from '@/lib/native';
 
 type Status = {
   claimStatus: string | null;
@@ -45,6 +47,9 @@ export default function ClaimRestaurantPage() {
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState('');
   const [email, setEmail] = useState('');
+  // Back from the €1 payment: the webhook marks the claim, so read the status again until it does.
+  const paid = new URLSearchParams(location.search).get('betaald') === '1';
+  const [poll, setPoll] = useState(0);
 
   useEffect(() => {
     if (user) sessionStorage.removeItem('postAuthRedirect');
@@ -84,9 +89,10 @@ export default function ClaimRestaurantPage() {
             setRoute(s.openClaim.codeState.sentAt ? 'email' : 'choose');
           } else if (new URLSearchParams(location.search).get('stap') === 'code') setRoute('email');
         }
+        if (paid && !s.openClaim?.manualSubmitted && !s.isOwner && poll < 15) setTimeout(() => setPoll((n) => n + 1), 2000);
       })
       .catch((e: Error) => toast.error(e.message));
-  }, [user, restaurant, location.search]);
+  }, [user, restaurant, location.search, paid, poll]);
 
   if (!authLoading && !user) {
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
@@ -94,13 +100,28 @@ export default function ClaimRestaurantPage() {
 
   const go = (r: Route) => { setFormErr(''); setRoute(r); };
 
-  const ensureClaim = async (claimRoute: 'email' | 'manual') => {
+  const ensureClaim = async (claimRoute: 'email' | 'manual' | 'payment') => {
     if (claimId) return claimId;
     if (!restaurant) throw new Error('Restaurant niet gevonden');
     sendAnalyticsEvent('claim_start', { restaurant_slug: restaurant.slug, route: claimRoute });
     const r = await call({ action: 'start_claim', restaurantId: restaurant.id });
     setClaimId(r.claimId);
     return r.claimId as string;
+  };
+
+  const payEuro = async () => {
+    if (busy || !restaurant) return;
+    setBusy(true);
+    setFormErr('');
+    try {
+      const id = await ensureClaim('payment');
+      const { data, error } = await supabase.functions.invoke('create-verification-checkout', { body: { claimId: id, restaurantId: restaurant.id } });
+      if (error || !data?.url) throw new Error(data?.error || 'De betaling kon niet starten. Probeer het later opnieuw.');
+      window.location.href = data.url;
+    } catch (err) {
+      setFormErr(err instanceof Error ? err.message : 'De betaling kon niet starten');
+      setBusy(false);
+    }
   };
 
   const sendCode = async (e: FormEvent) => {
@@ -267,7 +288,11 @@ export default function ClaimRestaurantPage() {
                   )}
                   <div className="or">of</div>
                   <Row i={FileText} label="Upload een bewijsstuk" desc="Geen zakelijk e-mailadres? Controle binnen 2 werkdagen." action={() => go('manual')} />
-                  <small>Claimen is gratis.</small>
+                  {sellsWebPackages() && (
+                    <Row i={Landmark} label="Betaal €1 met je zakelijke rekening" desc="Via iDEAL of Bancontact, excl. btw. Wij vergelijken de rekeninghouder met je bedrijf. Controle binnen 2 werkdagen." action={payEuro} disabled={busy} />
+                  )}
+                  {paid && <p role="status">We wachten op de bevestiging van je bank. Dit duurt meestal een paar seconden; ververs de pagina als het langer duurt.</p>}
+                  <small>Claimen met e-mail of een bewijsstuk is gratis.</small>
                 </>
               ) : route === 'email' && codeState ? (
                 <>

@@ -31,7 +31,7 @@ const BUNDLE_SURCHARGE_CENTS = { groei: 2000, dominant: 5000 } as const;
 // Founding Partners to the normal price on 1 jan 2028 is a separate, not yet
 // built step (needs a Stripe subscription schedule or a one-off job); the
 // `discount_until` metadata below exists so that job has something to key off.
-const FOUNDING_WINDOW_END = "2027-01-05"; // laatste dag van de actie (Amsterdam-tijd)
+const FOUNDING_WINDOW_END = "2027-01-04"; // laatste dag van de actie (Amsterdam-tijd): kopen vóór 5 januari
 const FOUNDING_DISCOUNT_UNTIL = "2027-12-31"; // laatste dag van de voordeelprijs voor wie 'm al heeft
 
 function foundingWindowOpen(): boolean {
