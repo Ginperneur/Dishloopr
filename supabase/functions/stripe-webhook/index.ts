@@ -462,7 +462,10 @@ serve(async (req) => {
             commitmentUntil = commitmentEnd((sub.trial_end ?? sub.start_date) * 1000, termMonths);
           }
         }
-        const { error: orderError } = await supabaseAdmin.from("package_orders").upsert({
+        // The unique key on stripe_session_id is a partial index (WHERE ... IS NOT NULL), which
+        // ON CONFLICT (stripe_session_id) cannot use: an upsert failed every package payment with
+        // 42P10. Update the session's order when it exists, insert it otherwise.
+        const order = {
           restaurant_id: restaurantId,
           user_id: userId ?? null,
           package: type,
@@ -476,7 +479,11 @@ serve(async (req) => {
           stripe_customer_id: (session.customer as string) || null,
           commitment_until: commitmentUntil,
           current_period_end: periodEnd,
-        }, { onConflict: "stripe_session_id" });
+        };
+        const { data: existingOrder } = await supabaseAdmin.from("package_orders").select("id").eq("stripe_session_id", session.id).maybeSingle();
+        const { error: orderError } = existingOrder
+          ? await supabaseAdmin.from("package_orders").update(order).eq("id", existingOrder.id)
+          : await supabaseAdmin.from("package_orders").insert(order);
         if (orderError) throw new Error(`Package order insert failed: ${orderError.message}`);
         if (PLACE_PACKAGES.includes(type) && metadata.founding_partner) {
           // Founding Partner status per order (20261125090000_founding_minimum_term.sql). Written apart from

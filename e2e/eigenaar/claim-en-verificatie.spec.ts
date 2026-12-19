@@ -70,6 +70,18 @@ test('Verifieer je restaurant opent de claimpagina met alleen code en bewijsstuk
   await page.screenshot({ path: 'test-results/eigenaar/verificatie-methodekeuze.png' });
 });
 
+test('Claimpagina: één veld zoekt op naam en op stad, ?restaurant= gaat naar de juiste vestiging', async ({ page }) => {
+  const [r] = await api(`/rest/v1/restaurants?id=eq.${restaurant.id}&select=slug,cities(name)`);
+  await open(page, '/claim');
+  const field = page.getByRole('textbox', { name: 'Restaurant of stad' });
+  await field.fill(restaurant.name);
+  await expect(page.locator('main')).toContainText(restaurant.name, { timeout: 15_000 });
+  await field.fill(r.cities.name);
+  await expect(page.locator('main')).toContainText(restaurant.name, { timeout: 15_000 });
+  await page.goto(`/claim?restaurant=${restaurant.id}`);
+  await expect(page).toHaveURL(new RegExp(`/claim/${r.slug}$`), { timeout: 15_000 });
+});
+
 for (const [label, path] of [['Voeg restaurant toe', '/add-restaurant'], ['Open zoekpagina', '/search']] as const) {
   test(`Snel zoeken: ${label} gaat naar ${path}`, async ({ page }) => {
     await claimRestaurant();
