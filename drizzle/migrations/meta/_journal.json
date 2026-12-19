@@ -673,6 +673,13 @@
       "when": 1797622790182,
       "tag": "0098_restaurant_positions_city_scan",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797676613202,
+      "tag": "0099_signature_dish_limit",
+      "breakpoints": true
     }
   ]
 }

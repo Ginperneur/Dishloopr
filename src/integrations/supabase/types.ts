@@ -10406,6 +10406,10 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      signature_dish_limit: {
+        Args: { _restaurant_id: string }
+        Returns: number
+      }
       simulation_ctr: { Args: { p_position: number }; Returns: number }
       simulation_filter_has: {
         Args: { p_filter: Json; p_value: string }
