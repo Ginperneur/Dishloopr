@@ -125,8 +125,8 @@ Deno.serve(async (req) => {
             ownerName: profile.name?.split(" ")[0] ?? "",
             monthLabel: range.label,
             rows: rows.sort((a, b) => b.impressions - a.impressions),
-            dashboardUrl: `${SITE_URL}/owner-dashboard?section=promotions`,
-            preferencesUrl: `${SITE_URL}/owner-dashboard?section=promotions`,
+            dashboardUrl: `${SITE_URL}/eigenaar/zichtbaarheid`,
+            preferencesUrl: `${SITE_URL}/eigenaar/zichtbaarheid`,
           },
         });
         if (!result.sent) { suppressed++; continue; }

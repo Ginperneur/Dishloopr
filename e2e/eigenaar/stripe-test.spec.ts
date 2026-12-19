@@ -8,8 +8,9 @@ import { owner, open, api, type Owner } from './fixture';
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
 
 let o: Owner;
-test.beforeAll(async () => { o = await owner(); await seedPage(); });
+test.beforeAll(async () => { o = await owner(); await seedPage(); await seedCollection(); });
 test.afterAll(async () => {
+  if (o) await clearCollection();
   if (o) await clearPage();
   if (o) await api(`/rest/v1/owner_pro_subscriptions?user_id=eq.${o.userId}`, { method: 'DELETE' });
   await o?.teardown();
@@ -115,9 +116,28 @@ test('Menuservice eenmalig: kassa vanaf de pakketpagina, webhook maakt een beste
   await api(`/rest/v1/restaurant_menus?restaurant_id=eq.${r.id}`, { method: 'DELETE' });
 });
 
-test('Uitgelicht per maand: kassa vanaf de pakketpagina, webhook maakt de bestelling voor die pagina', async ({ page }) => {
+test('Uitgelicht per maand: kassa, webhook, Founding-rapport, label Betaald en factuur', async ({ page }) => {
+  const r = o.restaurants[0];
   try {
     expect(await buyPlace(page, 'uitgelicht', 'founding_partner')).toMatchObject({ page_slug: PAGE, status: 'active', plan: 'month' });
+    // Owner: the place, its status, cost and minimum term in Mijn pakketten, with the monthly report switch.
+    await open(page, o, '/eigenaar/zichtbaarheid');
+    const card = page.locator('div.rounded-lg.border.p-4').filter({ hasText: `/${PAGE}` });
+    await expect(card).toBeVisible({ timeout: 20_000 });
+    await expect(card).toContainText('Actief');
+    await expect(card).toContainText(/€\d+ per maand excl\. btw\. Minimale looptijd tot \d+-\d+-20\d\d\./);
+    await expect(page.getByRole('switch', { name: 'Maandrapport Founding Partner' })).toBeChecked();
+    await page.screenshot({ path: 'test-results/eigenaar/stripe-uitgelicht-pakketten.png', fullPage: true });
+    // Guest: a separate Uitgelicht block labelled Betaald, and the restaurant keeps its place in the list.
+    await page.goto(`/eten/${PAGE}`);
+    const block = page.locator('div.mb-10').filter({ has: page.getByRole('heading', { name: 'Uitgelicht' }) });
+    await expect(block.getByText('Betaald', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+    await expect(block).toContainText(r.name);
+    await expect.poll(() => page.getByRole('link', { name: new RegExp(r.name) }).count()).toBeGreaterThanOrEqual(2);
+    await page.screenshot({ path: 'test-results/eigenaar/stripe-uitgelicht-publiek.png', fullPage: true });
+    // Invoice: Stripe names the product and the page.
+    await open(page, o, '/eigenaar/facturen');
+    await expect(page.locator('main')).toContainText(/Uitgelicht.*Miso ramen/, { timeout: 30_000 });
   } finally { await clearOrders(); }
 });
 
@@ -146,12 +166,40 @@ async function seedPage() {
 }
 async function clearPage() {
   await api(`/rest/v1/promo_bids?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+  await api(`/rest/v1/promo_markets?dish_id=eq.${DISH}`, { method: 'DELETE' });
   await api(`/rest/v1/package_orders?page_slug=eq.${PAGE}`, { method: 'DELETE' });
   await api(`/rest/v1/seo_landing_pages?slug=eq.${PAGE}`, { method: 'DELETE' });
   for (const id of seeded.links) await api(`/rest/v1/restaurant_dishes?id=eq.${id}`, { method: 'DELETE' });
   for (const l of seeded.restore) await api(`/rest/v1/restaurant_dishes?id=eq.${l.id}`, { method: 'PATCH', body: JSON.stringify({ status: l.status }) });
   await api('/rest/v1/uitgelicht_dishes?dish_slug=eq.miso-ramen', { method: 'DELETE' });
   await api(`/rest/v1/dishes?id=eq.${DISH}`, { method: 'PATCH', body: JSON.stringify({ canonical_slug: null }) });
+}
+
+// A collection (Ramen, proef) matching that dish, with the same 12 restaurants in the owner's city, so a
+// collection place can be bought. The owner's restaurant gets a photo when it has none; both are undone.
+const COL = 'ramen-proef';
+const col: { id?: string; page?: string; images?: string[] | null } = {};
+async function seedCollection() {
+  const r = o.restaurants[0];
+  const [{ city_id, images }] = await api(`/rest/v1/restaurants?id=eq.${r.id}&select=city_id,images`);
+  const [{ slug: city }] = await api(`/rest/v1/cities?id=eq.${city_id}&select=slug`);
+  const [made] = await api('/rest/v1/collections', { method: 'POST', body: JSON.stringify({ slug: COL, title: 'Ramen (proef)', match_dishes: ['miso-ramen'], is_active: true }) });
+  col.id = made.id;
+  col.page = `collectie--${COL}--${city}`;
+  const linked = await api(`/rest/v1/restaurant_dishes?dish_id=eq.${DISH}&status=in.(approved_by_admin,verified_by_owner)&select=restaurant_id,restaurant:restaurants!inner(city_id)&restaurant.city_id=eq.${city_id}`);
+  await api('/rest/v1/collection_entries', { method: 'POST', body: JSON.stringify(linked.map((x: { restaurant_id: string }) => ({ collection_id: made.id, restaurant_id: x.restaurant_id, city_id, eligible: true }))) });
+  if (!images?.length) {
+    col.images = images;
+    await api(`/rest/v1/restaurants?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ images: ['/placeholder.svg'] }) });
+  }
+}
+async function clearCollection() {
+  if (col.page) await api(`/rest/v1/package_orders?page_slug=eq.${col.page}`, { method: 'DELETE' });
+  if (col.id) {
+    await api(`/rest/v1/collection_entries?collection_id=eq.${col.id}`, { method: 'DELETE' });
+    await api(`/rest/v1/collections?id=eq.${col.id}`, { method: 'DELETE' });
+  }
+  if (col.images !== undefined) await api(`/rest/v1/restaurants?id=eq.${o.restaurants[0].id}`, { method: 'PATCH', body: JSON.stringify({ images: col.images }) });
 }
 
 /** Buys `pakket` on the proof page and returns the order. */
@@ -197,6 +245,45 @@ test('Topplek vol: het scherm vraagt een bod en bewaart het, zonder betaling', a
   } finally {
     await api(`/rest/v1/promo_bids?page_slug=eq.${PAGE}`, { method: 'DELETE' });
     await clearOrders();
+  }
+});
+
+test('Collectieplek: kiezen in Collecties, betalen, webhook maakt de bestelling voor die collectie', async ({ page }) => {
+  const r = o.restaurants[0];
+  try {
+    await open(page, o, '/eigenaar/collecties');
+    const section = page.locator('section').filter({ has: page.getByRole('heading', { name: /Ramen \(proef\)/ }) });
+    await section.getByRole('button', { name: 'Collectieplek kiezen' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/Nog 3 van de 3 plekken vrij/).first()).toBeVisible({ timeout: 20_000 });
+    await pay(page, () => dialog.getByRole('button', { name: 'Verder naar betalen' }).click());
+    const rows = await until(
+      () => api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&package=eq.collectieplek&select=page_slug,status,plan,amount_cents`),
+      (v: { status: string }[]) => v.some(x => x.status === 'active'), 'Collectieplek');
+    expect(rows[0]).toMatchObject({ page_slug: col.page, status: 'active', plan: 'month' });
+    await open(page, o, '/eigenaar/zichtbaarheid');
+    await expect(page.getByText(/Collectieplek in/)).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await api(`/rest/v1/package_orders?page_slug=eq.${col.page}`, { method: 'DELETE' });
+  }
+});
+
+test('Vraag doorsturen: gerecht kiezen, plek kopen, webhook zet de plek actief', async ({ page }) => {
+  const r = o.restaurants[0];
+  try {
+    await open(page, o, '/eigenaar/aanbod');
+    await page.getByRole('combobox').filter({ hasText: 'Kies een gerecht' }).click();
+    await page.getByRole('option', { name: 'Miso ramen' }).click();
+    await pay(page, () => page.getByRole('button', { name: /Koop deze plek voor/ }).click());
+    const slots = await until(
+      () => api(`/rest/v1/promo_slots?restaurant_id=eq.${r.id}&select=status,price_cents,market:promo_markets(product,dish_id)`),
+      (v: { status: string }[]) => v.some(x => x.status === 'active'), 'Vraag doorsturen');
+    expect(slots.find((x: { status: string }) => x.status === 'active')).toMatchObject({ market: { product: 'routing', dish_id: DISH } });
+    await open(page, o, '/eigenaar/aanbod');
+    await expect(page.getByText(/Miso ramen in/i).first()).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await api(`/rest/v1/promo_slots?restaurant_id=eq.${r.id}`, { method: 'DELETE' });
+    await api(`/rest/v1/promo_markets?product=eq.routing&dish_id=eq.${DISH}`, { method: 'DELETE' });
   }
 });
 

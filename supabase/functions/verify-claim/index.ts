@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
         const method = (c.verification_proof as any)?.method === "micro_payment" ? "micro_payment" : "manual_proof";
         const email = await promote(c, method, { ...(c.verification_proof as object), approved_by: user.id }, "admin");
         if (email) await sendMail(email, `Je claim voor ${r?.name ?? "je restaurant"} is goedgekeurd`,
-          mailShell("Claim goedgekeurd", `<p>Goed nieuws: je bent nu de geverifieerde eigenaar van <b>${name}</b> op Dishloopr.</p><p><a href="${site}/owner-dashboard?welcome=1" style="color:#F26522">Ga naar je dashboard</a></p>`));
+          mailShell("Claim goedgekeurd", `<p>Goed nieuws: je bent nu de geverifieerde eigenaar van <b>${name}</b> op Dishloopr.</p><p><a href="${site}/eigenaar/vandaag?welcome=1" style="color:#F26522">Ga naar je dashboard</a></p>`));
         return json({ success: true });
       }
       const reason = String(body.reason || "").trim().slice(0, 1000);

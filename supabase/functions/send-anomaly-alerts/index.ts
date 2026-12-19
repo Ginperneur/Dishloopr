@@ -235,7 +235,7 @@ function renderAlert(name: string, restaurantName: string, slug: string, alerts:
       </p>
       ${itemsHtml}
       <div style="text-align:center;margin-top:24px;">
-        <a href="https://dishloopr.com/owner-dashboard?tab=insights"
+        <a href="https://dishloopr.com/eigenaar/resultaat"
            style="background:#F26522;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">
           Open Inzichten
         </a>

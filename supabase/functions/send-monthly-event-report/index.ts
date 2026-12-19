@@ -132,8 +132,8 @@ Deno.serve(async (req) => {
             ownerName: profile.name?.split(" ")[0] ?? "",
             monthLabel: range.label,
             restaurants: list,
-            dashboardUrl: `${SITE_URL}/owner-dashboard?section=evenementen`,
-            preferencesUrl: `${SITE_URL}/owner-dashboard?section=evenementen`,
+            dashboardUrl: `${SITE_URL}/eigenaar/kalender`,
+            preferencesUrl: `${SITE_URL}/eigenaar/kalender`,
           },
         });
         if (!result.sent) { suppressed++; continue; }
