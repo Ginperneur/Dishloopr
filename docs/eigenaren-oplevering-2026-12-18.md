@@ -1,7 +1,21 @@
 # Oplevering eigenarenpagina's en eigenaarsdashboard
 
 Datum: 18 december 2026
-Status: **gedeeltelijk geverifieerd**
+Status: **gedeeltelijk geverifieerd** (bijgewerkt 19 december 2026)
+
+## Update 19 december 2026
+
+- **Opgelost of nu getest:** F026, F030, F058, F079, F094, F147 en A016 zijn geslaagd. Proeven: `e2e/eigenaar/open-punten.spec.ts` (7/7). Log: `eigenaren-bewijs-2026-12-18/open-punten-2026-12-19.log`.
+- **F030 (posities)** is gecontroleerd op productie, alleen lezen. Na migratie 0098 geven alle 151 gemeten restaurants posities. De oude en nieuwe functie geven dezelfde uitkomst.
+- **Twee fouten opgelost:**
+  - de tagkaart beloofde "onbeperkt tags" bij Pro, terwijl het maximum 1 gratis plus 3 extra per categorie is;
+  - een melding over een gewonnen collectieplek stuurde naar Gasten in plaats van naar Mijn collecties (`promo-auctions`).
+- **Opgeruimd:**
+  - de tagprijs van €5 staat nu als `PRICES.tag` in `paidPricing.ts`; het bedrag is gelijk gebleven;
+  - `/feedback/:id` heeft nu een h1.
+- **Founding-grens:** volgens het vastgelegde besluit loopt het venster tot en met 5 januari 2027. De code en de tekst volgen dat al; de mockuptekst "vóór" vervalt.
+- **Nieuw open punt:** Pro wordt op het web en in de app verkocht met "vijf gerechten onder Bekend om" en "toegang voor je team". Geen van beide werkt (F096, F154). Bouwen of de belofte schrappen is jouw besluit.
+- Nog niet uitgevoerd: F035 (zoeken via Google Places, vraagt de sleutel in het testproject), F137 (geen Founding-pakket in het testproject) en A007 (vraagt mail).
 
 Alles wat zonder externe sleutels of toestel te testen is, is gebouwd en getest. Betalingen (Stripe), mail en de winkelaankoop in de app konden niet echt worden doorlopen. Er staan 2 bekende fouten en 3 besluiten open.
 
@@ -65,14 +79,14 @@ Niets is gecommit, gepusht of gepubliceerd. Er is geen productiedata of database
 
 | Status | Functies (F) | Acceptatie (A) | Totaal |
 |---|---|---|---|
-| geslaagd | 148 | 14 | 162 |
-| geblokkeerd | 18 | 6 | 24 |
+| geslaagd | 154 | 15 | 169 |
+| geblokkeerd | 17 | 6 | 23 |
 | mislukt | 1 | 1 | 2 |
-| niet uitgevoerd | 7 | 2 | 9 |
+| niet uitgevoerd | 2 | 1 | 3 |
 | niet van toepassing | 1 | 0 | 1 |
 
 - Status "geslaagd" staat er alleen waar een proef of codecontrole de verwachting dekt. Wat alleen in code is bekeken, staat als niet uitgevoerd of geblokkeerd, of heeft een kanttekening in de kolom Afwijking.
-- Niet uitgevoerd: F026, F035, F058, F079, F094, F137, F147, A007 en A016. Deze zijn met testdata wel te testen, maar zijn nog niet doorlopen.
+- Niet uitgevoerd: F035, F137 en A007 (stand 19 december).
 
 ## Visuele vergelijking
 
@@ -113,7 +127,6 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 | App-aankoop (F157, A021) | iOS- of Android-sandboxaccount | Herstellen, maand, jaar en verlopen in de app zijn niet bewezen | Test met TestFlight of een interne Play-test met een sandboxaccount |
 | Bekend om, vijf bij Pro (F096, A015) | Databasebesluit: unieke index `uniq_signature_per_restaurant` | Pro krijgt één gerecht in plaats van vijf | Index aanpassen na jouw besluit. De UI ondersteunt nu één gerecht |
 | Team (F154, A023, **mislukt**) | Uitnodigingsmail en een acceptatieroute (niets zet `restaurant_team_members` op `accepted`) | Teamleden krijgen nooit toegang. Dat was al zo vóór deze bouw | Aparte bouw: mail versturen en accepteren bij inloggen |
-| Posities op uitnodiging (F030) | `restaurant_positions`-data in het testproject | Positielijst niet zichtbaar getest | Seed posities en open `/voor-restaurants/:slug` |
 
 ## Besluiten die bij jou liggen
 

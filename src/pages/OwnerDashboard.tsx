@@ -28,6 +28,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageTasks, type PageTask } from '@/lib/pageScore';
 import { ownerFirstName, safePercent } from '@/lib/ownerFormat';
 import { sellsWebPackages } from '@/lib/native';
+import { PRICES, euroCents } from '@/lib/paidPricing';
 import { sellsProInApp } from '@/lib/storePro';
 import { optimizedImage } from '@/lib/imageUrl';
 import {
@@ -843,7 +844,7 @@ export default function OwnerDashboard() {
               <div className="stack">
                 <Box title="Tags">
                   <div className="inner">
-                    <p>Met tags verschijn je bij filters zoals Vegan of Romantisch. Eén tag is gratis, extra tags kosten €5 per maand excl. btw.</p>
+                    <p>Met tags verschijn je bij filters zoals Vegan of Romantisch. Eén tag is gratis, extra tags kosten {euroCents(PRICES.tag)} per maand excl. btw.</p>
                     <TagManager restaurant={r as never} onUpdate={(u) => setSelectedRestaurant(u)} />
                   </div>
                 </Box>

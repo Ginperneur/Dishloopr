@@ -15,7 +15,7 @@ const corsHeaders = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const NAME = { routing: "Vraag doorsturen", uitgelicht: "Uitgelicht", topplek: "Topplek", collectie: "Collectieplek" } as const;
-const LINK = { routing: "https://dishloopr.nl/owner-dashboard?tab=promotions", uitgelicht: "https://dishloopr.nl/voor-restaurants/pakketten", topplek: "https://dishloopr.nl/voor-restaurants/pakketten", collectie: "https://dishloopr.nl/owner-dashboard?tab=reviews" } as const;
+const LINK = { routing: "https://dishloopr.nl/owner-dashboard?tab=promotions", uitgelicht: "https://dishloopr.nl/voor-restaurants/pakketten", topplek: "https://dishloopr.nl/voor-restaurants/pakketten", collectie: "https://dishloopr.nl/eigenaar/collecties" } as const;
 interface Reminder { user_id: string; email: string; restaurant_name: string; product: "routing" | "uitgelicht" | "topplek" | "collectie"; label: string; role: "holder" | "bidder";
   my_cents: number; highest_bid_cents: number | null; open_bids: number; auction_date: string }
 const nextQuarterStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear() + (d.getUTCMonth() >= 9 ? 1 : 0), (Math.floor(d.getUTCMonth() / 3) * 3 + 3) % 12, 1));
@@ -145,6 +145,6 @@ async function notify(db: SupabaseClient, a: Action, title: string, body: string
   }
   await db.from("owner_notifications").insert({
     user_id: a.user_id, restaurant_id: a.restaurant_id, type: "promo_slot", title, body,
-    link: a.product === "routing" ? "/owner-dashboard?tab=promotions" : a.product === "collectie" ? "/owner-dashboard?tab=reviews" : "/voor-restaurants/pakketten",
+    link: a.product === "routing" ? "/owner-dashboard?tab=promotions" : a.product === "collectie" ? "/eigenaar/collecties" : "/voor-restaurants/pakketten",
   });
 }
