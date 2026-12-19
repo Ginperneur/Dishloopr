@@ -133,7 +133,7 @@ export function DatabaseRestaurantCard({ restaurant, index = 0, paidKind, paidFo
           ) : mood}
           
           {/* Badges */}
-          <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
+          <div className="absolute top-3 left-3 right-24 flex gap-2 flex-wrap">
             {paidKind && <PaidLabel kind={paidKind} founding={paidFounding} />}
             {wasViewed && !paidKind && (
               <Badge variant="secondary" className="text-[10px] border-0 bg-background/80 backdrop-blur">

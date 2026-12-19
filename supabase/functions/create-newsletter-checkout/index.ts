@@ -206,8 +206,8 @@ serve(async (req) => {
       // The place is held for 35 minutes (newsletter_city_taken); the session ends before that.
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       ...billingParams({ mode: "payment", customerId, description: `Nieuwsbriefplaatsing ${rest?.name ?? ""}: ${title}` }),
-      success_url: `${origin}/owner-dashboard?newsletter=success&placementId=${placement.id}`,
-      cancel_url: `${origin}/owner-dashboard?newsletter=cancelled`,
+      success_url: `${origin}/eigenaar/aanbod?newsletter=success&placementId=${placement.id}`,
+      cancel_url: `${origin}/eigenaar/aanbod?newsletter=cancelled`,
       metadata: {
         type: "newsletter_placement",
         placement_id: placement.id,

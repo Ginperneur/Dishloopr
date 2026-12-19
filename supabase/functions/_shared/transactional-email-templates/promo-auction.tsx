@@ -32,7 +32,7 @@ const HEADINGS: Record<PromoAuctionKind, string> = {
 }
 
 const PromoAuction = ({ kind = 'reminder_holder', restaurantName = 'je restaurant', label = 'je plek', myCents, highestBidCents,
-  openBids = 0, priceCents, auctionDate, daysLeft, link = 'https://dishloopr.nl/owner-dashboard?tab=promotions' }: Props) => (
+  openBids = 0, priceCents, auctionDate, daysLeft, link = 'https://dishloopr.nl/eigenaar/aanbod' }: Props) => (
   <Html lang="nl"><Head /><Preview>{HEADINGS[kind]}: {label}</Preview>
     <Body style={{ backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif', color: '#202938' }}>
       <Container style={{ maxWidth: '520px', padding: '32px' }}>

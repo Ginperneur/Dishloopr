@@ -169,12 +169,12 @@ function renderReport(name: string, rows: Array<{ name: string; slug: string; vi
       </table>
 
       <div style="text-align:center;margin-top:32px;">
-        <a href="https://dishloopr.com/owner-dashboard" style="background:#F26522;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Open dashboard</a>
+        <a href="https://dishloopr.com/eigenaar/vandaag" style="background:#F26522;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Open dashboard</a>
       </div>
 
       <p style="color:#999;font-size:12px;margin-top:32px;text-align:center;">
         Je ontvangt deze e-mail omdat je rapportages aan hebt staan.
-        <a href="https://dishloopr.com/owner-dashboard" style="color:#999;">Beheren</a>.
+        <a href="https://dishloopr.com/eigenaar/meldingen" style="color:#999;">Beheren</a>.
       </p>
     </div>
   `;
