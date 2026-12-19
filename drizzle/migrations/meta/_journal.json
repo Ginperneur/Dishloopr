@@ -687,6 +687,13 @@
       "when": 1797683473229,
       "tag": "0100_team_access",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797690532785,
+      "tag": "0101_founding_window_before_jan5",
+      "breakpoints": true
     }
   ]
 }
