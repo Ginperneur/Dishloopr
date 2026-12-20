@@ -97,8 +97,8 @@ Niets is gecommit, gepusht of gepubliceerd. Er is geen productiedata of database
 
 | Status | Functies (F) | Acceptatie (A) | Totaal |
 |---|---|---|---|
-| geslaagd | 173 | 19 | 192 |
-| geblokkeerd | 1 | 3 | 4 |
+| geslaagd | 173 | 20 | 193 |
+| geblokkeerd | 1 | 2 | 3 |
 | mislukt | 0 | 0 | 0 |
 | niet uitgevoerd | 0 | 1 | 1 |
 | niet van toepassing | 1 | 0 | 1 |
@@ -141,7 +141,7 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 | Blokkade | Wat ontbreekt | Risico | Herhalen |
 |---|---|---|---|
 | Mail, restpunten (A007, A011) | Twee korte proeven op productie | Code, afwijzing en goedkeuring per mail zijn op 20-12-2026 bewezen (F037, F045, F060, A008). Nog niet bekeken: de route vanaf een uitnodigingslink, en dashboard en bel na een afwijzing | Doorloop de claim vanaf een uitnodigingslink met actieve sessie, en bekijk na een afwijzing /eigenaar en de bel |
-| Teamuitnodiging per mail (A023) | Lovable-mail draait alleen op productie | Toegang voor teamleden werkt (PR #111, #112, team.spec.ts); alleen de aankomst van de mail is niet gecontroleerd | Nodig op dishloopr.com/eigenaar/team een eigen tweede adres uit |
+| Restaurantkeuze na herladen | Keuze bewaren (bijvoorbeeld in de URL of lokaal) | Een teamlid of eigenaar met meerdere restaurants ziet na herladen weer het eerste restaurant; gevonden bij de teamproef op productie, 20-12-2026 | Kies een tweede restaurant en herlaad de pagina |
 | App-aankoop (F157, A021) | iOS- of Android-sandboxaccount | Herstellen, maand, jaar en verlopen in de app zijn niet bewezen | Test met TestFlight of een interne Play-test met een sandboxaccount |
 
 ## Besluiten die bij jou liggen
