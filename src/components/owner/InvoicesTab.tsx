@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { Download, ExternalLink, FileText, Loader2, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
+import { sellsWebPackages } from '@/lib/native';
 import { ProSubscriptionCard } from './ProSubscriptionCard';
 
 interface InvoiceItem {
@@ -62,11 +63,13 @@ export function InvoicesTab() {
     return true;
   });
 
+  const web = sellsWebPackages();
   const totalAmount = filtered.reduce((s, i) => s + i.amount, 0);
 
   return (
     <div className="space-y-4">
-      <ProSubscriptionCard />
+      {/* The apps sell nothing through Stripe: no Stripe portal there (store rules, see sellsWebPackages). */}
+      {web && <ProSubscriptionCard />}
       <div className="flex items-center gap-2">
         <Receipt className="h-5 w-5 text-primary" />
         <h2 className="text-lg font-semibold">Facturen & betalingen</h2>
@@ -154,7 +157,8 @@ export function InvoicesTab() {
                               </a>
                             </Button>
                           )}
-                          {inv.hosted_invoice_url && (
+                          {/* Stripe's invoice page has a pay button while unpaid: in the apps only for paid invoices. */}
+                          {inv.hosted_invoice_url && (web || inv.status === 'paid') && (
                             <Button asChild variant="ghost" size="sm">
                               <a href={inv.hosted_invoice_url} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink className="h-3 w-3 mr-1" />Bekijk

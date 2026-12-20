@@ -82,7 +82,7 @@ export default function PackagesPage() {
       ) : (
         <div className="stack">
           <Heading title="Pakketten en prijzen" sub="Claimen is gratis. Kies alleen extra’s die bij je restaurant passen.">
-            <button className="link" type="button" onClick={() => navigate('/voor-restaurants/plekken-en-bieden')}>Plekken en bieden<ArrowRight size={15} /></button>
+            {web && <button className="link" type="button" onClick={() => navigate('/voor-restaurants/plekken-en-bieden')}>Plekken en bieden<ArrowRight size={15} /></button>}
           </Heading>
           {groups.map(([label, ids], j) => (
             <Fragment key={label}>

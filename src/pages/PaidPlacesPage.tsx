@@ -6,6 +6,7 @@ import { PublicOwnerShell } from '@/components/eigenaar/PublicOwnerShell';
 import { Box, Heading } from '@/components/eigenaar/ui';
 import { BidNote, FoundingBlock, PaidLabelTag, ToLink } from '@/components/eigenaar/publiek/blokken';
 import { PRICES, euroCents } from '@/lib/paidPricing';
+import { sellsWebPackages } from '@/lib/native';
 
 const TRUST = [
   'Een restaurant kan alleen betalen voor een pagina waar het echt op hoort: het gerecht staat op de eigen kaart, of de keuken zit in de kaart.',
@@ -36,7 +37,7 @@ export default function PaidPlacesPage() {
               stadsnieuwsbrief zijn ook door restaurants geplaatst en staan zo vermeld.
             </p>
             <p>De prijs hangt af van de vraag naar een gerecht in een stad. Is een plek vol, dan kan een restaurant meebieden.</p>
-            <BidNote label="Minimumbod voor Uitgelicht" amount={'Vanaf ' + euroCents(PRICES.uitgelicht.from)} period="per maand" note="lijstprijs van de pagina · excl. btw" />
+            {sellsWebPackages() && <BidNote label="Minimumbod voor Uitgelicht" amount={'Vanaf ' + euroCents(PRICES.uitgelicht.from)} period="per maand" note="lijstprijs van de pagina · excl. btw" />}
             <h3>Wat je erop kunt vertrouwen</h3>
             <div className="checks">
               {TRUST.map(t => <div key={t}><CheckCircle2 />{t}</div>)}
