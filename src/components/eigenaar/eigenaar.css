@@ -822,6 +822,11 @@ textarea:where(.eig)::placeholder {
   background: var(--card);
   border-bottom: 1px solid var(--line);
 }
+/* In the native app the page runs under the status bar (viewport-fit=cover):
+   keep headers and full-height sheets below the Dynamic Island. */
+:where(.eig) .publichead, .publichead:where(.eig) {
+  padding-top: env(safe-area-inset-top, 0px);
+}
 :where(.eig) .publicbar,
 .publicbar:where(.eig),
 :where(.eig) .public,
@@ -1370,8 +1375,8 @@ footer:where(.eig) .link svg {
   margin-left: var(--side);
 }
 :where(.eig) .dashhead, .dashhead:where(.eig) {
-  height: 74px;
-  padding: 0 clamp(22px, 3vw, 54px);
+  height: calc(74px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) clamp(22px, 3vw, 54px) 0;
   gap: 10px;
 }
 :where(.eig) .dashhead .actions, .dashhead:where(.eig) .actions {
@@ -1716,7 +1721,10 @@ footer:where(.eig) .link svg {
   height: 100dvh;
   max-height: 100dvh;
   border-radius: 0;
-  padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+  padding: calc(22px + env(safe-area-inset-top, 0px)) 22px calc(22px + env(safe-area-inset-bottom));
+}
+:where(.eig) .panel.sheet > button.absolute, .panel.sheet:where(.eig) > button.absolute {
+  top: calc(11px + env(safe-area-inset-top, 0px));
 }
 :where(.eig) .ptitle, .ptitle:where(.eig) {
   font: 700 23px/1.18 var(--heading);
@@ -2203,8 +2211,8 @@ footer:where(.eig) .link svg {
     display: none;
   }
   :where(.eig) .dashhead, .dashhead:where(.eig) {
-    padding: 0 9px 0 13px;
-    height: 67px;
+    padding: env(safe-area-inset-top, 0px) 9px 0 13px;
+    height: calc(67px + env(safe-area-inset-top, 0px));
     gap: 0;
   }
   :where(.eig) .dashhead .chooser, .dashhead:where(.eig) .chooser {
