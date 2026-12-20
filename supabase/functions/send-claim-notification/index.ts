@@ -96,7 +96,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Send notification to admin
     const adminEmailResponse = await resend.emails.send({
-      from: "Dishloopr <noreply@resend.dev>",
+      from: "Dishloopr <noreply@dishloopr.com>",
       to: [adminEmail],
       subject: `Nieuwe claim aanvraag: ${restaurantNameRaw}`,
       html: `
@@ -139,7 +139,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Send confirmation to user
     const userEmailResponse = await resend.emails.send({
-      from: "Dishloopr <noreply@resend.dev>",
+      from: "Dishloopr <noreply@dishloopr.com>",
       to: [userEmail],
       subject: `Claim aanvraag ontvangen voor ${restaurantNameRaw}`,
       html: `

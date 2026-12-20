@@ -21,7 +21,7 @@ async function alertAdmin(admin: { from(table: string): any }, subject: string, 
     const { data: setting } = await admin.from("app_settings").select("value").eq("key", "admin_email").maybeSingle();
     const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
     await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-      from: "Dishloopr <noreply@resend.dev>",
+      from: "Dishloopr <noreply@dishloopr.com>",
       to: [(setting?.value as string) || "admin@dishloopr.com"],
       subject: `Betaling vraagt aandacht: ${subject}`.replace(/[\r\n]+/g, " ").slice(0, 150),
       html: lines.map(l => `<p>${esc(l)}</p>`).join(""),
@@ -543,7 +543,7 @@ serve(async (req) => {
               supabaseAdmin.from("restaurants").select("name").eq("id", restaurantId).maybeSingle(),
             ]);
             await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-              from: "Dishloopr <noreply@resend.dev>",
+              from: "Dishloopr <noreply@dishloopr.com>",
               to: [setting?.value || "admin@dishloopr.com"],
               subject: `Nieuwe Menuservice: ${restaurant?.name ?? "restaurant"} (import loopt automatisch)`,
               html: `<p>${restaurant?.name ?? "Een restaurant"} heeft Menuservice afgenomen (${metadata.plan === "once" ? "eenmalig €79" : "€19 per maand"}).</p><p>De menukaart wordt automatisch geïmporteerd en vertaald; de eigenaar zet hem daarna zelf live. Lukt de import niet, dan staat de bestelling weer als "nog leveren" in Admin, Pakketten &amp; abonnementen (belofte: binnen 3 werkdagen).</p>`,
