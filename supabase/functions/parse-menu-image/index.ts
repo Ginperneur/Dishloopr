@@ -3,19 +3,12 @@ import { isSafePublicUrl } from "../_shared/auth.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
+import { MENU_PROMPT, parseMenuDishes, saveMenuDishes } from "../_shared/menuImport.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// Format dish name: first letter uppercase, rest lowercase (e.g., "STEAK" -> "Steak")
-function formatDishName(name: string): string {
-  if (!name || typeof name !== 'string') return '';
-  const trimmed = name.trim();
-  if (trimmed.length === 0) return '';
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-}
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -204,29 +197,20 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `Je bent een expert in het lezen van menukaarten. Analyseer de afbeelding van de menukaart en extraheer ALLE gerechten die je ziet.
-
-BELANGRIJK:
-- Extraheer alleen de NAMEN van gerechten (geen prijzen, beschrijvingen of ingrediënten)
-- Negeer categorieën, kopjes en secties
-- Negeer drankjes, tenzij het specifieke cocktails of speciale dranken zijn
-- Focus op hoofdgerechten, voorgerechten, bijgerechten en desserts
-- Geef elk gerecht een confidence score (0.0 tot 1.0) gebaseerd op hoe zeker je bent
-
-Retourneer je antwoord als JSON array met objecten die "name" en "confidence" bevatten.`
+            content: MENU_PROMPT
           },
           {
             role: 'user',
             content: [
               {
                 type: 'text',
-                text: 'Analyseer deze menukaart en extraheer alle gerechten. Retourneer als JSON array: [{"name": "Gerecht Naam", "confidence": 0.95}, ...]'
+                text: 'Analyseer deze menukaart en extraheer alle gerechten als JSON array.'
               },
               imageContent
             ]
           }
         ],
-        max_tokens: 4096,
+        max_tokens: 8192,
       }),
     });
 
@@ -276,110 +260,13 @@ Retourneer je antwoord als JSON array met objecten die "name" en "confidence" be
 
     console.log('AI response:', aiContent);
 
-    // Parse the AI response - extract JSON from the content
-    let dishes: Array<{ name: string; confidence: number }> = [];
-    try {
-      // Try to find JSON in the response
-      const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        dishes = JSON.parse(jsonMatch[0]);
-      } else {
-        console.error('Could not find JSON array in AI response');
-        throw new Error('Invalid AI response format');
-      }
-    } catch (parseError) {
-      console.error('Error parsing AI response:', parseError);
-      throw new Error('Failed to parse AI response');
-    }
-
+    const dishes = parseMenuDishes(aiContent);
     console.log(`Found ${dishes.length} dishes in image`);
 
     // Create service role client for database operations
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Process each dish
-    const results = {
-      added: [] as string[],
-      existing: [] as string[],
-      errors: [] as string[],
-    };
-
-    for (const dish of dishes) {
-      try {
-        // Format dish name to sentence case
-        const dishName = formatDishName(dish.name);
-        const confidence = dish.confidence || 0.7;
-        
-        if (!dishName || dishName.length < 2) continue;
-
-        // Create slug
-        const slug = dishName
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-')
-          .replace(/-+/g, '-')
-          .trim();
-
-        if (!slug) continue;
-
-        // Check if dish exists
-        const { data: existingDish } = await supabaseAdmin
-          .from('dishes')
-          .select('id, name')
-          .or(`slug.eq.${slug},name.ilike."${dishName.replace(/["\\]/g, '')}"`)
-          .maybeSingle();
-
-        let dishId: string;
-
-        if (existingDish) {
-          dishId = existingDish.id;
-          results.existing.push(dishName);
-        } else {
-          // Create new dish
-          const { data: newDish, error: insertError } = await supabaseAdmin
-            .from('dishes')
-            .insert({
-              name: dishName,
-              slug: slug,
-              is_active: true,
-            })
-            .select('id')
-            .single();
-
-          if (insertError) {
-            console.error(`Error creating dish ${dishName}:`, insertError);
-            results.errors.push(dishName);
-            continue;
-          }
-
-          dishId = newDish.id;
-          results.added.push(dishName);
-        }
-
-        // Link dish to restaurant
-        const { error: linkError } = await supabaseAdmin
-          .from('restaurant_dishes')
-          .upsert({
-            restaurant_id: restaurantId,
-            dish_id: dishId,
-            status: 'suggested',
-            source: 'menu_image',
-            confidence_score: confidence,
-          }, {
-            onConflict: 'restaurant_id,dish_id',
-            // Existing links keep their status, so approved dishes never drop off the public page.
-            ignoreDuplicates: true,
-          });
-
-        if (linkError) {
-          console.error(`Error linking dish ${dishName}:`, linkError);
-        }
-      } catch (dishError) {
-        console.error(`Error processing dish:`, dishError);
-        results.errors.push(dish.name || 'Unknown');
-      }
-    }
+    const results = await saveMenuDishes(supabaseAdmin, restaurantId, dishes, 'menu_image');
 
     console.log('Processing complete:', results);
 

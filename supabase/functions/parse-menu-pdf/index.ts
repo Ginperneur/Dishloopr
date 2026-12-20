@@ -4,17 +4,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
+import { MENU_PROMPT, parseMenuDishes, saveMenuDishes } from "../_shared/menuImport.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-function formatDishName(name: string): string {
-  if (!name || typeof name !== 'string') return '';
-  const trimmed = name.trim();
-  if (trimmed.length === 0) return '';
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -132,16 +126,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `Je bent een expert in het lezen van menukaarten. Analyseer de PDF en extraheer ALLE gerechten uit alle pagina's.
-
-BELANGRIJK:
-- Extraheer alleen de NAMEN van gerechten (geen prijzen, beschrijvingen of ingrediënten)
-- Negeer categorieën, kopjes en secties
-- Negeer drankjes, tenzij het specifieke cocktails of speciale dranken zijn
-- Focus op hoofdgerechten, voorgerechten, bijgerechten en desserts
-- Geef elk gerecht een confidence score (0.0 tot 1.0)
-
-Retourneer als JSON array: [{"name": "Gerecht Naam", "confidence": 0.95}, ...]`
+            content: MENU_PROMPT
           },
           {
             role: 'user',
@@ -175,64 +160,12 @@ Retourneer als JSON array: [{"name": "Gerecht Naam", "confidence": 0.95}, ...]`
     const aiContent = aiData.choices?.[0]?.message?.content;
     if (!aiContent) throw new Error('Geen respons van AI');
 
-    let dishes: Array<{ name: string; confidence: number }> = [];
-    const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) throw new Error('AI antwoord bevat geen JSON array');
-    dishes = JSON.parse(jsonMatch[0]);
-
+    const dishes = parseMenuDishes(aiContent);
     console.log(`Found ${dishes.length} dishes in PDF`);
 
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-
-    const results = { added: [] as string[], existing: [] as string[], errors: [] as string[] };
-
-    for (const dish of dishes) {
-      try {
-        const dishName = formatDishName(dish.name);
-        const confidence = dish.confidence || 0.7;
-        if (!dishName || dishName.length < 2) continue;
-
-        const slug = dishName.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
-        if (!slug) continue;
-
-        const { data: existingDish } = await supabaseAdmin
-          .from('dishes')
-          .select('id, name')
-          .or(`slug.eq.${slug},name.ilike."${dishName.replace(/["\\]/g, '')}"`)
-          .maybeSingle();
-
-        let dishId: string;
-        if (existingDish) {
-          dishId = existingDish.id;
-          results.existing.push(dishName);
-        } else {
-          const { data: newDish, error: insertError } = await supabaseAdmin
-            .from('dishes')
-            .insert({ name: dishName, slug, is_active: true })
-            .select('id')
-            .single();
-          if (insertError) {
-            results.errors.push(dishName);
-            continue;
-          }
-          dishId = newDish.id;
-          results.added.push(dishName);
-        }
-
-        // Existing links keep their status, so approved dishes never drop off the public page.
-        await supabaseAdmin.from('restaurant_dishes').upsert({
-          restaurant_id: restaurantId,
-          dish_id: dishId,
-          status: 'suggested',
-          source: 'menu_pdf',
-          confidence_score: confidence,
-        }, { onConflict: 'restaurant_id,dish_id', ignoreDuplicates: true });
-      } catch (dishError) {
-        console.error('Error processing dish:', dishError);
-        results.errors.push(dish.name || 'Unknown');
-      }
-    }
+    const results = await saveMenuDishes(supabaseAdmin, restaurantId, dishes, 'menu_pdf');
 
     return new Response(JSON.stringify({
       success: true,
