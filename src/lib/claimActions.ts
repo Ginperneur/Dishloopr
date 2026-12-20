@@ -71,7 +71,10 @@ export async function fetchOpenClaims(): Promise<OpenClaim[]> {
   return [
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(claims.data ?? []).map((c: any) => base(c, c.verification_method === 'manual_proof' && c.status === 'pending' ? 'proof' : 'verification')),
-    ...(legacy.data ?? []).map((c: unknown) => base(c, 'legacy')),
+    // submit_manual also writes a claim_requests row; that claim is handled through its restaurant_claims row.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(legacy.data ?? []).filter((c: any) => !(claims.data ?? []).some((o: any) => o.restaurant_id === c.restaurant_id && o.user_id === c.user_id))
+      .map((c: unknown) => base(c, 'legacy')),
   ].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

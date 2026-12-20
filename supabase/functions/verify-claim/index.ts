@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { enforceRateLimit } from "../_shared/rateLimit.ts";
-import { escapeHtml, timingSafeEqual } from "../_shared/auth.ts";
+import { timingSafeEqual } from "../_shared/auth.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 import { screenClaimDocuments } from "../_shared/claimScreening.ts";
 
@@ -82,19 +82,15 @@ Deno.serve(async (req) => {
         action_type: actionType, action_category: "verification", after_data: after,
       });
 
-    const sendMail = async (to: string, subject: string, html: string) => {
-      const key = Deno.env.get("RESEND_API_KEY");
-      if (!key) return false;
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "Dishloopr <noreply@dishloopr.com>", to: [to], subject, html }),
-      });
-      if (!r.ok) console.error("[verify-claim] mail failed", await r.text());
-      return r.ok;
+    // Claim decisions go through Lovable managed email, like the claim code. A failed mail
+    // never undoes the decision: it is logged for the admin to follow up.
+    const sendDecision = async (template: "claim-approved" | "claim-rejected", to: string, claimId: string, templateData: Record<string, string>) => {
+      try {
+        await sendTemplateEmail(template, to, { templateData, idempotencyKey: `${template}-${claimId}` });
+      } catch (e) {
+        console.error("[verify-claim] mail failed", template, e instanceof Error ? e.message : e);
+      }
     };
-    const mailShell = (title: string, inner: string) =>
-      `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px"><h2 style="margin:0 0 12px;color:#F26522">${title}</h2>${inner}<p style="color:#999;font-size:12px;margin-top:24px">Dishloopr</p></div>`;
 
     /** Grants ownership: claim verified, restaurant verified_owner, manager + team member + role, log. */
     const promote = async (claim: { id: string; user_id: string; restaurant_id: string }, method: string, proof: Record<string, unknown>, actorRole: string) => {
@@ -192,15 +188,13 @@ Deno.serve(async (req) => {
       if (!c) return json({ error: "Claim niet gevonden" }, 404);
       if (!OPEN_CLAIM_STATUSES.includes(c.status)) return json({ error: "Claim is al afgehandeld" }, 400);
       const { data: r } = await admin.from("restaurants").select("name, slug, claim_status").eq("id", c.restaurant_id).maybeSingle();
-      const name = escapeHtml(r?.name ?? "je restaurant");
-      const site = "https://dishloopr.com";
+      const restaurantName = r?.name ?? "je restaurant";
 
       if (action === "admin_approve") {
         if (r?.claim_status === "verified_owner") return json({ error: "Restaurant heeft al een eigenaar" }, 409);
         const method = (c.verification_proof as any)?.method === "micro_payment" ? "micro_payment" : "manual_proof";
         const email = await promote(c, method, { ...(c.verification_proof as object), approved_by: user.id }, "admin");
-        if (email) await sendMail(email, `Je claim voor ${r?.name ?? "je restaurant"} is goedgekeurd`,
-          mailShell("Claim goedgekeurd", `<p>Goed nieuws: je bent nu de geverifieerde eigenaar van <b>${name}</b> op Dishloopr.</p><p><a href="${site}/eigenaar/vandaag?welcome=1" style="color:#F26522">Ga naar je dashboard</a></p>`));
+        if (email) await sendDecision("claim-approved", email, c.id, { restaurantName });
         return json({ success: true });
       }
       const reason = String(body.reason || "").trim().slice(0, 1000);
@@ -216,8 +210,7 @@ Deno.serve(async (req) => {
       }
       await log(c.restaurant_id, c.id, "ADMIN_REJECTED", { reason }, "admin");
       const { data: u } = await admin.auth.admin.getUserById(c.user_id);
-      if (u?.user?.email) await sendMail(u.user.email, `Je claim voor ${r?.name ?? "je restaurant"} is afgewezen`,
-        mailShell("Claim afgewezen", `<p>We konden je claim voor <b>${name}</b> niet goedkeuren.</p><p><b>Reden:</b> ${escapeHtml(reason)}</p><p>Vragen? <a href="${site}/contact" style="color:#F26522">Neem contact op</a>.</p>`));
+      if (u?.user?.email) await sendDecision("claim-rejected", u.user.email, c.id, { restaurantName, reason });
       return json({ success: true });
     }
 

@@ -1,6 +1,6 @@
 // Proofs against the isolated test project: real RLS, database functions and edge functions.
 import { test, expect } from '@playwright/test';
-import { db, count, refill } from './echt';
+import { db, count, insert, refill } from './echt';
 import { uid } from './mock-supabase.mjs';
 
 test.beforeEach(async () => { await refill(); });
@@ -19,6 +19,15 @@ test.describe('Claims (echte database)', () => {
     expect(r).toMatchObject({ claimed_by_owner_id: uid(3, 1) });
     await page.reload();
     await expect(page.locator('.claim', { hasText: 'Osteria Limoen' })).toHaveCount(0);
+  });
+
+  test('een bewijsclaim met zijn eigen claimverzoek staat één keer in de rij', async ({ page }) => {
+    // submit_manual writes both rows; only the restaurant_claims row may show, because only that path mails.
+    const [proof] = await db<{ restaurant_id: string; user_id: string }>(`restaurant_claims?id=eq.${uid(4, 1)}&select=restaurant_id,user_id`);
+    await insert('claim_requests', { ...proof, status: 'pending' });
+    await page.goto('/admin/vandaag/claims');
+    await expect(page.locator('.claim', { hasText: 'Osteria Limoen' })).toHaveCount(1);
+    await expect(page.locator('.claim', { hasText: 'Osteria Limoen' })).toContainText('Bewijsstuk');
   });
 
   test('afwijzen bewaart de reden en de claim verdwijnt uit de rij', async ({ page }) => {
