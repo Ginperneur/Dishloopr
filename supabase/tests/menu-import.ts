@@ -1,6 +1,6 @@
 // Checks the pure helpers behind menu uploads (parse-menu-pdf, parse-menu-image) and admin-automation.
 // Usage from the repo root: deno run --config supabase/tests/deno.json supabase/tests/menu-import.ts
-import { dishKey, dishSlug, parseMenuDishes } from "../functions/_shared/menuImport.ts";
+import { dishKey, dishSlug, parseMenuDishes, sameDish } from "../functions/_shared/menuImport.ts";
 
 let ok = true;
 const check = (label: string, got: unknown, want: unknown) => {
@@ -22,6 +22,13 @@ const same: [string, string][] = [
 for (const [a, b] of same) check(`same dish: ${a} / ${b}`, dishKey(a), dishKey(b));
 check("ham of kaas is not ham en kaas", dishKey("Tosti ham of kaas") === dishKey("Tosti ham en kaas"), false);
 check("Sandwich is not Sandwich Gehaktbal", dishKey("Sandwich") === dishKey("Sandwich Gehaktbal"), false);
+
+check("same price, one name inside the other", sameDish("Broodje cheeseburger", 20.25, "Cheeseburger", 20.25), true);
+check("same name, prices differ or missing", sameDish("Rundvlees kroketten", 10.5, "rundvlees kroketten", null), true);
+check("inside, but another price", sameDish("Tosti ham", 7.25, "Tosti ham en kaas", 7.75), false);
+check("inside, but no price to compare", sameDish("Cheeseburger", null, "Broodje cheeseburger", 20.25), false);
+check("same price, only part of a word", sameDish("Kip", 25, "Kipsate", 25), false);
+check("same price, other dish", sameDish("Zalmfilet", 29.25, "Kabeljauwfilet", 29.25), false);
 
 check("slug keeps accented letters", dishSlug("Apfelstrüdel"), "apfelstrudel");
 check("slug of a name with brackets", dishSlug("Mixed grill (4 stukken vlees)"), "mixed-grill-4-stukken-vlees");

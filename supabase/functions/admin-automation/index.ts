@@ -4,12 +4,12 @@
 //  2. Paid newsletter placements: title and description pass the AI check -> approved.
 //  3. Restaurant suggestions from guests that already exist in that city -> rejected as duplicate.
 //  4. Dish suggestions for unclaimed restaurants with confidence >= 0.9, a real dish name and a price
-//     that the restaurant does not already have under another spelling -> approved.
+//     that the restaurant does not already have under another spelling (sameDish) -> approved.
 // Every automatic decision is logged in admin_activity_logs (action_type auto_*).
 import { isInternalCaller, getCaller, isAdmin } from "../_shared/auth.ts";
 import { checkOwnerText, isMinorNameChange, isRealDishName, normName } from "../_shared/textCheck.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.118.0";
-import { dishKey } from "../_shared/menuImport.ts";
+import { sameDish } from "../_shared/menuImport.ts";
 import { chunks } from "../_shared/overtureBulk.ts";
 
 const corsHeaders = {
@@ -87,25 +87,26 @@ Deno.serve(async (req) => {
     // 4. High-confidence dish suggestions for unclaimed restaurants
     // A price shows the row was read from a real menu; AI confidence alone let priceless duplicates through.
     const { data: dishes } = await db.from("restaurant_dishes")
-      .select("id, restaurant_id, dish:dishes!inner(name, is_active), restaurant:restaurants!inner(claimed_by_owner_id)")
+      .select("id, restaurant_id, price, dish:dishes!inner(name, is_active), restaurant:restaurants!inner(claimed_by_owner_id)")
       .eq("status", "suggested").gte("confidence_score", 0.9).not("price", "is", null)
       .is("restaurant.claimed_by_owner_id", null).eq("dish.is_active", true).limit(500);
-    const rows = ((dishes ?? []) as unknown as { id: string; restaurant_id: string; dish: { name: string } }[]).filter(d => isRealDishName(d.dish.name));
-    const taken = new Set<string>();
+    type Row = { restaurant_id: string; price: number | null; dish: { name: string } };
+    const rows = ((dishes ?? []) as unknown as (Row & { id: string })[]).filter(d => isRealDishName(d.dish.name));
+    const taken = new Map<string, Row[]>(); // per restaurant: approved dishes plus those approved below
+    const add = (r: Row) => { const l = taken.get(r.restaurant_id); if (l) l.push(r); else taken.set(r.restaurant_id, [r]); };
     for (const ids of chunks([...new Set(rows.map(d => d.restaurant_id))], 100)) {
       for (let from = 0; ; from += 1000) { // paged: PostgREST returns at most 1000 rows per request
-        const { data: approved, error } = await db.from("restaurant_dishes").select("restaurant_id, dish:dishes!inner(name)")
+        const { data: approved, error } = await db.from("restaurant_dishes").select("restaurant_id, price, dish:dishes!inner(name)")
           .in("restaurant_id", ids).in("status", ["approved_by_admin", "verified_by_owner"]).order("id").range(from, from + 999);
         if (error) throw error;
-        for (const a of (approved ?? []) as unknown as { restaurant_id: string; dish: { name: string } }[]) taken.add(`${a.restaurant_id}|${dishKey(a.dish.name)}`);
+        for (const a of (approved ?? []) as unknown as Row[]) add(a);
         if ((approved ?? []).length < 1000) break;
       }
     }
     const ok: string[] = [];
     for (const d of rows) {
-      const key = `${d.restaurant_id}|${dishKey(d.dish.name)}`;
-      if (taken.has(key)) continue; // duplicate spelling: left for an admin
-      taken.add(key);
+      if ((taken.get(d.restaurant_id) ?? []).some(a => sameDish(a.dish.name, a.price, d.dish.name, d.price))) continue; // duplicate: left for an admin
+      add(d);
       ok.push(d.id);
     }
     if (ok.length) {
