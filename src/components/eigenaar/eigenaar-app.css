@@ -24,7 +24,9 @@
   border-radius: 9px;
   background: var(--peach);
 }
+/* No flex: 1 from `.chooser span`, so the empty photo stays the mockup's 37px square. */
 .eig .chooser .noimg {
+  flex: none;
   width: 37px;
   height: 37px;
   border-radius: 7px;
