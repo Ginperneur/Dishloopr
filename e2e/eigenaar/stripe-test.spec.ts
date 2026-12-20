@@ -226,6 +226,27 @@ test('Topplek: kassa vanaf de pakketpagina, webhook maakt de bestelling', async 
   } finally { await clearOrders(); }
 });
 
+test('Topplek afgebroken: de eigen reservering telt niet als bezet, voor anderen wel', async ({ page }) => {
+  const r = o.restaurants[0];
+  try {
+    await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=topplek`);
+    await expect(page.locator('select').first()).toHaveValue(PAGE, { timeout: 20_000 });
+    await page.getByLabel('Ik heb de pagina en de kosten gecontroleerd.').check();
+    await page.getByRole('button', { name: /Verder naar Stripe/ }).click();
+    await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
+    // The owner leaves Stripe without paying: the place stays held for this restaurant.
+    const holds = await api(`/rest/v1/package_checkout_holds?page_slug=eq.${PAGE}&select=restaurant_id,kind`);
+    expect(holds).toEqual([{ restaurant_id: r.id, kind: 'topplek' }]);
+    expect(await api('/rest/v1/rpc/pp_taken', { method: 'POST', body: JSON.stringify({ p_kind: 'topplek', p_page_slug: PAGE }) })).toBe(1);
+    await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=topplek`);
+    await expect(page.locator('select').first()).toHaveValue(PAGE, { timeout: 20_000 });
+    await expect(page.getByText(/Vol · Minimumbod/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Verder naar Stripe/ })).toBeVisible();
+  } finally {
+    await api(`/rest/v1/package_checkout_holds?page_slug=eq.${PAGE}`, { method: 'DELETE' });
+  }
+});
+
 test('Topplek vol: het scherm vraagt een bod en bewaart het, zonder betaling', async ({ page }) => {
   const r = o.restaurants[0];
   // Another restaurant on the page holds the Topplek: the same order row a paid checkout writes.
