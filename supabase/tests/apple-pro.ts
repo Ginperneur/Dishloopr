@@ -15,4 +15,15 @@ check("provider apple", proRow(tx({}), "u1", now)?.provider === "apple");
 let rejected = false;
 try { await verifyTransaction("eyJhbGciOiJFUzI1NiJ9.e30.c2ln"); } catch { rejected = true; }
 check("forged signature rejected", rejected);
+// A real signed sandbox transaction (from a test purchase; not stored in the repo):
+// APPLE_TEST_JWS=/path/to/transaction.jws deno run -A --config supabase/tests/deno.json supabase/tests/apple-pro.ts
+const real = Deno.env.get("APPLE_TEST_JWS");
+if (real) {
+  const jws = Deno.readTextFileSync(real).trim();
+  const tx = await verifyTransaction(jws).catch((e: Error) => (console.log(e.message), null));
+  check("real sandbox transaction accepted", tx?.environment === "Sandbox" && tx?.bundleId === "com.dishloopr.app");
+  const [h, p, s] = jws.split(".");
+  const tampered = `${h}.${p.slice(0, -4)}${p.slice(-4) === "AAAA" ? "BBBB" : "AAAA"}.${s}`;
+  check("tampered payload rejected", await verifyTransaction(tampered).then(() => false, () => true));
+}
 Deno.exit(ok ? 0 : 1);
