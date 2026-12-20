@@ -97,10 +97,10 @@ Niets is gecommit, gepusht of gepubliceerd. Er is geen productiedata of database
 
 | Status | Functies (F) | Acceptatie (A) | Totaal |
 |---|---|---|---|
-| geslaagd | 154 | 15 | 169 |
-| geblokkeerd | 17 | 6 | 23 |
-| mislukt | 1 | 1 | 2 |
-| niet uitgevoerd | 2 | 1 | 3 |
+| geslaagd | 173 | 20 | 193 |
+| geblokkeerd | 1 | 2 | 3 |
+| mislukt | 0 | 0 | 0 |
+| niet uitgevoerd | 0 | 1 | 1 |
 | niet van toepassing | 1 | 0 | 1 |
 
 - Status "geslaagd" staat er alleen waar een proef of codecontrole de verwachting dekt. Wat alleen in code is bekeken, staat als niet uitgevoerd of geblokkeerd, of heeft een kanttekening in de kolom Afwijking.
@@ -140,8 +140,8 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 
 | Blokkade | Wat ontbreekt | Risico | Herhalen |
 |---|---|---|---|
-| Mail (F037, F045, F060, A007, A008, A011) | Verzendsleutel en een testpostvak | Codeverzending, goedkeuringsmail en het hervatten van een code zijn niet bewezen. De limieten (30 min, 5 pogingen, 60 s) zijn wel unit-getest | Zet de mailsleutel naar een testdomein en doorloop `/claim/:slug` met code |
-| Teamuitnodiging per mail (A023) | Lovable-mail draait alleen op productie | Toegang voor teamleden werkt (PR #111, #112, team.spec.ts); alleen de aankomst van de mail is niet gecontroleerd | Nodig op dishloopr.com/eigenaar/team een eigen tweede adres uit |
+| Mail, restpunten (A007, A011) | Twee korte proeven op productie | Code, afwijzing en goedkeuring per mail zijn op 20-12-2026 bewezen (F037, F045, F060, A008). Nog niet bekeken: de route vanaf een uitnodigingslink, en dashboard en bel na een afwijzing | Doorloop de claim vanaf een uitnodigingslink met actieve sessie, en bekijk na een afwijzing /eigenaar en de bel |
+| Restaurantkeuze na herladen | Keuze bewaren (bijvoorbeeld in de URL of lokaal) | Een teamlid of eigenaar met meerdere restaurants ziet na herladen weer het eerste restaurant; gevonden bij de teamproef op productie, 20-12-2026 | Kies een tweede restaurant en herlaad de pagina |
 | App-aankoop (F157, A021) | iOS- of Android-sandboxaccount | Herstellen, maand, jaar en verlopen in de app zijn niet bewezen | Test met TestFlight of een interne Play-test met een sandboxaccount |
 
 ## Besluiten die bij jou liggen
@@ -152,6 +152,8 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 4. **Tagprijs €5:** besloten 19-12-2026: staat nu alleen in `paidPricing.ts` (`PRICES.tag`).
 
 **Stripe:** alle routes zijn op 19 en 20-12-2026 in Stripe-testmodus doorlopen en geslaagd, ook Collectieplek, Vraag doorsturen en de jaarroutes (Uitgelicht per jaar, Owner Pro per jaar), met de €1-claim via iDEAL (e2e/eigenaar/stripe-test.spec.ts, claim-betaling.spec.ts). Stripe bleef bij snel herhaalde proeven soms leeg hangen na betalen; los herhaald slaagde elke proef.
+
+**Mail (20-12-2026):** op productie bleek dat Resend dishloopr.com weigerde (403, domein niet geverifieerd); claimuitslagen en zo'n 22 functies kwamen nooit aan. dishloopr.com is in Resend geverifieerd (DKIM `resend._domainkey`, CNAME `send` en `rsend` in Cloudflare, DNS only; MX en SPF van Outlook ongewijzigd). Alle templatemails gaan nu via Resend vanaf `noreply@dishloopr.com` (PR #119, #120, #121); de afzender toont geen "namens" meer. Alleen de inlogmails lopen nog via Lovable-mail. De proef liep met het verborgen restaurant Dishloopr Claimproef; dat wordt na de app-aankoopproef opgeruimd.
 
 **Overige opmerkingen:**
 - Schemadrift: `request_restaurant_optout` bestaat in productie, maar staat in geen enkele migratie.
