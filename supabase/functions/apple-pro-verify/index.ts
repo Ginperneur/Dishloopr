@@ -36,7 +36,14 @@ Deno.serve(async (req) => {
       if (!row) skipped.push("geen Pro-product");
       else if (row.status === "active") active = true;
     } catch (e) {
-      console.error("[APPLE-PRO-VERIFY] rejected", e instanceof Error ? e.message : e);
+      const err = e as { status?: unknown; cause?: unknown; message?: unknown; stack?: unknown };
+      const cause = err?.cause as { message?: unknown; stack?: unknown } | undefined;
+      console.error("[APPLE-PRO-VERIFY] rejected", JSON.stringify({
+        status: err?.status ?? null,
+        message: String(err?.message ?? ""),
+        cause: cause ? String(cause.message ?? cause) : null,
+        causeStack: cause?.stack ? String(cause.stack).slice(0, 800) : null,
+      }));
       skipped.push("ongeldige handtekening");
     }
   }
