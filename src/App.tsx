@@ -16,6 +16,7 @@ import { CookieConsent } from "@/components/legal/CookieConsent";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { RestaurantMetricsObserver } from '@/components/analytics/RestaurantMetricsObserver';
 import { NativeBridge, NativeSplashGate } from '@/components/native/NativeBridge';
+import { sellsWebPackages } from '@/lib/native';
 
 // Eagerly load the landing route only; search loads on first use.
 import Index from "./pages/Index";
@@ -142,7 +143,8 @@ const App = () => (
                   <Route path="/voor-restaurants" element={<VoorRestaurantsPage />} />
                   <Route path="/voor-restaurants/afmelden" element={<RestaurantOptoutPage />} />
                   <Route path="/voor-restaurants/pakketten" element={<PackagesPage />} />
-                  <Route path="/voor-restaurants/plekken-en-bieden" element={<PlacesExplainedPage />} />
+                  {/* Buying and bidding happen outside the app store: the apps show the guest explanation instead. */}
+                  <Route path="/voor-restaurants/plekken-en-bieden" element={sellsWebPackages() ? <PlacesExplainedPage /> : <Navigate to="/betaalde-plekken" replace />} />
                   <Route path="/betaalde-plekken" element={<PaidPlacesPage />} />
                   <Route path="/voor-restaurants/bedankt" element={<ThanksPage />} />
                   <Route path="/app/*" element={<AppReturnPage />} />

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck } from 'lucide-react';
 import { Tag } from '@/components/eigenaar/ui';
 import { PAID_EXPLAINED_PATH } from '@/lib/paidPlacements';
+import { sellsWebPackages } from '@/lib/native';
 import { FOUNDING_MIN_MONTHS, PRICES, euroCents, foundingWindowOpen } from '@/lib/paidPricing';
 
 /** The mockup's paidLabel(): the Betaald tag plus "Waarom zie ik dit?". */
@@ -31,7 +32,8 @@ export function ToLink({ to, children }: { to: string; children: ReactNode }) {
 
 /** The mockup's founding block, only while the Founding Partner window is open. */
 export function FoundingBlock() {
-  if (!foundingWindowOpen()) return null;
+  // A call to buy outside the app store: never in the apps.
+  if (!foundingWindowOpen() || !sellsWebPackages()) return null;
   return (
     <div className="founding">
       <BadgeCheck size={23} />

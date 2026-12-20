@@ -409,7 +409,7 @@ export default function OwnerDashboard() {
     const x = serviceOf(k);
     return <Row key={k} i={I} label={x[1]} action={() => go(k)} tail={x[3] && !isPro ? <Tag>Pro</Tag> : undefined} />;
   };
-  const tabs = (list: [string, string][]) => <TabsBar list={list.filter(([k]) => allowed(k))} value={key} set={(k) => go(k)} />;
+  const tabs = (list: [string, string][], value = key) => <TabsBar list={list.filter(([k]) => allowed(k))} value={value} set={(k) => go(k)} />;
   const ownerOnly = () => (
     <Box cls="locked">
       <div className="pad stack">
@@ -819,7 +819,8 @@ export default function OwnerDashboard() {
       <Heading title="Zichtbaarheid" sub={r?.name}>{status()}</Heading>
       {pending ? statusClaim() : !r ? null : (
         <>
-          {tabs(SUBNAV.zichtbaarheid.filter(x => web || x[0] !== 'aanbod'))}
+          {/* A web-only link lands on Overzicht in the apps, so Overzicht is the active tab. */}
+          {tabs(SUBNAV.zichtbaarheid.filter(x => web || x[0] !== 'aanbod'), !web && needsWeb(key) ? 'zichtbaarheid' : key)}
           {key === 'zichtbaarheid' || (!web && needsWeb(key)) ? (
             <div className="gridtwo visibility">
               <div className="stack">

@@ -8,13 +8,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { B, Icon, Row } from './ui';
 import './eigenaar.css';
 import './eigenaar-app.css';
+import { sellsWebPackages } from '@/lib/native';
 import logoLight from '@/assets/dishloopr-logo-wordmark.png';
 import logoDark from '@/assets/dishloopr-logo-wordmark-dark.png';
 
+// Plekken en bieden sells places outside the app store: web only.
 const LINKS: [string, string][] = [
   ['/voor-restaurants', 'Voor restaurants'],
   ['/voor-restaurants/pakketten', 'Pakketten'],
-  ['/voor-restaurants/plekken-en-bieden', 'Plekken en bieden'],
+  ...(sellsWebPackages() ? [['/voor-restaurants/plekken-en-bieden', 'Plekken en bieden'] as [string, string]] : []),
   ['/contact', 'Contact'],
 ];
 

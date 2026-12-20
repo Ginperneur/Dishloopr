@@ -138,6 +138,7 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 9. De app-aankoop op iOS faalde op productie: apple-pro-verify gebruikte X509-functies die Deno niet heeft. Herschreven met WebCrypto en zonder OCSP (PR #125).
 10. Op de telefoon viel de eigenaarskop onder de statusbalk en rekte de lege restaurantfoto uit tot 84 bij 37 pixels. Beide opgelost (PR #126); gemeten 37 bij 37 in Chrome op 390 pixels, nog niet op een toestel. Nodig: publiceren via Lovable en een nieuwe App Store-build.
 11. Sandboxinloggen in de simulator lukt niet (AMSErrorDomain 100). Aankopen, wisselen en opzeggen zijn daarom op een echte iPhone getest; de eerste sandboxtester raakte geblokkeerd na te veel pogingen.
+12. In de app stonden prijzen en een koopoproep voor Uitgelicht (Betaalde plekken, Plekken en bieden), viel het menu onder de Dynamic Island en was na een webroute geen tab actief. Opgelost in PR #131, gecontroleerd in de simulator.
 
 ## Blokkades: wat ontbreekt en hoe te herhalen
 
@@ -145,7 +146,7 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 |---|---|---|---|
 | Mail, restpunten (A007, A011) | Twee korte proeven op productie | Code, afwijzing en goedkeuring per mail zijn op 20-12-2026 bewezen (F037, F045, F060, A008). Nog niet bekeken: de route vanaf een uitnodigingslink, en dashboard en bel na een afwijzing | Doorloop de claim vanaf een uitnodigingslink met actieve sessie, en bekijk na een afwijzing /eigenaar en de bel |
 | Restaurantkeuze na herladen | Keuze bewaren (bijvoorbeeld in de URL of lokaal) | Een teamlid of eigenaar met meerdere restaurants ziet na herladen weer het eerste restaurant; gevonden bij de teamproef op productie, 20-12-2026 | Kies een tweede restaurant en herlaad de pagina |
-| App-aankoop (F157, A021) | Android-proef, een eigen opzegging en een blik op het appscherm na verlopen | Op iOS bewezen op 20-12-2026 (sandbox, productie): herstellen, maand, wissel naar jaar, verlopen (status inactive, owner_tier basic) en beheer via Apple zonder Stripe. Niet bewezen: Android; opzeggen door de gebruiker (Apple had verlengen al zelf uitgezet, sandboxlimiet); welke route de rij bij verlopen bijwerkte (geen EXPIRED in de logs). Open bevinding: Facturen toont in de app de Stripe-link Bekijk ook bij onbetaalde facturen | Interne Play-test met een testaccount; op iOS een nieuw sandboxabonnement kopen en binnen enkele minuten zelf opzeggen |
+| App-aankoop (F157, A021) | Android-proef en een eigen opzegging | Op iOS bewezen op 20-12-2026 (sandbox, productie): herstellen, maand, wissel naar jaar, verlopen (status inactive, owner_tier basic) en beheer via Apple zonder Stripe. Niet bewezen: Android; opzeggen door de gebruiker (Apple had verlengen al zelf uitgezet, sandboxlimiet); welke route de rij bij verlopen bijwerkte (geen EXPIRED in de logs). Na verlopen toont de app de upgradekaart (simulator). Facturen toonde in de app Stripe-routes; opgelost in PR #131 | Interne Play-test met een testaccount; op iOS een nieuw sandboxabonnement kopen en binnen enkele minuten zelf opzeggen |
 
 ## Besluiten die bij jou liggen
 
