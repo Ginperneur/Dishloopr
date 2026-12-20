@@ -141,6 +141,29 @@ test('Uitgelicht per maand: kassa, webhook, Founding-rapport, label Betaald en f
   } finally { await clearOrders(); }
 });
 
+test('Uitgelicht per jaar: Jaar vooruit kiezen, kassa rekent het jaartarief, webhook maakt een jaarbestelling', async ({ page }) => {
+  const r = o.restaurants[0];
+  try {
+    await open(page, o, `/voor-restaurants/pakketten?slug=${r.slug}&pakket=uitgelicht`);
+    await expect(page.locator('select').first()).toHaveValue(PAGE, { timeout: 20_000 });
+    await page.getByLabel('Looptijd').selectOption('year');
+    await expect(page.getByText('Je betaalt het jaar vooruit. Daarna kun je per jaar opzeggen.')).toBeVisible();
+    await page.getByLabel('Ik heb de pagina en de kosten gecontroleerd.').check();
+    await pay(page, async () => {
+      await page.getByRole('button', { name: /Verder naar Stripe/ }).click();
+      await page.waitForURL(/checkout\.stripe\.com/, { timeout: 30_000 });
+      await expect(page.getByText(/€\s?590,00/).first()).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText(/per jaar|jaarlijks/i).first()).toBeVisible();
+    });
+    const rows = await until(
+      () => api(`/rest/v1/package_orders?restaurant_id=eq.${r.id}&stripe_session_id=not.is.null&select=package,page_slug,status,plan,amount_cents`),
+      (v: { package: string }[]) => v.some(x => x.package === 'founding_partner'), 'Uitgelicht per jaar');
+    expect(rows.find((x: { package: string }) => x.package === 'founding_partner')).toMatchObject({ page_slug: PAGE, status: 'active', plan: 'year', amount_cents: 59000 });
+    await open(page, o, '/eigenaar/zichtbaarheid');
+    await expect(page.locator('div.rounded-lg.border.p-4').filter({ hasText: `/${PAGE}` })).toContainText('€590 per jaar excl. btw.', { timeout: 20_000 });
+  } finally { await clearOrders(); }
+});
+
 // A dish page (Miso ramen) in the owner's city with the owner's restaurant and 11 others, so places can
 // be bought. Created here and removed again in clearPage(); the test project has no landing pages.
 const DISH = '0000000c-0000-4000-8000-000000000002';
@@ -417,4 +440,19 @@ test('Pro beheren: knop opent het Stripe-portaal; opzeggen daar komt via de webh
     () => api(`/rest/v1/owner_pro_subscriptions?user_id=eq.${o.userId}&select=status,cancel_at_period_end`),
     (rows: { cancel_at_period_end: boolean }[]) => rows.some(s => s.cancel_at_period_end), 'Pro opzeggen');
   expect(subs[0].status).toBe('active');
+});
+
+test('Owner Pro per jaar: na het vorige abonnement een jaarabonnement afsluiten, webhook zet Pro per jaar aan', async ({ page }) => {
+  const r = o.restaurants[0];
+  // Start without Pro: the monthly subscription of the tests above is removed from the database.
+  await api(`/rest/v1/owner_pro_subscriptions?user_id=eq.${o.userId}`, { method: 'DELETE' });
+  await api('/rest/v1/rpc/sync_owner_pro_restaurants', { method: 'POST', body: JSON.stringify({ _user_id: o.userId }) });
+  await open(page, o, '/eigenaar/pro');
+  await pay(page, () => page.getByRole('button', { name: /^Jaarlijks/ }).click());
+  const subs = await until(
+    () => api(`/rest/v1/owner_pro_subscriptions?user_id=eq.${o.userId}&select=status,provider,billing_interval`),
+    (rows: { status: string }[]) => rows.some(s => s.status === 'active'), 'Owner Pro per jaar');
+  expect(subs.find((s: { status: string }) => s.status === 'active').billing_interval).toMatch(/^year/);
+  const [row] = await api(`/rest/v1/restaurants?id=eq.${r.id}&select=owner_tier`);
+  expect(row.owner_tier).toBe('pro');
 });
