@@ -34,7 +34,7 @@ async function notifyAdminOfEscalation(
     }
 
     await resend.emails.send({
-      from: "Dishloopr <noreply@resend.dev>",
+      from: "Dishloopr <noreply@dishloopr.com>",
       to: [adminEmail],
       subject: "Support-chat escalatie — iemand heeft hulp nodig".replace(/[\r\n]+/g, " "),
       html: `

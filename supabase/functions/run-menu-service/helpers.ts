@@ -19,7 +19,7 @@ export async function sendMenuReadyMail(
   if (!profile?.email) return;
   const first = profile.name?.split(" ")[0];
   await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-    from: "Dishloopr <noreply@resend.dev>",
+    from: "Dishloopr <noreply@dishloopr.com>",
     to: [profile.email],
     subject: `Je menukaart voor ${restaurant.name} staat klaar`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px">

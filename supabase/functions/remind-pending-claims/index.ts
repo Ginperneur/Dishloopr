@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
     const { data: setting } = await admin.from("app_settings").select("value").eq("key", "admin_email").maybeSingle();
     await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-      from: "Dishloopr <noreply@resend.dev>",
+      from: "Dishloopr <noreply@dishloopr.com>",
       to: [setting?.value || "admin@dishloopr.com"],
       subject: `${claims.length} claim(s) wachten op beoordeling (belofte: binnen 2 werkdagen)`,
       html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px"><h2 style="color:#F26522;margin:0 0 12px">Claims wachten op je</h2><p>Deze claims met documenten staan langer dan 1 werkdag open. Eigenaren rekenen op een beslissing binnen 2 werkdagen.</p><ul>${rows}</ul><p>Beoordeel ze in Admin, Claims.</p></div>`,

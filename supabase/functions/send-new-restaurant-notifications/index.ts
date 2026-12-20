@@ -45,7 +45,7 @@ async function sendEmailWithResend(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Dishloopr <notifications@resend.dev>",
+        from: "Dishloopr <noreply@dishloopr.com>",
         to: [to],
         subject,
         html,
