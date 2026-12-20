@@ -39,3 +39,10 @@
 
 /* The mockup's share action is an icon button; the shared menu's text stays for screen readers. */
 .eig .shareslot > button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The mockup's phone padding for full-height sheets ignores the notch: in the app the title ran under the Dynamic Island. */
+@media (max-width: 760px) {
+  .eig.panel.sheet {
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 17px calc(34px + env(safe-area-inset-bottom, 0px));
+  }
+}
