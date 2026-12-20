@@ -368,6 +368,8 @@ Retourneer je antwoord als JSON array met objecten die "name" en "confidence" be
             confidence_score: confidence,
           }, {
             onConflict: 'restaurant_id,dish_id',
+            // Existing links keep their status, so approved dishes never drop off the public page.
+            ignoreDuplicates: true,
           });
 
         if (linkError) {
