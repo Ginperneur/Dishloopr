@@ -220,13 +220,14 @@ Retourneer als JSON array: [{"name": "Gerecht Naam", "confidence": 0.95}, ...]`
           results.added.push(dishName);
         }
 
+        // Existing links keep their status, so approved dishes never drop off the public page.
         await supabaseAdmin.from('restaurant_dishes').upsert({
           restaurant_id: restaurantId,
           dish_id: dishId,
           status: 'suggested',
           source: 'menu_pdf',
           confidence_score: confidence,
-        }, { onConflict: 'restaurant_id,dish_id' });
+        }, { onConflict: 'restaurant_id,dish_id', ignoreDuplicates: true });
       } catch (dishError) {
         console.error('Error processing dish:', dishError);
         results.errors.push(dish.name || 'Unknown');
