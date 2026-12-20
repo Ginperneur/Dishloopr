@@ -140,7 +140,6 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 
 | Blokkade | Wat ontbreekt | Risico | Herhalen |
 |---|---|---|---|
-| Stripe (jaarroutes) | Niets: alleen nog niet doorlopen | Op 19-12-2026 met Stripe-testsleutels doorlopen en geslaagd: tag, Menuservice, Uitgelicht (met Founding-rapport, label Betaald op de gerechtpagina en de factuur), Topplek, bod op een volle Topplek, Collectieplek, Vraag doorsturen, Groei, Dominant, evenement, Stadsspotlight, nieuwsbrief, Owner Pro, Facturen, opzeggen in het portaal en de €1-claim via iDEAL (e2e/eigenaar/stripe-test.spec.ts, claim-betaling.spec.ts). Daarbij gevonden en opgelost: de webhook sloeg geen pakketbestelling op (42P10). De proef maakt een gerechtpagina en een collectie aan en ruimt ze weer op. Nog niet bewezen: de jaarroutes. Stripe bleef soms leeg hangen na betalen bij snel herhaalde proeven | Draai stripe-test.spec.ts met een jaarkeuze |
 | Mail (F037, F045, F060, A007, A008, A011) | Verzendsleutel en een testpostvak | Codeverzending, goedkeuringsmail en het hervatten van een code zijn niet bewezen. De limieten (30 min, 5 pogingen, 60 s) zijn wel unit-getest | Zet de mailsleutel naar een testdomein en doorloop `/claim/:slug` met code |
 | Teamuitnodiging per mail (A023) | Lovable-mail draait alleen op productie | Toegang voor teamleden werkt (PR #111, #112, team.spec.ts); alleen de aankomst van de mail is niet gecontroleerd | Nodig op dishloopr.com/eigenaar/team een eigen tweede adres uit |
 | App-aankoop (F157, A021) | iOS- of Android-sandboxaccount | Herstellen, maand, jaar en verlopen in de app zijn niet bewezen | Test met TestFlight of een interne Play-test met een sandboxaccount |
@@ -151,6 +150,8 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 2. **Founding-grens:** besloten 19-12-2026: vóór 5 januari 2027, dus 4 januari is de laatste dag. Code, database en teksten volgen dit.
 3. **Bekend om met vijf gerechten bij Pro:** opgelost in PR #110 (index vervangen door een limiet per abonnement).
 4. **Tagprijs €5:** besloten 19-12-2026: staat nu alleen in `paidPricing.ts` (`PRICES.tag`).
+
+**Stripe:** alle routes zijn op 19 en 20-12-2026 in Stripe-testmodus doorlopen en geslaagd, ook Collectieplek, Vraag doorsturen en de jaarroutes (Uitgelicht per jaar, Owner Pro per jaar), met de €1-claim via iDEAL (e2e/eigenaar/stripe-test.spec.ts, claim-betaling.spec.ts). Stripe bleef bij snel herhaalde proeven soms leeg hangen na betalen; los herhaald slaagde elke proef.
 
 **Overige opmerkingen:**
 - Schemadrift: `request_restaurant_optout` bestaat in productie, maar staat in geen enkele migratie.
