@@ -21,7 +21,6 @@ async function open(page: Page, path: string) {
     localStorage.setItem('dl_cookie_consent_v1', 'necessary');
     localStorage.setItem('dl_cookie_consent_v1_date', new Date().toISOString());
     const id = JSON.parse(value).user.id;
-    localStorage.setItem('dishloopr.owner-tour.' + id, 'done');
     localStorage.setItem('onboarding-shown-' + id, 'true');
   }, [`sb-${ref}-auth-token`, JSON.stringify(session)]);
   await page.goto(path);
@@ -114,4 +113,32 @@ test('€1-betaling: de webhook-update past in de tabel en de eigenaar ziet "in 
   await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Verifieer je restaurant' }).first()).toHaveCount(0);
   await page.screenshot({ path: 'test-results/eigenaar/betaling-in-afwachting.png' });
+});
+
+// A restaurant hidden for its menu is claimable but not readable for the claimant,
+// so the open-code box and the review box take the name from verify-claim.
+test('verborgen restaurant: open code en controle tonen de naam, en geen oude rondleiding', async ({ page }) => {
+  const [city] = await api('/rest/v1/cities?select=id&limit=1');
+  const [hidden] = await api('/rest/v1/restaurants', { method: 'POST', body: JSON.stringify({ name: 'Verborgen Proefkeuken', slug: `verborgen-proef-${randomUUID().slice(0, 8)}`, city_id: city.id, address: 'Proefadres 1', website_url: 'https://dishloopr.com', is_active: false }) });
+  await api('/rest/v1/restaurants_verborgen', { method: 'POST', body: JSON.stringify({ id: hidden.id, reden: 'menu', was_active: false }) });
+  const claim = (body: object) => api('/rest/v1/restaurant_claims', { method: 'POST', body: JSON.stringify({ restaurant_id: hidden.id, user_id: userId, status: 'pending', ...body }) });
+  try {
+    await api(`/rest/v1/restaurant_claims?user_id=eq.${userId}`, { method: 'DELETE' });
+    await claim({ verification_method: 'domain_email', verification_proof: { method: 'domain_email', email: 'info@dishloopr.com', sent_at: new Date().toISOString() } });
+    await open(page, '/eigenaar');
+    await expect(page.getByText(/Verborgen Proefkeuken\. Code verstuurd naar info@dishloopr\.com/)).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Begin met verifiëren')).toHaveCount(0);
+
+    await api(`/rest/v1/restaurant_claims?user_id=eq.${userId}`, { method: 'DELETE' });
+    await claim({ verification_method: 'manual_proof', verification_proof: { method: 'manual_proof', submitted_at: new Date().toISOString() } });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Je aanvraag is in controle' })).toBeVisible();
+    await expect(page.getByText('Verborgen Proefkeuken')).toBeVisible();
+  } finally {
+    await api(`/rest/v1/restaurant_claims?restaurant_id=eq.${hidden.id}`, { method: 'DELETE' });
+    await api(`/rest/v1/claim_activity_logs?restaurant_id=eq.${hidden.id}`, { method: 'DELETE' });
+    await api(`/rest/v1/restaurants_verborgen?id=eq.${hidden.id}`, { method: 'DELETE' });
+    await api(`/rest/v1/restaurants?id=eq.${hidden.id}`, { method: 'DELETE' });
+  }
 });

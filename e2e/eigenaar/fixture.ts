@@ -76,7 +76,6 @@ export async function open(page: Page, o: Owner, path: string, opts: { dark?: bo
     localStorage.setItem('dl_cookie_consent_v1_date', new Date().toISOString());
     localStorage.setItem('dishloopr-theme', dark ? 'dark' : 'light');
     const id = JSON.parse(value).user.id;
-    localStorage.setItem('dishloopr.owner-tour.' + id, 'done');
     localStorage.setItem('onboarding-shown-' + id, 'true');
   }, [`sb-${ref}-auth-token`, JSON.stringify(o.session), opts.dark ? '1' : ''] as const);
   await page.goto(path);
