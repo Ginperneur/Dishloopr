@@ -97,14 +97,15 @@ Niets is gecommit, gepusht of gepubliceerd. Er is geen productiedata of database
 
 | Status | Functies (F) | Acceptatie (A) | Totaal |
 |---|---|---|---|
-| geslaagd | 173 | 20 | 193 |
-| geblokkeerd | 1 | 2 | 3 |
+| geslaagd | 173 | 21 | 194 |
+| deels geslaagd | 1 | 2 | 3 |
+| geblokkeerd | 0 | 0 | 0 |
 | mislukt | 0 | 0 | 0 |
-| niet uitgevoerd | 0 | 1 | 1 |
+| niet uitgevoerd | 0 | 0 | 0 |
 | niet van toepassing | 1 | 0 | 1 |
 
 - Status "geslaagd" staat er alleen waar een proef of codecontrole de verwachting dekt. Wat alleen in code is bekeken, staat als niet uitgevoerd of geblokkeerd, of heeft een kanttekening in de kolom Afwijking.
-- Niet uitgevoerd: F035, F137 en A007 (stand 19 december).
+- Stand 20 december: alles is uitgevoerd. Deels geslaagd zijn F157 en A021 (Android niet getest) en A011 (dashboard en bel tonen een afwijzing niet).
 
 ## Visuele vergelijking
 
@@ -139,14 +140,15 @@ Telkens op 1440 en 390 px zij aan zij vergeleken met de referentiebeelden uit de
 10. Op de telefoon viel de eigenaarskop onder de statusbalk en rekte de lege restaurantfoto uit tot 84 bij 37 pixels. Beide opgelost (PR #126); gemeten 37 bij 37 in Chrome op 390 pixels, nog niet op een toestel. Nodig: publiceren via Lovable en een nieuwe App Store-build.
 11. Sandboxinloggen in de simulator lukt niet (AMSErrorDomain 100). Aankopen, wisselen en opzeggen zijn daarom op een echte iPhone getest; de eerste sandboxtester raakte geblokkeerd na te veel pogingen.
 12. In de app stonden prijzen en een koopoproep voor Uitgelicht (Betaalde plekken, Plekken en bieden), viel het menu onder de Dynamic Island en was na een webroute geen tab actief. Opgelost in PR #131, gecontroleerd in de simulator.
+13. Na een afgewezen claim toont de app geen afwijzing: geen belmelding (verify-claim maakt bij admin_reject geen owner_notifications-rij) en geen reden op /eigenaar of de claimpagina. Niet opgelost: de mockup heeft hier geen scherm voor, besluit nodig (zie blokkades).
 
 ## Blokkades: wat ontbreekt en hoe te herhalen
 
 | Blokkade | Wat ontbreekt | Risico | Herhalen |
 |---|---|---|---|
-| Mail, restpunten (A007, A011) | Twee korte proeven op productie | Code, afwijzing en goedkeuring per mail zijn op 20-12-2026 bewezen (F037, F045, F060, A008). Nog niet bekeken: de route vanaf een uitnodigingslink, en dashboard en bel na een afwijzing | Doorloop de claim vanaf een uitnodigingslink met actieve sessie, en bekijk na een afwijzing /eigenaar en de bel |
+| Afwijzing in de app (A011) | Een besluit: melding in de bel en een regel met de reden op /eigenaar of de claimpagina | Na een afwijzing ziet de aanvrager in de app Nog geen restaurant en een lege claimpagina; alleen de mail noemt de afwijzing en de reden (proef 20-12-2026, simulator). De mockup heeft hier geen scherm voor. A007 (claim vanaf uitnodiging, vier schermen) is op 20-12-2026 geslaagd | Dien een bewijsstuk in, wijs af in Beheer, Claims, en open /eigenaar en de bel |
 | Restaurantkeuze na herladen | Keuze bewaren (bijvoorbeeld in de URL of lokaal) | Een teamlid of eigenaar met meerdere restaurants ziet na herladen weer het eerste restaurant; gevonden bij de teamproef op productie, 20-12-2026 | Kies een tweede restaurant en herlaad de pagina |
-| App-aankoop (F157, A021) | Android-proef en een eigen opzegging | Op iOS bewezen op 20-12-2026 (sandbox, productie): herstellen, maand, wissel naar jaar, verlopen (status inactive, owner_tier basic) en beheer via Apple zonder Stripe. Niet bewezen: Android; opzeggen door de gebruiker (Apple had verlengen al zelf uitgezet, sandboxlimiet); welke route de rij bij verlopen bijwerkte (geen EXPIRED in de logs). Na verlopen toont de app de upgradekaart (simulator). Facturen toonde in de app Stripe-routes; opgelost in PR #131 | Interne Play-test met een testaccount; op iOS een nieuw sandboxabonnement kopen en binnen enkele minuten zelf opzeggen |
+| App-aankoop (F157, A021) | Android-proef | Op iOS bewezen op 20-12-2026 (sandbox, productie): herstellen, maand, wissel naar jaar, eigen opzegging (AUTO_RENEW_DISABLED, daarna EXPIRED VOLUNTARY), verlopen (status inactive, owner_tier basic) en beheer via Apple zonder Stripe. Niet bewezen: Android. Na verlopen toont de app de upgradekaart (simulator). Facturen toonde in de app Stripe-routes; opgelost in PR #131 | Interne Play-test met een testaccount |
 
 ## Besluiten die bij jou liggen
 
