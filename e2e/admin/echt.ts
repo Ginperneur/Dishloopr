@@ -14,6 +14,12 @@ export async function db<T = Record<string, unknown>>(query: string): Promise<T[
   return res.json();
 }
 
+/** POST one row: insert('claim_requests', { ... }). */
+export async function insert(table: string, row: Record<string, unknown>): Promise<void> {
+  const res = await fetch(`${URL_}/rest/v1/${table}`, { method: 'POST', headers: H, body: JSON.stringify(row) });
+  if (!res.ok) throw new Error(`${table}: ${res.status} ${await res.text()}`);
+}
+
 /** Exact row count for a filter: count('restaurants', 'is_active=eq.true'). */
 export async function count(table: string, filter = ''): Promise<number> {
   const res = await fetch(`${URL_}/rest/v1/${table}?select=*&${filter}`, { method: 'HEAD', headers: { ...H, prefer: 'count=exact' } });
