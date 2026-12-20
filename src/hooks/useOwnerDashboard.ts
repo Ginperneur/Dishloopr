@@ -37,6 +37,18 @@ export function useOwnerDashboard() {
   const [cityName, setCityName] = useState<string>('');
   const selectedId = useRef<string>();
   selectedId.current = selectedRestaurant?.id;
+  // The chosen restaurant survives a reload or direct link, per user; an id no longer in the list falls back to the first.
+  const storeKey = user ? 'dl_owner_restaurant_' + user.id : '';
+  const pick = (list: Restaurant[]) => {
+    let id: string | null = null;
+    try { id = localStorage.getItem(storeKey); } catch { /* storage unavailable */ }
+    return list.find(r => r.id === id) ?? list[0];
+  };
+
+  useEffect(() => {
+    if (!storeKey || !selectedRestaurant) return;
+    try { localStorage.setItem(storeKey, selectedRestaurant.id); } catch { /* storage unavailable */ }
+  }, [storeKey, selectedRestaurant?.id]);
 
   useEffect(() => {
     if (user) {
@@ -85,7 +97,7 @@ export function useOwnerDashboard() {
       }
       if (all.length > 0) {
         setRestaurants(all);
-        setSelectedRestaurant(all[0]);
+        setSelectedRestaurant(pick(all));
       }
       setLoading(false);
       return;
@@ -94,11 +106,12 @@ export function useOwnerDashboard() {
     // Link team invitations for this confirmed email first, so a new team member sees the restaurant.
     await (supabase as any).rpc('accept_team_invites').then(() => undefined, () => undefined);
 
-    // Fetch via claimed_by_owner_id
+    // Fetch via claimed_by_owner_id, in a fixed order so "the first restaurant" is the same on every load
     const { data: claimedData, error: claimedError } = await supabase
       .from('restaurants')
       .select('*')
-      .eq('claimed_by_owner_id', user.id);
+      .eq('claimed_by_owner_id', user.id)
+      .order('id');
 
     // Also fetch via restaurant_managers for users with manager roles
     const { data: managerData, error: managerError } = await supabase
@@ -126,7 +139,8 @@ export function useOwnerDashboard() {
         const { data: extraRestaurants, error: extraError } = await supabase
           .from('restaurants')
           .select('*')
-          .in('id', managerRestaurantIds);
+          .in('id', managerRestaurantIds)
+          .order('id');
         if (extraError) { setFailed(true); setLoading(false); return; }
 
         if (extraRestaurants) {
@@ -140,7 +154,7 @@ export function useOwnerDashboard() {
 
     if (allRestaurants.length > 0) {
       setRestaurants(allRestaurants);
-      setSelectedRestaurant(allRestaurants[0]);
+      setSelectedRestaurant(pick(allRestaurants));
     }
     setLoading(false);
   };
