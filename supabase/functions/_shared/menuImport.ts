@@ -1,5 +1,5 @@
 // Shared by parse-menu-pdf and parse-menu-image: the AI instruction, reading its answer and saving
-// the dishes. A dish the restaurant already has (same dishKey, any status) is never added again;
+// the dishes. A dish the restaurant already has (sameDish, any status) is never added again;
 // it only gets a missing price, section or description filled in. Rejected links stay rejected.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.118.0";
 import { parsePrice } from "./overtureBulk.ts";
@@ -47,6 +47,17 @@ const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 export const dishKey = (name: string) =>
   plain(name).replace(/\([^)]*\)/g, " ").replace(/\+.*$/, " ").replace(/[^a-z0-9]+/g, " ").trim();
 
+/** Same key, or same price and one name holds the other as whole words ("Cheeseburger" and
+ *  "Broodje cheeseburger" at 20.25). Equal prices keep "Tosti ham" apart from "Tosti ham en kaas". */
+export function sameDish(aName: string, aPrice: number | null, bName: string, bPrice: number | null): boolean {
+  const a = dishKey(aName), b = dishKey(bName);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (aPrice == null || bPrice == null || aPrice !== bPrice) return false;
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  return ` ${long} `.includes(` ${short} `);
+}
+
 /** Accents become plain letters ("Apfelstrüdel" -> "apfelstrudel") instead of being dropped. */
 export const dishSlug = (name: string) => plain(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -57,11 +68,11 @@ export async function saveMenuDishes(db: SupabaseClient, restaurantId: string, d
   const { data: links, error } = await db.from("restaurant_dishes")
     .select("id, dish_id, status, price, menu_section, description, dishes(name)").eq("restaurant_id", restaurantId);
   if (error) throw error;
-  const known = new Map<string, Link | null>(); // null: added in this upload
+  const known: { name: string; price: number | null; link: Link | null }[] = []; // link null: added in this upload
   const linkedDishIds = new Set<string>();
   for (const l of (links ?? []) as unknown as Link[]) {
     linkedDishIds.add(l.dish_id);
-    if (l.dishes?.name) known.set(dishKey(l.dishes.name), l);
+    if (l.dishes?.name) known.push({ name: l.dishes.name, price: l.price, link: l });
   }
 
   for (const dish of dishes) {
@@ -69,8 +80,9 @@ export async function saveMenuDishes(db: SupabaseClient, restaurantId: string, d
       const key = dishKey(dish.name);
       const slug = dishSlug(dish.name);
       if (!key || !slug) continue;
-      if (known.has(key)) {
-        const link = known.get(key);
+      const match = known.find((k) => sameDish(k.name, k.price, dish.name, dish.price));
+      if (match) {
+        const link = match.link;
         results.existing.push(dish.name);
         if (!link || link.status === "rejected") continue;
         const fill: Record<string, unknown> = {};
@@ -90,7 +102,7 @@ export async function saveMenuDishes(db: SupabaseClient, restaurantId: string, d
         if (insertError || !created) { results.errors.push(dish.name); continue; }
         dishId = created.id;
       }
-      known.set(key, null);
+      known.push({ name: dish.name, price: dish.price, link: null });
       if (linkedDishIds.has(dishId)) { results.existing.push(dish.name); continue; }
       linkedDishIds.add(dishId);
       // ignoreDuplicates: never touch the status of a link that appeared since the read above.
