@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
         const proof = open?.verification_proof as { email?: string; sent_at?: string } | null;
         const { data: secret } = open ? await admin.from('claim_verification_secrets').select('attempts, expires_at').eq('claim_id', open.id).maybeSingle() : { data: null };
         return json({
-          claimStatus: r.claim_status, isOwner, websiteDomain: domain,
+          name: r.name, claimStatus: r.claim_status, isOwner, websiteDomain: domain,
           openClaim: open ? { id: open.id, status: open.status, method: open.verification_method,
             // A paid €1 claim waits for review like uploaded proof.
             manualSubmitted: ["manual_proof", "micro_payment"].includes((open.verification_proof as any)?.method),
@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
     const proof = claim.verification_proof as { email?: string; sent_at?: string } | null;
     if (action === 'code_status') {
       const { data: secret } = await admin.from('claim_verification_secrets').select('attempts, expires_at').eq('claim_id', claimId).maybeSingle();
-      return json({ id: claimId, email: proof?.email || '', sentAt: proof?.sent_at || null, attempts: secret?.attempts || 0, expiresAt: secret?.expires_at || null });
+      return json({ id: claimId, name: restaurant.name, email: proof?.email || '', sentAt: proof?.sent_at || null, attempts: secret?.attempts || 0, expiresAt: secret?.expires_at || null });
     }
 
     // -------- MANUAL PROOF --------

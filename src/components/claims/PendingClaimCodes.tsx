@@ -9,6 +9,7 @@ import { Box } from '@/components/eigenaar/ui';
 
 // Open claims of the signed-in user: domain-mail claims get the code form, other
 // submitted claims (manual proof, payment) a status line. `fallback` shows when there are none.
+// Names come from verify-claim: a restaurant hidden for its menu is not readable for the claimant.
 // `skip` hides the review status of a restaurant whose own screen already shows it.
 export function PendingClaimCodes({ fallback, skip }: { fallback?: ReactNode; skip?: string }) {
   const { user } = useAuth();
@@ -23,11 +24,15 @@ export function PendingClaimCodes({ fallback, skip }: { fallback?: ReactNode; sk
       const { data } = await supabase.from('restaurant_claims').select('id, restaurant_id, status, verification_method, verification_proof, restaurants(name)').eq('user_id', user.id).in('status', ['pending', 'email_verified', 'phone_verified']);
       const rows = data || [];
       const states = await Promise.all(rows.filter(row => row.verification_method === 'domain_email').map(async row => {
-        try { return { ...await claimCall({ action: 'code_status', claimId: row.id }), name: row.restaurants?.name || 'Restaurant' }; } catch { return null; }
+        try { return await claimCall({ action: 'code_status', claimId: row.id }) as ClaimCodeState & { name: string }; } catch { return null; }
       }));
+      const review = await Promise.all(rows.filter(row => row.verification_method !== 'domain_email' && isClaimInReview(row)).map(async row => ({
+        id: row.id, restaurantId: row.restaurant_id,
+        name: row.restaurants?.name || await claimCall({ action: 'status', restaurantId: row.restaurant_id }).then(s => s.name as string, () => 'Je restaurant'),
+      })));
       if (!live) return;
       setClaims(states.filter((row): row is ClaimCodeState & { name: string } => row !== null));
-      setInReview(rows.filter(row => row.verification_method !== 'domain_email' && isClaimInReview(row)).map(row => ({ id: row.id, restaurantId: row.restaurant_id, name: row.restaurants?.name || 'Je restaurant' })));
+      setInReview(review);
       setLoaded(true);
     })();
     return () => { live = false; };

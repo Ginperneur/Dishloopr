@@ -112,7 +112,6 @@ import { MyPackagesCard } from '@/components/owner/MyPackagesCard';
 import { OwnerCollectionStatus } from '@/components/owner/OwnerCollectionStatus';
 import { UitgelichtOffers } from '@/components/owner/UitgelichtOffers';
 import { PendingClaimCodes } from '@/components/claims/PendingClaimCodes';
-import { OwnerTour } from '@/components/owner/OwnerTour';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the screens read many optional restaurant columns
 type AnyRestaurant = Record<string, any>;
@@ -1110,7 +1109,6 @@ export default function OwnerDashboard() {
         <ReplyDialog review={replyTo} onClose={() => setReplyTo(null)} onRespond={respondToReview}
           restaurantId={r.id} restaurantName={r.name} isPro={isPro} onPro={() => { setReplyTo(null); proOpen(); }} />
       )}
-      <OwnerTour userId={user?.id} />
     </div>
   );
 }
