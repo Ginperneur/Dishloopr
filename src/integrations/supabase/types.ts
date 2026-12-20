@@ -9968,6 +9968,10 @@ export type Database = {
         Args: { p_kind: string; p_page_slug: string }
         Returns: number
       }
+      pp_taken_by_others: {
+        Args: { p_kind: string; p_page_slug: string; p_restaurant: string }
+        Returns: number
+      }
       prepare_account_deletion: {
         Args: { _user_id: string }
         Returns: undefined

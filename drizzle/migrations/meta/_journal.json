@@ -694,6 +694,13 @@
       "when": 1797690532785,
       "tag": "0101_founding_window_before_jan5",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797756307720,
+      "tag": "0102_own_checkout_hold_not_taken",
+      "breakpoints": true
     }
   ]
 }
