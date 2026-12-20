@@ -1,7 +1,7 @@
 # Navigation
 - Food Match invitations use the production website origin, never the preview or native app origin, so friends can open them publicly.
 - AI recommendations send an explicit current session token, refresh and retry a 401 once, and validate signing-key JWTs with getClaims; authentication failures remain recoverable UI states.
-- Domain claim codes use managed app email; persist the linked claim and hashed code before sending, and audit DOMAIN_CODE_SENT only after accepted delivery to avoid false success records.
+- Domain claim codes and other template mails go through sendTemplateEmail (Resend, dishloopr.com verified); persist the linked claim and hashed code before sending, and audit DOMAIN_CODE_SENT only after accepted delivery to avoid false success records.
 - Claim page and owner dashboard share ClaimCodeForm and restore code state through authenticated verify-claim status reads, so refresh and mail links never depend on temporary browser state.
 - Presale groups and filters operate on complete paginated target reads; edits update all target rows by restaurant ID with a timestamp, under existing admin-only RLS, so outreach stays restaurant-wide.
 - Batch anonymous restaurant counters through track_restaurant_metrics without browser identifiers; owner totals come from restaurant_stats_summary, while GA events use the consent module only.
