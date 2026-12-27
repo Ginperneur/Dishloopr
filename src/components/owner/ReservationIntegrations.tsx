@@ -18,7 +18,7 @@ import { ERROR_LABELS, STATUS_LABELS, integrationStatus, type IntegrationRow, ty
 import { ZENCHEF_LANGS, parseZenchefRestaurantId, zenchefBookingUrl } from '@/lib/zenchef';
 
 type Rpc = (fn: string, args: unknown) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
-const rpc = supabase.rpc as unknown as Rpc;
+const rpc = supabase.rpc.bind(supabase) as unknown as Rpc;
 // The new tables are not in the generated types yet (regenerate after the migration runs).
 type Eq = { eq: (k: string, v: string) => Eq; maybeSingle: () => PromiseLike<{ data: IntegrationRow | null; error: Error | null }> };
 const db = supabase as unknown as { from: (t: string) => { select: (c: string) => Eq } };

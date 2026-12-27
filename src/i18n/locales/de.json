@@ -221,7 +221,8 @@
     "metaDescription": "{{name}} in {{city}} ansehen. {{cuisines}}{{reviewSuffix}}.",
     "metaDescriptionReviews": " mit {{count}} Bewertungen und {{rating}} Sternen",
     "metaCuisinesFallback": "Köstliches Essen",
-    "metaCityFallback": "den Niederlanden"
+    "metaCityFallback": "den Niederlanden",
+    "about": "Über {{name}}"
   },
   "reviews": {
     "title": "Bewertungen",

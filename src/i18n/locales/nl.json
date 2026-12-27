@@ -228,7 +228,8 @@
     "metaDescription": "Bekijk {{name}} in {{city}}. {{cuisines}}{{reviewSuffix}}.",
     "metaDescriptionReviews": " met {{count}} reviews en een {{rating}} rating",
     "metaCuisinesFallback": "Heerlijk eten",
-    "metaCityFallback": "Nederland"
+    "metaCityFallback": "Nederland",
+    "about": "Over {{name}}"
   },
   "reviews": {
     "title": "Beoordelingen",

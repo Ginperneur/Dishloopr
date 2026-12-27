@@ -20,6 +20,7 @@ import { useTheme } from '@/components/theme/ThemeProvider';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOwnerDashboard, type ReviewWithProfile } from '@/hooks/useOwnerDashboard';
 import { useRestaurantClaims } from '@/hooks/useRestaurantClaims';
+import { useRestaurantDescription } from '@/hooks/useRestaurantDescription';
 import { useOwnerProCheckout } from '@/hooks/useOwnerProCheckout';
 import { useOwnerTier } from '@/hooks/useOwnerTier';
 import { useMarketInsights } from '@/hooks/useMarketInsights';
@@ -181,12 +182,14 @@ export default function OwnerDashboard() {
     })();
   }, [user]);
 
+  const { data: ownDescription } = useRestaurantDescription(selectedRestaurant?.id);
+
   // Menu minimum for full visibility and the restaurant's count towards it (same rule as the public site).
   const { data: menuProgress } = useQuery({
     queryKey: ['owner-menu-progress', selectedRestaurant?.id],
     enabled: !!selectedRestaurant?.id,
     queryFn: async () => {
-      const rpc = supabase.rpc as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown }>;
+      const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown }>;
       const [min, count] = await Promise.all([
         rpc('visibility_menu_minimum'),
         rpc('menu_dish_count', { p_restaurant_id: selectedRestaurant!.id }),
@@ -289,7 +292,7 @@ export default function OwnerDashboard() {
   const hidden = !!r && !r.is_active;
   const tasks = useMemo(() => pageTasks({
     isVerified,
-    description: r?.description,
+    description: ownDescription,
     images: r?.images,
     openingHours: r?.opening_hours,
     phone: r?.phone,
@@ -300,7 +303,7 @@ export default function OwnerDashboard() {
     suggestedDishes: suggestedDishCount,
     menuMinimum: menuProgress?.minimum ?? 5,
     unansweredReviews,
-  }), [isVerified, r, menuProgress, restaurantDishes, suggestedDishCount, unansweredReviews]);
+  }), [isVerified, r, ownDescription, menuProgress, restaurantDishes, suggestedDishCount, unansweredReviews]);
 
   // Check the user before the restaurant load: that load never starts without a user, so it would stay loading.
   if (authLoading) return <OwnerDashboardSkeleton />;

@@ -42,6 +42,7 @@ import { SEOHead, createRestaurantSchema, createBreadcrumbSchema } from '@/compo
 import { useFavorites } from '@/hooks/useFavorites';
 import { useReviews } from '@/hooks/useReviews';
 import { useRestaurant } from '@/hooks/useRestaurant';
+import { useRestaurantDescription } from '@/hooks/useRestaurantDescription';
 import { badgeText, useRestaurantBadges } from '@/lib/paidPlacements';
 import { useAIRecommendations } from '@/hooks/useAIRecommendations';
 import { useAlternativeRestaurants, type RoutingReason } from '@/hooks/useAlternativeRestaurants';
@@ -71,7 +72,7 @@ export default function RestaurantPage() {
       claimNavigate(`/claim/${slug}`, { replace: true });
     }
   }, [slug, claimLocation.search, claimNavigate]);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const from = (location.state as { from?: unknown } | null)?.from;
@@ -83,6 +84,7 @@ export default function RestaurantPage() {
   };
   
   const { restaurant, loading: restaurantLoading, error } = useRestaurant(slug);
+  const { data: description } = useRestaurantDescription(restaurant?.id, i18n.language);
   const { data: paidBadges = [] } = useRestaurantBadges(restaurant?.id);
   const { reviews, loading: reviewsLoading, submitting, submitReview, refetch } = useReviews(restaurant?.id);
   // The review QR code of the owner links to #review-form; the page renders after the URL, so scroll once it is there.
@@ -544,6 +546,13 @@ export default function RestaurantPage() {
                 className="w-full"
               />
             </div>
+
+            {description && (
+              <section aria-labelledby="restaurant-about">
+                <h2 id="restaurant-about" className="text-lg font-semibold mb-2">{t('restaurant.about', 'Over {{name}}', { name: restaurant.name })}</h2>
+                <p className="whitespace-pre-line text-muted-foreground">{description}</p>
+              </section>
+            )}
 
             <Separator />
 
