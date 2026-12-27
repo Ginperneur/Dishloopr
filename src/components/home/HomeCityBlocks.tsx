@@ -27,7 +27,7 @@ const OWNER_PATH = '/voor-restaurants/plekken-en-bieden';
 
 /** RPCs that are not in the generated types yet. */
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T[]> {
-  const call = supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: T[] | null; error: unknown }>;
+  const call = supabase.rpc.bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: T[] | null; error: unknown }>;
   const { data, error } = await call(name, args);
   if (error) throw error;
   return data ?? [];

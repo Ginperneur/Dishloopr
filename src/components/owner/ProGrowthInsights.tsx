@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { supabase } from '@/integrations/supabase/client';
 
 // These RPCs (migration 20261106170000) are not in the generated types yet.
-const rpc = supabase.rpc as any;
+const rpc = supabase.rpc.bind(supabase) as any;
 const nf = new Intl.NumberFormat('nl-NL');
 const euro = (n: number) => `€${Number(n).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 

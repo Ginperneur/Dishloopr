@@ -221,7 +221,8 @@
     "metaDescription": "Voir {{name}} à {{city}}. {{cuisines}}{{reviewSuffix}}.",
     "metaDescriptionReviews": " avec {{count}} avis et une note de {{rating}}",
     "metaCuisinesFallback": "Cuisine délicieuse",
-    "metaCityFallback": "aux Pays-Bas"
+    "metaCityFallback": "aux Pays-Bas",
+    "about": "À propos de {{name}}"
   },
   "reviews": {
     "title": "Avis",

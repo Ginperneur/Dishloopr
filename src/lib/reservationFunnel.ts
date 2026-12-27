@@ -16,6 +16,6 @@ export function trackReservationFunnel(restaurantId: string, stage: FunnelStage,
   const key = funnelKey(restaurantId, stage, dedupe);
   if (sent.has(key)) return;
   sent.add(key);
-  const rpc = supabase.rpc as unknown as (fn: string, args: unknown) => PromiseLike<unknown>;
+  const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: unknown) => PromiseLike<unknown>;
   Promise.resolve(rpc('track_reservation_funnel', { p_items: [{ r: restaurantId, s: stage, c: context }] })).catch(() => undefined);
 }

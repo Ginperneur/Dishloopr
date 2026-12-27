@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { summarizeReservationStats, type ReservationStatsRow } from '@/lib/reservationIntegration';
 
-const rpc = supabase.rpc as unknown as (fn: string, args: unknown) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: unknown) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 function Tile({ label, value, hint }: { label: string; value: string | number; hint: string }) {
   return (

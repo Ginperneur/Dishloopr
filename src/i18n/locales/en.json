@@ -228,7 +228,8 @@
     "metaDescription": "See {{name}} in {{city}}. {{cuisines}}{{reviewSuffix}}.",
     "metaDescriptionReviews": " with {{count}} reviews and a {{rating}} rating",
     "metaCuisinesFallback": "Delicious food",
-    "metaCityFallback": "the Netherlands"
+    "metaCityFallback": "the Netherlands",
+    "about": "About {{name}}"
   },
   "reviews": {
     "title": "Reviews",

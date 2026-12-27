@@ -221,7 +221,8 @@
     "metaDescription": "Ver {{name}} en {{city}}. {{cuisines}}{{reviewSuffix}}.",
     "metaDescriptionReviews": " con {{count}} reseñas y una valoración de {{rating}}",
     "metaCuisinesFallback": "Comida deliciosa",
-    "metaCityFallback": "los Países Bajos"
+    "metaCityFallback": "los Países Bajos",
+    "about": "Sobre {{name}}"
   },
   "reviews": {
     "title": "Reseñas",
