@@ -273,6 +273,7 @@ export function MenuItemsManager({ restaurantId, restaurantName, onUpdate, isAdm
     } else {
       toast.success(newAvailability ? 'Item beschikbaar' : 'Item niet beschikbaar');
       setItems(prev => prev.map(i => i.id === item.id ? { ...i, is_available: newAvailability } : i));
+      onUpdate?.();
     }
   };
 

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { cropRect, needsCrop, photoWarning } from '@/lib/photoCrop';
+import { PhotoCropDialog } from './PhotoCropDialog';
 
 interface RestaurantImageUploadProps {
   restaurantId: string;
@@ -22,15 +24,36 @@ export function RestaurantImageUpload({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [warnings, setWarnings] = useState<Record<string, string | null>>({});
+  // The upright photo waiting for the owner's choice; the upload loop continues when it resolves.
+  const [cropping, setCropping] = useState<{ url: string; resolve: (position: number | null) => void } | null>(null);
 
-  const optimizeImage = (file: File, maxWidth = 1920, maxHeight = 1080, quality = 0.85): Promise<Blob> => {
+  /** Resolves to the chosen position, undefined when no crop is needed, or null to skip the photo. */
+  const askCrop = async (file: File): Promise<number | null | undefined> => {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (!needsCrop(img.naturalWidth, img.naturalHeight)) return undefined;
+      return await new Promise((resolve) => setCropping({ url, resolve }));
+    } finally {
+      setCropping(null);
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const optimizeImage = (file: File, cropPosition?: number, maxWidth = 1920, maxHeight = 1080, quality = 0.85): Promise<Blob> => {
     return new Promise((resolve, reject) => {
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       const img = new Image();
 
       img.onload = () => {
-        let { width, height } = img;
+        const src = cropPosition === undefined
+          ? { x: 0, y: 0, width: img.width, height: img.height }
+          : cropRect(img.width, img.height, cropPosition);
+        let { width, height } = src;
 
         // Calculate new dimensions maintaining aspect ratio
         if (width > maxWidth || height > maxHeight) {
@@ -46,7 +69,7 @@ export function RestaurantImageUpload({
           // Use high-quality image smoothing
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, width, height);
+          ctx.drawImage(img, src.x, src.y, src.width, src.height, 0, 0, width, height);
 
           canvas.toBlob(
             (blob) => {
@@ -91,7 +114,9 @@ export function RestaurantImageUpload({
 
       try {
         // Optimize image before upload
-        const optimizedBlob = await optimizeImage(file);
+        const cropPosition = await askCrop(file);
+        if (cropPosition === null) continue;
+        const optimizedBlob = await optimizeImage(file, cropPosition);
         const fileName = `${restaurantId}/${Date.now()}-${Math.random().toString(36).substring(7)}.webp`;
 
         const { error: uploadError } = await supabase.storage
@@ -197,7 +222,14 @@ export function RestaurantImageUpload({
                   src={imageUrl}
                   alt={`${restaurantName} - ${index + 1}`}
                   className="w-full h-full object-cover"
+                  onLoad={(e) => {
+                    const { naturalWidth, naturalHeight } = e.currentTarget;
+                    setWarnings((w) => ({ ...w, [imageUrl]: photoWarning(naturalWidth, naturalHeight) }));
+                  }}
                 />
+                {warnings[imageUrl] && (
+                  <div className="absolute inset-x-0 bottom-0 bg-black/75 px-2 py-1 text-xs text-white">{warnings[imageUrl]}</div>
+                )}
                 
                 {/* Overlay with controls */}
                 <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -273,7 +305,7 @@ export function RestaurantImageUpload({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          De eerste afbeelding wordt als cover gebruikt. Max 5MB per afbeelding. Ondersteunde formaten: JPG, PNG, WebP.
+          De eerste afbeelding wordt als cover gebruikt. Liggende foto’s van minstens 1200 pixels breed zijn het mooist. Max 10MB per afbeelding. Ondersteunde formaten: JPG, PNG, WebP.
         </p>
 
         {saving && (
@@ -282,6 +314,7 @@ export function RestaurantImageUpload({
             Opslaan...
           </div>
         )}
+        {cropping && <PhotoCropDialog key={cropping.url} url={cropping.url} onDone={cropping.resolve} />}
       </CardContent>
     </Card>
   );

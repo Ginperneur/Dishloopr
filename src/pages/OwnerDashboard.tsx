@@ -154,6 +154,9 @@ export default function OwnerDashboard() {
   const [dlg, setDlg] = useState<null | 'zoek' | 'restaurants' | 'pagina' | 'hulp' | 'contact'>(null);
   const [replyTo, setReplyTo] = useState<ReviewWithProfile | null>(null);
   const [reviewLimit, setReviewLimit] = useState(10);
+  // Dish prices and menu items share prices by name, so each list reloads when the other one changes it.
+  const [menuEdits, setMenuEdits] = useState(0);
+  const [dishPriceEdits, setDishPriceEdits] = useState(0);
   const [ownerFull, setOwnerFull] = useState<string | null>(null);
 
   // The URL is the state: /eigenaar/<key>. Old entry points (/owner, /dashboard, /owner-dashboard, ?tab=, ?section=) resolve here.
@@ -567,7 +570,10 @@ export default function OwnerDashboard() {
       case 'talen': return verified(pro(<MultiLanguageProfile restaurantId={r.id} defaultName={r.name} />));
       case 'upload': return <OwnerMenuUpload restaurantId={r.id} restaurantName={r.name} />;
       case 'simulatie': return verified(<SimulationMode restaurantId={r.id} priceLevel={r.price_level ?? null} tags={[...(r.ambience_tags ?? []), ...(r.cuisines ?? [])]} />);
-      case 'gerechten': return <><DishConfirmation restaurantId={r.id} restaurantName={r.name} /><MenuItemsManager restaurantId={r.id} restaurantName={r.name} /></>;
+      case 'gerechten': return <>
+        <DishConfirmation restaurantId={r.id} restaurantName={r.name} menuVersion={menuEdits} onMenuItemsChanged={() => setDishPriceEdits(n => n + 1)} />
+        <MenuItemsManager key={dishPriceEdits} restaurantId={r.id} restaurantName={r.name} onUpdate={() => setMenuEdits(n => n + 1)} />
+      </>;
     }
     return null;
   };
