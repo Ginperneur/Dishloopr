@@ -7242,6 +7242,57 @@ export type Database = {
         }
         Relationships: []
       }
+      review_reports: {
+        Row: {
+          by_restaurant: boolean
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          note: string | null
+          reason: string
+          reporter_email: string | null
+          reporter_id: string | null
+          review_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          by_restaurant?: boolean
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          reason: string
+          reporter_email?: string | null
+          reporter_id?: string | null
+          review_id: string
+          status?: string
+        }
+        Update: {
+          by_restaurant?: boolean
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          note?: string | null
+          reason?: string
+          reporter_email?: string | null
+          reporter_id?: string | null
+          review_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_reports_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           about_restaurant: boolean
@@ -7255,6 +7306,7 @@ export type Database = {
           owner_response_at: string | null
           photos: string[] | null
           rating: number
+          removed_reason: string | null
           restaurant_id: string
           service_rating: number | null
           status: Database["public"]["Enums"]["review_status"]
@@ -7278,6 +7330,7 @@ export type Database = {
           owner_response_at?: string | null
           photos?: string[] | null
           rating: number
+          removed_reason?: string | null
           restaurant_id: string
           service_rating?: number | null
           status?: Database["public"]["Enums"]["review_status"]
@@ -7300,6 +7353,7 @@ export type Database = {
           owner_response_at?: string | null
           photos?: string[] | null
           rating?: number
+          removed_reason?: string | null
           restaurant_id?: string
           service_rating?: number | null
           status?: Database["public"]["Enums"]["review_status"]
@@ -9563,6 +9617,10 @@ export type Database = {
         Args: { _restaurant_id: string; _user_id: string }
         Returns: boolean
       }
+      is_restaurant_insider: {
+        Args: { _restaurant_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_team_member: {
         Args: { _restaurant_id: string; _user_id: string }
         Returns: boolean
@@ -9595,6 +9653,10 @@ export type Database = {
         Returns: undefined
       }
       menu_dish_count: { Args: { p_restaurant_id: string }; Returns: number }
+      moderate_review: {
+        Args: { p_reason?: string; p_remove: boolean; p_review_id: string }
+        Returns: Json
+      }
       my_test_visits: {
         Args: { p_restaurant: string }
         Returns: {
@@ -10126,6 +10188,15 @@ export type Database = {
         Returns: undefined
       }
       release_bundle_event: { Args: { p_event: string }; Returns: boolean }
+      report_review: {
+        Args: {
+          p_email?: string
+          p_note?: string
+          p_reason: string
+          p_review_id: string
+        }
+        Returns: undefined
+      }
       request_restaurant_optout: {
         Args: {
           p_email: string
@@ -10210,6 +10281,13 @@ export type Database = {
           context: string
           metric: string
           totaal: number
+        }[]
+      }
+      review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          review_id: string
         }[]
       }
       routing_sponsors: {
