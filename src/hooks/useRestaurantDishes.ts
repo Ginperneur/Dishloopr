@@ -25,6 +25,7 @@ export interface RestaurantDish {
   created_at: string;
   updated_at: string;
   course_type: string;
+  price: number | null;
   is_halal: boolean;
   is_vegetarian: boolean;
   is_vegan: boolean;

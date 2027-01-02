@@ -15,13 +15,19 @@ import { cn, formatDishName } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { COURSE_TYPE_LABELS, COURSE_TYPE_ORDER, type CourseType } from '@/hooks/useMenuItems';
 import { useOwnerTier } from '@/hooks/useOwnerTier';
+import { normalizeName } from '@/lib/menuMerge';
+import { DishPriceInput } from './DishPriceInput';
 
 interface DishConfirmationProps {
   restaurantId: string;
   restaurantName: string;
+  /** Changes when the menu items list was edited, so their prices are read again. */
+  menuVersion?: number;
+  /** Called after a dish price also changed a menu item with the same name. */
+  onMenuItemsChanged?: () => void;
 }
 
-export function DishConfirmation({ restaurantId, restaurantName }: DishConfirmationProps) {
+export function DishConfirmation({ restaurantId, restaurantName, menuVersion = 0, onMenuItemsChanged }: DishConfirmationProps) {
   const { t, i18n } = useTranslation();
   const isNL = i18n.language === 'nl';
   
@@ -147,6 +153,37 @@ export function DishConfirmation({ restaurantId, restaurantName }: DishConfirmat
     } finally {
       setIsClassifying(false);
     }
+  };
+
+  // The public menu prefers the price of a menu item with the same name (see mergeMenuRows), so the
+  // field shows that price and saving writes both. Otherwise a new dish price would stay invisible.
+  const [menuRows, setMenuRows] = useState<{ id: string; name: string; price: number | null }[]>([]);
+  useEffect(() => {
+    let active = true;
+    supabase.from('menu_items').select('id, name, price').eq('restaurant_id', restaurantId).eq('is_available', true)
+      .then(({ data }) => { if (active) setMenuRows(data ?? []); });
+    return () => { active = false; };
+  }, [restaurantId, menuVersion]);
+  const sameNameRows = (dish: RestaurantDish) =>
+    menuRows.filter((m) => normalizeName(m.name) === normalizeName(dish.dish?.name ?? ''));
+  const shownPrice = (dish: RestaurantDish) =>
+    Number(sameNameRows(dish).find((m) => Number(m.price) > 0)?.price ?? dish.price) || null;
+  const savePrice = async (dish: RestaurantDish, price: number | null) => {
+    const rows = sameNameRows(dish).map((m) => m.id);
+    const { data, error } = await supabase.from('restaurant_dishes').update({ price }).eq('id', dish.id).select('id');
+    let ok = !error && !!data?.length;
+    if (ok && rows.length) {
+      const res = await supabase.from('menu_items').update({ price: price ?? 0 }).in('id', rows).select('id');
+      ok = !res.error && res.data?.length === rows.length;
+      if (ok) {
+        setMenuRows((all) => all.map((m) => (rows.includes(m.id) ? { ...m, price: price ?? 0 } : m)));
+        onMenuItemsChanged?.();
+      }
+    }
+    if (!ok) { toast.error(isNL ? 'Prijs opslaan lukte niet' : 'Could not save the price'); return false; }
+    toast.success(price ? (isNL ? 'Prijs opgeslagen' : 'Price saved') : (isNL ? 'Prijs verwijderd' : 'Price removed'));
+    await refetch();
+    return true;
   };
 
   const generateSlug = (name: string) => {
@@ -449,7 +486,7 @@ export function DishConfirmation({ restaurantId, restaurantName }: DishConfirmat
                          const isSig = (item as any).is_signature || false;
                          return (
                          <div key={item.id} className={cn(
-                           "flex items-center justify-between p-3 rounded-lg border bg-card",
+                           "flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border bg-card",
                            isSig && "border-primary/40 bg-primary/5"
                          )}>
                           <div className="flex items-center gap-2 min-w-0">
@@ -476,7 +513,8 @@ export function DishConfirmation({ restaurantId, restaurantName }: DishConfirmat
                             <span className="text-sm font-medium truncate">{getDishName(item.dish)}</span>
                           </div>
 
-                          <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <DishPriceInput dishName={getDishName(item.dish)} price={shownPrice(item)} onSave={(p) => savePrice(item, p)} />
                             <button
                               type="button"
                               onClick={() => toggleSignature(item.id, isSig)}

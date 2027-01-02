@@ -11,7 +11,8 @@ export function optimizedImage(url: string | null | undefined, { width, quality 
       const u = new URL(url.replace(OBJECT_PATH, RENDER_PATH));
       u.searchParams.set('width', String(Math.round(width)));
       u.searchParams.set('quality', String(quality));
-      u.searchParams.set('resize', 'cover');
+      // 'cover' with only a width has returned strips at the original height; 'contain' always keeps the proportions.
+      u.searchParams.set('resize', 'contain');
       return u.toString();
     }
     if (/^https:\/\/images\.unsplash\.com\//.test(url)) {
