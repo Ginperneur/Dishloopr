@@ -215,6 +215,7 @@ export function Footer() {
             <h4 className="font-semibold mt-5 mb-3 text-sm md:text-base">{t('footer.legal', 'Juridisch')}</h4>
             <ul className="space-y-2 text-xs md:text-sm text-muted-foreground">
               <li><Link to="/terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</Link></li>
+              <li><Link to="/zo-werken-reviews" className="hover:text-foreground transition-colors">{t('reviews.howItWorks', 'Zo werken reviews')}</Link></li>
               <li><Link to="/privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</Link></li>
               <li><Button variant="link" onClick={openCookieSettings} className="h-auto p-0 text-xs md:text-sm text-muted-foreground hover:text-foreground font-normal">{t('footer.cookieSettings', 'Cookie-instellingen')}</Button></li>
               <li><Link to="/voor-restaurants/afmelden" className="hover:text-foreground transition-colors">{t('footer.editOrRemoveRestaurant', 'Restaurant aanpassen of verwijderen')}</Link></li>

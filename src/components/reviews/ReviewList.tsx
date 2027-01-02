@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ReviewerBadge, VerifiedBadge } from './ReviewerBadge';
 import { HelpfulButton } from './HelpfulButton';
 import { ReportReviewButton } from './ReportReviewButton';
+import { DeleteReviewButton } from './DeleteReviewButton';
+import { useAuth } from '@/contexts/AuthContext';
 import { OwnerResponse } from './OwnerResponse';
 import type { ReviewWithProfile } from '@/hooks/useReviews';
 
@@ -22,6 +24,7 @@ type Filter = 'all' | 'restaurant' | string;
 
 export function ReviewList({ reviews, loading, isOwner = false, onRefetch, hideEmpty = false }: ReviewListProps) {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const [filter, setFilter] = useState<Filter>('all');
 
   // Filter chips: everything, reviews about the restaurant, and one per reviewed dish (most reviews first).
@@ -242,7 +245,9 @@ export function ReviewList({ reviews, loading, isOwner = false, onRefetch, hideE
               initialCount={review.helpful_count || 0}
               hasVoted={review.user_has_voted}
             />
-            {!isOwner && <ReportReviewButton reviewId={review.id} />}
+            {user?.id === review.user_id
+              ? <DeleteReviewButton reviewId={review.id} photos={review.photos} onDeleted={onRefetch} />
+              : <ReportReviewButton reviewId={review.id} />}
           </div>
           
           {/* Owner Response */}

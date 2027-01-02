@@ -22,6 +22,8 @@ export interface OwnerAnalytics {
 
 export interface ReviewWithProfile extends Review {
   profile?: { name: string | null };
+  /** What happened to your own report of this review. */
+  reportStatus?: 'open' | 'kept' | 'removed';
 }
 
 export function useOwnerDashboard() {
@@ -166,10 +168,14 @@ export function useOwnerDashboard() {
         .in('id', userIds);
       
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+      const { data: reports } = await supabase.from('review_reports' as never).select('review_id, status')
+        .eq('reporter_id', user?.id ?? '').in('review_id', reviewData.map(r => r.id));
+      const reportMap = new Map(((reports ?? []) as { review_id: string; status: ReviewWithProfile['reportStatus'] }[]).map(r => [r.review_id, r.status]));
       
       setReviews(reviewData.map(review => ({
         ...review,
-        profile: profileMap.get(review.user_id) as { name: string | null } | undefined
+        profile: profileMap.get(review.user_id) as { name: string | null } | undefined,
+        reportStatus: reportMap.get(review.id),
       })));
     }
 

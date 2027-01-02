@@ -1,5 +1,6 @@
 import { Layout } from '@/components/layout/Layout';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { SEOHead, createBreadcrumbSchema } from '@/components/seo/SEOHead';
 
 export default function TermsPage() {
@@ -22,7 +23,7 @@ export default function TermsPage() {
           className="max-w-3xl mx-auto"
         >
           <h1 className="text-4xl font-bold mb-2">Algemene Voorwaarden</h1>
-          <p className="text-sm text-muted-foreground mb-6">Laatst bijgewerkt: 6 november 2026</p>
+          <p className="text-sm text-muted-foreground mb-6">Laatst bijgewerkt: 2 januari 2027</p>
           <address className="not-italic text-muted-foreground mb-8 leading-relaxed">
             <strong className="text-foreground">Dishloopr is een handelsnaam van Ayanne Investments B.V.</strong><br />
             KvK: 82000611<br />
@@ -65,7 +66,8 @@ export default function TermsPage() {
                 Bij het plaatsen van reviews verleen je Dishloopr het recht deze te publiceren en te gebruiken. 
                 Reviews moeten eerlijk, respectvol en relevant zijn. Wij behouden het recht om reviews te verwijderen 
                 die niet aan onze richtlijnen voldoen.
-                Onrechtmatige inhoud kun je melden via{' '}
+                Lees op <Link to="/zo-werken-reviews" className="text-primary hover:underline">Zo werken reviews</Link> hoe we controleren en wanneer we een review weghalen.
+                Onrechtmatige inhoud kun je melden met de knop Melden bij de review of via{' '}
                 <a href="mailto:info@dishloopr.com" className="text-primary hover:underline">info@dishloopr.com</a>.
                 Wij beoordelen meldingen binnen 5 werkdagen.
               </p>

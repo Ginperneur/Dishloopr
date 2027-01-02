@@ -30,6 +30,11 @@
 - Store parking details in nullable `restaurants.parking_info`; share the parser and editor between admin and owner views so unknown is distinct from unavailable.
 - Save parking through `save_restaurant_parking`, which validates admin or verified-owner access server-side, so this standalone field does not depend on the unrelated pending-profile approval flow.
 
+# Reviews
+
+- Owners and team members never remove or hide a review: they answer it or report it through `report_review` with a reason from `src/lib/reviewReasons.ts` (same list in `_shared/reviewReasons.ts` and the database). A low score is never a reason.
+- Beheer keeps or removes a review only through `ReviewDecision` and the `decide-review` function; removed means `status = 'flagged'` plus `removed_reason`, while flagged without a reason still waits for a decision (`review_queue()`).
+
 # Performance
 
 - Public dish×city pages load context, restaurant selection, and optional navigation through separate TanStack Query keys per base slug; city-scoped, ordered paginated reads preserve complete results while facets reuse the cached base selection.

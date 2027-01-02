@@ -51,6 +51,11 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://dishloopr.com/zo-werken-reviews</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://dishloopr.com/eten/sushi-amsterdam</loc>
     <lastmod>2026-01-08</lastmod>
     <changefreq>weekly</changefreq>

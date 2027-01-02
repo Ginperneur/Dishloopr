@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { ReviewWithProfile } from '@/hooks/useOwnerDashboard';
+import { ReportReviewButton } from '@/components/reviews/ReportReviewButton';
 import { B, Rating, Tag } from './ui';
 
 export const reviewer = (r: ReviewWithProfile) => r.profile?.name?.trim() || 'Gast';
@@ -52,6 +53,9 @@ export function ReviewItem({ review, full = false, canRespond, onReply }: {
           Beantwoord
         </Tag>
       )}
+      {full && (review.reportStatus === 'open' ? <Tag t="ochre">Gemeld, we bekijken hem</Tag>
+        : review.reportStatus === 'kept' ? <Tag>Bekeken, blijft staan</Tag>
+        : review.status === 'published' && <ReportReviewButton reviewId={review.id} />)}
     </div>
   );
 }

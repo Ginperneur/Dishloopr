@@ -6,6 +6,7 @@ import { template as promoAuction } from './promo-auction.tsx'
 import { template as adminDigest } from './admin-digest.tsx'
 import { template as teamInvite } from './team-invite.tsx'
 import { approved as claimApproved, rejected as claimRejected } from './claim-decision.tsx'
+import { reported as reviewReported, removed as reviewRemoved } from './review-decision.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -33,4 +34,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'team-invite': teamInvite,
   'claim-approved': claimApproved,
   'claim-rejected': claimRejected,
+  'review-reported': reviewReported,
+  'review-removed': reviewRemoved,
 }
