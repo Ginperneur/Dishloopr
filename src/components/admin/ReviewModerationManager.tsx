@@ -81,6 +81,7 @@ export function ReviewModerationManager() {
 
       setReviews(data.map(r => ({
         ...r,
+        removed_reason: r.removed_reason as ReviewReason | null,
         profile: profileMap.get(r.user_id) as any,
         restaurant: restaurantMap.get(r.restaurant_id) as any,
         reports: reports.filter(p => p.review_id === r.id),
