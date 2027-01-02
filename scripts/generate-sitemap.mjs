@@ -6,6 +6,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
+import { loadEnv } from 'vite';
 
 const SITE_URL = 'https://dishloopr.com';
 const FACET_THRESHOLD = 5;     // stricter than the page (indexable from 3): only facets with real choice are submitted
@@ -15,8 +16,8 @@ const GENERATED_THRESHOLD = 5;
 // (the same marker menu_dish_count uses to leave drinks out).
 const DRINK_SHARE = 0.5;
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Plain node does not read .env; without this every prebuild stopped here and the sitemap went stale.
+const { VITE_SUPABASE_URL: SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY: SUPABASE_KEY } = loadEnv('production', process.cwd());
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.error('Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY');
   process.exit(1);
@@ -46,6 +47,7 @@ function matchesFacet(r, f) {
   return f.dbValues.includes(String(r.price_level));
 }
 
+// Every query ends on a unique order (id): without it, paging skips and repeats rows.
 async function fetchAll(build) {
   const out = [];
   const pageSize = 1000;
@@ -77,13 +79,15 @@ async function fetchKeyset(table, cols, filter = (q) => q) {
 }
 
 async function main() {
+  // A slow database must not hold up publishing: give up and keep the committed file.
+  setTimeout(() => { console.error('Sitemap not refreshed: took over 4 minutes'); process.exit(1); }, 240_000).unref();
   const day = (v) => (v || '').split('T')[0] || null;
 
   const [restaurants, cities, seoRaw, collections] = await Promise.all([
-    fetchAll((f, t) => supabase.from('restaurants').select('slug, updated_at').eq('is_active', true).order('updated_at', { ascending: false }).range(f, t)),
-    fetchAll((f, t) => supabase.from('cities').select('id, slug, updated_at').eq('is_active', true).range(f, t)),
-    fetchAll((f, t) => supabase.from('seo_landing_pages').select('slug, updated_at, city_id, dish_id, dishes:dish_id(slug, canonical_slug)').eq('is_active', true).range(f, t)),
-    fetchAll((f, t) => supabase.from('collections').select('slug, updated_at').eq('is_active', true).order('sort_order').range(f, t)),
+    fetchAll((f, t) => supabase.from('restaurants').select('slug, updated_at').eq('is_active', true).order('updated_at', { ascending: false }).order('id').range(f, t)),
+    fetchAll((f, t) => supabase.from('cities').select('id, slug, updated_at').eq('is_active', true).order('id').range(f, t)),
+    fetchAll((f, t) => supabase.from('seo_landing_pages').select('slug, updated_at, city_id, dish_id, dishes:dish_id(slug, canonical_slug)').eq('is_active', true).order('id').range(f, t)),
+    fetchAll((f, t) => supabase.from('collections').select('slug, updated_at').eq('is_active', true).order('sort_order').order('id').range(f, t)),
   ]);
 
   // Canonical-only SEO pages (dish is its own canonical, or none set)
@@ -137,7 +141,7 @@ async function main() {
     }
     return all > 0 && drink / all >= DRINK_SHARE;
   };
-  const allRestaurants = await fetchAll((f, t) => supabase.from('restaurants').select('id, city_id, meal_types, ambience_tags, price_level, is_active').eq('is_active', true).range(f, t));
+  const allRestaurants = await fetchAll((f, t) => supabase.from('restaurants').select('id, city_id, meal_types, ambience_tags, price_level, is_active').eq('is_active', true).order('id').range(f, t));
   const restaurantById = new Map(allRestaurants.map(r => [r.id, r]));
   const cityRestaurantCount = (canonicalSlug, cityId) => {
     const ids = new Set();
