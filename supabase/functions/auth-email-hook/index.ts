@@ -1,7 +1,9 @@
 import * as React from 'npm:react@18.3.1'
 import { timingSafeEqual } from '../_shared/auth.ts'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
-import { createAuthEmailHandler } from 'npm:@lovable.dev/email-js@0.4.0'
+import { createAuthEmailHandler, type AuthEmailDefinitions, type AuthEmailWebhookPayload } from 'npm:@lovable.dev/email-js@0.4.0'
+import { verifyWebhookRequest } from 'npm:@lovable.dev/webhooks-js@0.0.3'
+import { sendAuthMailViaResend, withFallback } from '../_shared/authMail.ts'
 import { SignupEmail } from '../_shared/email-templates/signup.tsx'
 import { InviteEmail } from '../_shared/email-templates/invite.tsx'
 import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
@@ -121,67 +123,94 @@ async function handlePreview(req: Request): Promise<Response> {
   })
 }
 
-// The SDK handler owns verification, dispatch, and retry semantics; this file
-// owns only the email decisions: subjects, templates, and per-type props.
-const handler = createAuthEmailHandler({
+const FROM = `${SITE_NAME} <noreply@${FROM_DOMAIN}>`
+
+// The email decisions: subjects, templates, and per-type props.
+const emails = {
+  signup: {
+    subject: 'Confirm your email',
+    render: (data) =>
+      React.createElement(SignupEmail, {
+        siteName: SITE_NAME,
+        siteUrl: SITE_URL,
+        recipient: data.email,
+        confirmationUrl: data.url,
+      }),
+  },
+  invite: {
+    subject: "You've been invited",
+    render: (data) =>
+      React.createElement(InviteEmail, {
+        siteName: SITE_NAME,
+        siteUrl: SITE_URL,
+        confirmationUrl: data.url,
+      }),
+  },
+  magiclink: {
+    subject: 'Your login link',
+    render: (data) =>
+      React.createElement(MagicLinkEmail, {
+        siteName: SITE_NAME,
+        confirmationUrl: data.url,
+      }),
+  },
+  recovery: {
+    subject: 'Reset your password',
+    render: (data) =>
+      React.createElement(RecoveryEmail, {
+        siteName: SITE_NAME,
+        confirmationUrl: data.url,
+      }),
+  },
+  email_change: {
+    subject: 'Confirm your new email',
+    render: (data) =>
+      React.createElement(EmailChangeEmail, {
+        siteName: SITE_NAME,
+        oldEmail: data.old_email ?? '',
+        email: data.email,
+        newEmail: data.new_email ?? '',
+        confirmationUrl: data.url,
+      }),
+  },
+  reauthentication: {
+    subject: 'Your verification code',
+    render: (data) =>
+      React.createElement(ReauthenticationEmail, { token: data.token ?? '' }),
+  },
+} satisfies AuthEmailDefinitions
+
+// Fallback route: the SDK handler owns verification, dispatch, and retry semantics. It sends through
+// notify.dishloopr.com, which some mail servers drop without a bounce.
+const lovableHandler = createAuthEmailHandler({
   apiKey: Deno.env.get('LOVABLE_API_KEY')!,
-  from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+  from: FROM,
   senderDomain: SENDER_DOMAIN,
   sendUrl: Deno.env.get('LOVABLE_SEND_URL'),
-  emails: {
-    signup: {
-      subject: 'Confirm your email',
-      render: (data) =>
-        React.createElement(SignupEmail, {
-          siteName: SITE_NAME,
-          siteUrl: SITE_URL,
-          recipient: data.email,
-          confirmationUrl: data.url,
-        }),
-    },
-    invite: {
-      subject: "You've been invited",
-      render: (data) =>
-        React.createElement(InviteEmail, {
-          siteName: SITE_NAME,
-          siteUrl: SITE_URL,
-          confirmationUrl: data.url,
-        }),
-    },
-    magiclink: {
-      subject: 'Your login link',
-      render: (data) =>
-        React.createElement(MagicLinkEmail, {
-          siteName: SITE_NAME,
-          confirmationUrl: data.url,
-        }),
-    },
-    recovery: {
-      subject: 'Reset your password',
-      render: (data) =>
-        React.createElement(RecoveryEmail, {
-          siteName: SITE_NAME,
-          confirmationUrl: data.url,
-        }),
-    },
-    email_change: {
-      subject: 'Confirm your new email',
-      render: (data) =>
-        React.createElement(EmailChangeEmail, {
-          siteName: SITE_NAME,
-          oldEmail: data.old_email ?? '',
-          email: data.email,
-          newEmail: data.new_email ?? '',
-          confirmationUrl: data.url,
-        }),
-    },
-    reauthentication: {
-      subject: 'Your verification code',
-      render: (data) =>
-        React.createElement(ReauthenticationEmail, { token: data.token ?? '' }),
-    },
-  },
+  emails,
 })
+
+// First route: the same signed request, rendered here and sent through Resend. Anything unexpected,
+// an invalid signature included, throws and is left to the SDK handler, which answers it properly.
+async function resendHandler(req: Request): Promise<Response> {
+  const { payload } = await verifyWebhookRequest<AuthEmailWebhookPayload>({ req, secret: Deno.env.get('LOVABLE_API_KEY')! })
+  const { data, run_id: runId } = payload
+  if (payload.version !== '1' || payload.type !== 'auth' || !runId || !data?.email || !Object.hasOwn(emails, data.action_type)) {
+    throw new Error('Unsupported auth mail payload')
+  }
+  const definition = emails[data.action_type]
+  const element = definition.render(data)
+  await sendAuthMailViaResend({
+    runId,
+    to: data.email,
+    from: FROM,
+    subject: definition.subject,
+    html: await renderAsync(element),
+    text: await renderAsync(element, { plainText: true }),
+    label: data.action_type,
+  }, Deno.env.get('RESEND_API_KEY'))
+  return Response.json({ success: true, sent: true })
+}
 
 Deno.serve(async (req) => {
   const url = new URL(req.url)
@@ -196,5 +225,5 @@ Deno.serve(async (req) => {
     return handlePreview(req)
   }
 
-  return handler(req)
+  return withFallback(resendHandler, lovableHandler, req)
 })
