@@ -37,6 +37,8 @@
 
 # Performance
 
+- The sitemap has one source: `scripts/generate-sitemap.mjs` in the prebuild writes `public/sitemap.xml`. The old edge functions only redirect there; generating 20,000+ URLs in a function runs out of compute.
+
 - Public dish×city pages load context, restaurant selection, and optional navigation through separate TanStack Query keys per base slug; city-scoped, ordered paginated reads preserve complete results while facets reuse the cached base selection.
 
 - Browsing a city (search without a dish, and the city page) orders through `orderForBrowse` in `src/lib/browseOrder.ts`: the city itself before nearby places (5 km bands), then photo, full menu, rating, active owner and opening hours (25/25/25/15/10), at most 3 of one cuisine in the top 12 and a daily shuffle between near-equal scores. Menu signals come from `restaurant_listing_signals()`; without it the order still works. Restaurants without an own photo show a labelled sfeerbeeld (`MoodImage`, `src/lib/moodImage.ts`): abstract light in the cuisine's colours, seeded by restaurant id, never a stock photo of an interior or dish; it is not a photo for the score, and the restaurant page pairs it with an owner invite to add photos.
