@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { openConfirm } from '@/components/ui/confirm-dialog';
+import { ReviewDecision } from './ReviewDecision';
 import { ACTION_CATEGORIES, type OutreachReply } from '@/lib/outreach';
 
 // Outreach tables are newer than the generated types.
@@ -129,35 +130,25 @@ export function ReplyActionBar({ reply, info, name, requestOpen, unlinked, busy,
   );
 }
 
-type ReviewRow = { id: string; rating: number; title: string | null; body: string | null; dishes_eaten: string[] | null; status: string; created_at: string };
+type ReviewRow = { id: string; removed_reason: string | null; rating: number; title: string | null; body: string | null; dishes_eaten: string[] | null; status: string; created_at: string };
 const REVIEW_STATUS: Record<string, string> = { published: 'Gepubliceerd', pending: 'In afwachting', flagged: 'Verborgen' };
 
 function ReviewsDialog({ restaurantId, name, onClose }: { restaurantId: string; name: string; onClose: () => void }) {
   const [rows, setRows] = useState<ReviewRow[] | null>(null);
   const load = async () => {
-    const { data, error } = await supabase.from('reviews').select('id, rating, title, body, dishes_eaten, status, created_at')
+    const { data, error } = await db.from('reviews').select('id, rating, title, body, dishes_eaten, status, removed_reason, created_at')
       .eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(100);
     if (error) toast.error(error.message);
     setRows((data ?? []) as ReviewRow[]);
   };
   useEffect(() => { void load(); }, [restaurantId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setStatus = async (r: ReviewRow, status: 'published' | 'flagged') => {
-    const { error } = await supabase.from('reviews').update({ status }).eq('id', r.id);
-    if (error) toast.error(error.message); else { toast.success(status === 'flagged' ? 'Review verborgen' : 'Review gepubliceerd'); void load(); }
-  };
-  const remove = async (r: ReviewRow) => {
-    if (!(await openConfirm({ title: 'Review verwijderen?', description: 'De review verdwijnt definitief. Dit kan niet ongedaan worden gemaakt.', confirmLabel: 'Verwijderen', destructive: true }))) return;
-    const { error } = await supabase.from('reviews').delete().eq('id', r.id);
-    if (error) toast.error(error.message); else { toast.success('Review verwijderd'); void load(); }
-  };
-
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Reviews van {name}</DialogTitle>
-          <DialogDescription>Verbergen haalt een review van de site en kan terug. Verwijderen is definitief.</DialogDescription>
+          <DialogDescription>Weghalen kan alleen met een van de vaste redenen en kan terug. Een laag cijfer is geen reden.</DialogDescription>
         </DialogHeader>
         {!rows && <p className="text-sm text-muted-foreground">Laden…</p>}
         {rows?.length === 0 && <p className="text-sm text-muted-foreground">Nog geen reviews.</p>}
@@ -173,10 +164,7 @@ function ReviewsDialog({ restaurantId, name, onClose }: { restaurantId: string; 
               {!!r.dishes_eaten?.length && <p className="text-muted-foreground">Gegeten: {r.dishes_eaten.join(', ')}</p>}
               {r.body && <p className="whitespace-pre-line">{r.body}</p>}
               <div className="flex flex-wrap gap-2">
-                {r.status === 'flagged'
-                  ? <Button size="sm" variant="outline" onClick={() => setStatus(r, 'published')}>Weer publiceren</Button>
-                  : <Button size="sm" variant="outline" onClick={() => setStatus(r, 'flagged')}>Verbergen</Button>}
-                <Button size="sm" variant="destructive" onClick={() => remove(r)}>Verwijderen</Button>
+                <ReviewDecision review={r} onDone={load} />
               </div>
             </div>
           ))}

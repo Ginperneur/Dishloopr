@@ -214,6 +214,7 @@ export default function RestaurantPage() {
 
   const openingHours = (restaurant.opening_hours || {}) as { [key: string]: string };
   const claimStatus = (restaurant as any).claim_status as string | null | undefined;
+  const isRestaurantOwner = !!user && user.id === restaurant.claimed_by_owner_id;
   const canBeClaimed = claimStatus !== 'verified_owner' && claimStatus !== 'locked';
   const hasOwnPhotos = !!restaurant.images?.length && !!restaurant.images[0];
   const ownReviewCount = reviews.length;
@@ -608,10 +609,13 @@ export default function RestaurantPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-6">{t('reviews.title')}</h2>
+              <div className="mb-4 md:mb-6 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-lg md:text-xl font-bold">{t('reviews.title')}</h2>
+                <Link to="/zo-werken-reviews" className="text-sm text-muted-foreground underline hover:text-foreground">{t('reviews.howItWorks', 'Zo werken reviews')}</Link>
+              </div>
               
               <div className="space-y-6">
-                {!reviewsLoading && !hasOwnScore && (
+                {!reviewsLoading && !hasOwnScore && !isRestaurantOwner && (
                   <div className="rounded-lg border bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                     <p className="font-medium">{t('rating.firstReviewCta', 'Ben je hier geweest? Schrijf de eerste Dishloopr-review')}</p>
                     <Button
@@ -623,18 +627,22 @@ export default function RestaurantPage() {
                   </div>
                 )}
                 <div id="review-form" className="scroll-mt-24">
-                  <ReviewForm 
+                  {isRestaurantOwner ? (
+                    <p className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
+                      {t('reviews.ownRestaurant', 'Dit is je eigen restaurant, dus je kunt het niet beoordelen. Je kunt wel op reviews reageren of ze melden.')}
+                    </p>
+                  ) : <ReviewForm 
                     onSubmit={submitReview} 
                     submitting={submitting}
                     restaurantId={restaurant.id}
                     ambienceTags={restaurant.ambience_tags || []}
                     cuisines={restaurant.cuisines || []}
-                  />
+                  />}
                 </div>
                 <ReviewList
                   reviews={reviews}
                   loading={reviewsLoading}
-                  isOwner={user?.id === restaurant?.claimed_by_owner_id}
+                  isOwner={isRestaurantOwner}
                   onRefetch={refetch}
                   hideEmpty={!hasOwnScore}
                 />

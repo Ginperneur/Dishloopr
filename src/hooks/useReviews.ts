@@ -210,7 +210,8 @@ export function useReviews(restaurantId: string | undefined) {
 
     if (error || !insertedReview) {
       console.error('Error submitting review:', error);
-      toast.error('Kon review niet plaatsen');
+      // The database refuses a review by the restaurant's own owner or team.
+      toast.error(/eigen restaurant/.test(error?.message ?? '') ? 'Je kunt je eigen restaurant niet beoordelen.' : 'Kon review niet plaatsen');
       setSubmitting(false);
       return false;
     }
@@ -239,7 +240,7 @@ export function useReviews(restaurantId: string | undefined) {
     }).catch(() => {}); // Don't block on notification failure
 
     if (reviewStatus === 'flagged') {
-      toast.success('Review ontvangen — wordt eerst gecontroleerd door een moderator.');
+      toast.success('Review ontvangen. Een moderator bekijkt hem eerst.');
     } else {
       toast.success('Review geplaatst!');
     }

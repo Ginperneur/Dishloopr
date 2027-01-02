@@ -153,6 +153,7 @@ serve(async (req) => {
     addUrl(`${SITE_URL}/contact`, now, 'monthly', '0.5');
     addUrl(`${SITE_URL}/privacy`, now, 'monthly', '0.3');
     addUrl(`${SITE_URL}/terms`, now, 'monthly', '0.3');
+    addUrl(`${SITE_URL}/zo-werken-reviews`, now, 'monthly', '0.3');
 
     // SEO Landing Pages (/eten/[slug]) - High priority
     for (const page of seoLandingPages) {

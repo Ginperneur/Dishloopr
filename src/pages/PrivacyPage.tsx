@@ -66,6 +66,7 @@ export default function PrivacyPage() {
                 <li><strong>Accountgegevens:</strong> naam, e-mailadres, en eventueel profielfoto</li>
                 <li><strong>Gebruiksgegevens:</strong> zoekopdrachten, bezochte pagina's, en interacties. Zoekopdrachten worden zonder naam of IP-adres opgeslagen om de zoekfunctie te verbeteren, maximaal 12 maanden.</li>
                 <li><strong>Reviews:</strong> door jou geplaatste beoordelingen en foto's</li>
+                <li><strong>Meldingen van reviews:</strong> de reden en je toelichting. Heb je geen account, dan bewaren we je e-mailadres alleen om je ons besluit te sturen.</li>
                 <li><strong>Technische gegevens:</strong> IP-adres, browsertype, en apparaatinformatie</li>
               </ul>
             </section>

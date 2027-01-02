@@ -46,6 +46,7 @@ const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
+const ReviewPolicyPage = lazy(() => import("./pages/ReviewPolicyPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const ClaimPage = lazy(() => import("./pages/ClaimPage"));
 const FavoritesPage = lazy(() => import("./pages/FavoritesPage"));
@@ -139,6 +140,7 @@ const App = () => (
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/zo-werken-reviews" element={<ReviewPolicyPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/voor-restaurants" element={<VoorRestaurantsPage />} />
                   <Route path="/voor-restaurants/afmelden" element={<RestaurantOptoutPage />} />

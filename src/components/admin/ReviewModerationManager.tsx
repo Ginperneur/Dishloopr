@@ -6,7 +6,17 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { CheckCircle, XCircle, AlertTriangle, Eye, Search, Star, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Flag, Search, Star, RefreshCw } from 'lucide-react';
+import { ReviewDecision } from './ReviewDecision';
+import { REVIEW_REASONS, type ReviewReason } from '@/lib/reviewReasons';
+
+interface ReviewReport {
+  review_id: string;
+  reason: ReviewReason;
+  note: string | null;
+  by_restaurant: boolean;
+  created_at: string;
+}
 
 interface ReviewWithDetails {
   id: string;
@@ -19,6 +29,8 @@ interface ReviewWithDetails {
   restaurant_id: string;
   photos: string[] | null;
   is_verified: boolean | null;
+  removed_reason?: ReviewReason | null;
+  reports: ReviewReport[];
   profile?: { name: string | null; email: string | null };
   restaurant?: { name: string; slug: string };
 }
@@ -26,18 +38,25 @@ interface ReviewWithDetails {
 export function ReviewModerationManager() {
   const [reviews, setReviews] = useState<ReviewWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('todo');
   const [searchQuery, setSearchQuery] = useState('');
 
   const fetchReviews = async () => {
     setLoading(true);
+    const { data: reportRows } = await supabase.from('review_reports' as never)
+      .select('review_id, reason, note, by_restaurant, created_at').eq('status', 'open').order('created_at').limit(200);
+    const reports = (reportRows ?? []) as ReviewReport[];
     let query = supabase
       .from('reviews')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(200);
 
-    if (statusFilter !== 'all') {
+    if (statusFilter === 'todo') {
+      // Reported, held by the automatic check, or set to pending. Same rule as review_queue() in the database.
+      const reported = [...new Set(reports.map(r => r.review_id))];
+      query = query.or(`status.eq.pending,and(status.eq.flagged,removed_reason.is.null)${reported.length ? `,id.in.(${reported.join(',')})` : ''}`);
+    } else if (statusFilter !== 'all') {
       query = query.eq('status', statusFilter as 'published' | 'pending' | 'flagged');
     }
 
@@ -64,6 +83,7 @@ export function ReviewModerationManager() {
         ...r,
         profile: profileMap.get(r.user_id) as any,
         restaurant: restaurantMap.get(r.restaurant_id) as any,
+        reports: reports.filter(p => p.review_id === r.id),
       })));
     } else {
       setReviews([]);
@@ -73,17 +93,17 @@ export function ReviewModerationManager() {
 
   useEffect(() => { fetchReviews(); }, [statusFilter]);
 
-  const updateStatus = async (reviewId: string, newStatus: string) => {
+  const setPending = async (reviewId: string) => {
     const { error } = await supabase
       .from('reviews')
-      .update({ status: newStatus as 'published' | 'pending' | 'flagged' })
+      .update({ status: 'pending', removed_reason: null } as never)
       .eq('id', reviewId);
 
     if (error) {
       toast.error('Fout bij bijwerken status');
       return;
     }
-    toast.success(`Review ${newStatus === 'published' ? 'goedgekeurd' : newStatus === 'flagged' ? 'gemarkeerd' : 'bijgewerkt'}`);
+    toast.success('Review staat in afwachting');
     fetchReviews();
   };
 
@@ -151,6 +171,7 @@ export function ReviewModerationManager() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="todo">Te beoordelen</SelectItem>
             <SelectItem value="all">Alle statussen</SelectItem>
             <SelectItem value="published">Gepubliceerd</SelectItem>
             <SelectItem value="pending">In afwachting</SelectItem>
@@ -172,7 +193,7 @@ export function ReviewModerationManager() {
           {filteredReviews.map(review => (
             <Card key={review.id}>
               <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="font-medium text-sm">{review.profile?.name || 'Anoniem'}</span>
@@ -188,29 +209,30 @@ export function ReviewModerationManager() {
                         review.status === 'pending' ? 'secondary' : 'destructive'
                       } className="text-xs">
                         {review.status === 'published' ? 'Gepubliceerd' :
-                         review.status === 'pending' ? 'In afwachting' : 'Gemarkeerd'}
+                         review.status === 'pending' ? 'In afwachting' :
+                         review.removed_reason ? `Weggehaald: ${REVIEW_REASONS[review.removed_reason]}` : 'Gemarkeerd'}
                       </Badge>
                     </div>
                     {review.title && <p className="font-semibold text-sm">{review.title}</p>}
-                    {review.body && <p className="text-sm text-muted-foreground line-clamp-2">{review.body}</p>}
+                    {review.body && <p className="text-sm text-muted-foreground whitespace-pre-line">{review.body}</p>}
                     <p className="text-xs text-muted-foreground mt-1">
                       {new Date(review.created_at).toLocaleDateString('nl-NL')}
                       {review.profile?.email && ` • ${review.profile.email}`}
                     </p>
+                    {review.reports.map((p, i) => (
+                      <p key={i} className="mt-2 flex items-start gap-2 rounded-md bg-destructive/10 p-2 text-sm">
+                        <Flag className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                        <span>
+                          <b>{REVIEW_REASONS[p.reason]}</b>, gemeld door {p.by_restaurant ? 'het restaurant' : 'een bezoeker'} op {new Date(p.created_at).toLocaleDateString('nl-NL')}
+                          {p.note && <><br />{p.note}</>}
+                        </span>
+                      </p>
+                    ))}
                   </div>
-                  <div className="flex gap-1 shrink-0">
-                    {review.status !== 'published' && (
-                      <Button size="sm" variant="outline" className="text-primary h-8" onClick={() => updateStatus(review.id, 'published')}>
-                        <CheckCircle className="h-4 w-4" />
-                      </Button>
-                    )}
-                    {review.status !== 'flagged' && (
-                      <Button size="sm" variant="outline" className="text-destructive h-8" onClick={() => updateStatus(review.id, 'flagged')}>
-                        <XCircle className="h-4 w-4" />
-                      </Button>
-                    )}
+                  <div className="flex flex-wrap justify-end gap-1 shrink-0">
+                    <ReviewDecision review={review} reportedReason={review.reports[0]?.reason} onDone={fetchReviews} />
                     {review.status !== 'pending' && (
-                      <Button size="sm" variant="outline" className="text-muted-foreground h-8" onClick={() => updateStatus(review.id, 'pending')}>
+                      <Button size="sm" variant="outline" className="text-muted-foreground h-8" aria-label="Zet in afwachting" title="Zet in afwachting" onClick={() => setPending(review.id)}>
                         <AlertTriangle className="h-4 w-4" />
                       </Button>
                     )}
